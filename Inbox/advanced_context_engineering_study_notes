@@ -1,0 +1,897 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Advanced Context Engineering — Study Notes</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#243346;font:16px/1.7 system-ui,sans-serif}nav{position:fixed;width:270px;height:100vh;overflow:auto;padding:24px;background:#172b40;color:white}nav a{display:block;color:#d6e5f3;text-decoration:none;font-size:13px;padding:5px 0}main{max-width:1000px;margin-left:290px;padding:40px 55px;background:white}h1{font-size:27px;color:#173c5b;border-bottom:1px solid #dce4ec;padding-bottom:12px;margin-top:50px;scroll-margin-top:20px}h1:first-child{font-size:38px;margin-top:0}h2{font-size:20px;color:#315b78}table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14px}th,td{padding:10px;border:1px solid #dce4ec;text-align:left}th{background:#eaf0f6}tr:nth-child(even){background:#f7f9fb}pre{white-space:pre-wrap;background:#172b40;color:#e5edf6;padding:20px;border-radius:8px;font-size:13px}code{font-family:ui-monospace,monospace}.eq{font:20px/1.8 Georgia,serif;text-align:center;padding:16px;background:#f1f5fa;border-radius:8px;overflow-wrap:anywhere}.diagram{border:1px solid #d4e1ea;border-radius:10px;padding:20px;margin:20px 0;background:#f8fafc}.flow div{padding:8px;text-align:center;border-bottom:1px solid #dce4ec}.bar{display:flex;height:28px;background:#e2e8f0;border-radius:5px;overflow:hidden}.bar i,.bar em{font-style:normal;text-align:center;background:#438875;color:white}.bar em{background:#b37b42}label{display:block;margin:8px 0}input[type=number]{width:120px;padding:5px}details{border-bottom:1px solid #dce4ec;padding:12px}summary{cursor:pointer;font-weight:600}@media(max-width:800px){nav{position:static;width:auto;height:auto;max-height:240px}main{margin:0;padding:22px}h1:first-child{font-size:30px}table{display:block;overflow:auto}}@media print{nav{display:none}main{margin:0;padding:0}pre{color:#222;background:#eee}}</style></head><body><nav><b>STUDY NOTE · CONTENTS</b><a href="#s1">1. Executive Summary</a><a href="#s2">2. The Problem with Conventional AI-Assisted Development</a><a href="#s3">3. The Fundamental Theory of Context Engineering</a><a href="#s4">4. The Dumb Zone</a><a href="#s5">5. Intentional Compaction</a><a href="#s6">6. Subagents as Context Isolation Mechanisms</a><a href="#s7">7. Research–Plan–Implement (RPI)</a><a href="#s8">8. Phase 1 — Research: Compression of Truth</a><a href="#s9">9. Phase 2 — Plan: Compression of Intent</a><a href="#s10">10. Phase 3 — Implement: Execution of Intent</a><a href="#s11">11. Repository Documentation and On-Demand Context</a><a href="#s12">12. Mental Alignment: The Real Purpose of Code Review</a><a href="#s13">13. Error Amplification Principle</a><a href="#s14">14. Case Studies</a><a href="#s15">15. Why the Speaker Criticizes Spec-Driven Development</a><a href="#s16">16. How Much Context Engineering Is Necessary?</a><a href="#s17">17. Context Engineering versus Harness Engineering</a><a href="#s18">18. Application to Enterprise Equity Algo Development</a><a href="#s19">19. Organizational Transformation: AI-Native SDLC</a><a href="#s20">20. Practical Implementation Playbook</a><a href="#s21">21. Measuring Whether the Methodology Works</a><a href="#s22">22. Critical Assessment</a><a href="#s23">23. Key Concepts for Revision</a><a href="#s24">24. Study Questions</a><a href="#s25">25. Final Takeaways</a></nav><main><h1 id="s0">Advanced Context Engineering for Coding Agents</h1>
+<h2>Detailed Study Notes — From Vibe Coding to Reliable AI-Native Software Engineering</h2>
+<p>Speaker: Dex (12-Factor Agents) · Core methodology: Research → Plan → Implement (RPI)</p>
+<p>Topics: Context Engineering · Intentional Compaction · Subagents · Brownfield Development · Human-in-the-Loop · AI-Native SDLC</p>
+<h1 id="s1">1. Executive Summary</h1>
+<p>The primary bottleneck in AI-assisted software engineering is not necessarily model intelligence, but how we manage the information, context, and human thinking supplied to the model. Conventional approaches frequently produce excessive code churn, technical debt, unnecessary complexity, and additional work for senior engineers.</p>
+<p>The methodology emphasizes small, accurate, task-specific context windows; separating codebase understanding, architectural thinking, and implementation; using subagents to isolate investigations; frequently compressing information into reusable artifacts; moving human review upstream; maintaining mental alignment; and adapting the entire SDLC.</p>
+<p>The speaker reports approximately <strong>2–3× development throughput</strong> in a three-person team after eight weeks redesigning its workflow.</p>
+<div class="diagram"><div>Conventional: Request → Generate code → Discover problems → Repeated corrections → Rework</div><div>Context-engineered: Understand → Compress knowledge → Review plan → Implement and validate → Reliable delivery</div></div>
+
+<p><strong>Do not outsource thinking. Outsource execution, investigation, and other work that can be meaningfully delegated and verified.</strong></p>
+<h1 id="s2">2. The Problem with Conventional AI-Assisted Development</h1>
+<h2>2.1 More code does not necessarily mean more productivity</h2>
+<p>The lecture references a study of approximately 100,000 developers. AI can increase code shipped while much of the additional activity consists of reworking previous code. Commits, pull requests, lines of code and initial features may rise alongside maintenance costs, regressions and architectural inconsistencies.</p>
+<div class="eq">Total development activity = Useful development + Rework</div>
+
+<div class="diagram"><b>Illustrative example (not measured results)</b><p>Traditional: 100 units, 80 useful, 20 rework</p><div class="bar"><i style="width:40%"></i><em style="width:10%"></em></div><p>Uncontrolled AI: 200 units, 110 useful, 90 rework</p><div class="bar"><i style="width:55%"></i><em style="width:45%"></em></div><p>Apparent productivity +100%; useful productivity +37.5%.</p></div>
+
+<p>Distinguish gross throughput from net engineering value.</p>
+<h2>2.2 Greenfield versus brownfield</h2>
+<table>
+<thead>
+<tr>
+  <th>Dimension</th>
+  <th>Greenfield</th>
+  <th>Brownfield</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Existing code</td>
+  <td>Minimal</td>
+  <td>Extensive</td>
+</tr>
+<tr>
+  <td>Architectural constraints</td>
+  <td>Flexible</td>
+  <td>Established</td>
+</tr>
+<tr>
+  <td>Hidden dependencies</td>
+  <td>Few</td>
+  <td>Numerous</td>
+</tr>
+<tr>
+  <td>Historical business rules</td>
+  <td>Limited</td>
+  <td>Substantial</td>
+</tr>
+<tr>
+  <td>Backward compatibility</td>
+  <td>Less important</td>
+  <td>Essential</td>
+</tr>
+<tr>
+  <td>Context requirements</td>
+  <td>Small</td>
+  <td>Potentially enormous</td>
+</tr>
+<tr>
+  <td>Regression risk</td>
+  <td>Lower</td>
+  <td>Higher</td>
+</tr>
+<tr>
+  <td>AI implementation difficulty</td>
+  <td>Lower</td>
+  <td>Higher</td>
+</tr>
+</tbody>
+</table>
+<p>A new dashboard may be easy to generate, while a ten-year-old Java application requires historical decisions, implicit assumptions, integration contracts and existing behavior. Enterprise financial software is especially sensitive to interactions between components.</p>
+<h1 id="s3">3. The Fundamental Theory of Context Engineering</h1>
+<h2>3.1 An LLM is effectively stateless between inference calls</h2>
+<p>An agent application may maintain history, memory, files and external state, but the model generates its next response based on supplied information.</p>
+<div class="eq">a<sub>t</sub> ∼ P<sub>θ</sub>(a | C<sub>t</sub>)</div>
+Here a is the next action, θ the model parameters, C the current context and P the conditional distribution.
+<div class="eq">C<sub>t</sub> = {I, H<sub>t</sub>, F<sub>t</sub>, T<sub>t</sub>, E<sub>t</sub>}</div>
+I = instructions; H = history; F = retrieved files; T = tool outputs; E = environmental information.
+<div class="diagram">Instructions + history + source code + tool outputs → LLM inference → Tool call / code edit → Results feed into next context ↺</div>
+
+<h2>3.2 Four dimensions of context quality</h2>
+<table>
+<thead>
+<tr>
+  <th>Dimension</th>
+  <th>Meaning</th>
+  <th>Failure mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Correctness</td>
+  <td>Accurately represents reality</td>
+  <td>False assumptions</td>
+</tr>
+<tr>
+  <td>Completeness</td>
+  <td>Essential information available</td>
+  <td>Missed dependencies</td>
+</tr>
+<tr>
+  <td>Size</td>
+  <td>Focused and manageable</td>
+  <td>Noise</td>
+</tr>
+<tr>
+  <td>Trajectory</td>
+  <td>Productive next actions</td>
+  <td>Repeated failed approaches</td>
+</tr>
+</tbody>
+</table>
+<p>Incorrect information is worse than missing information, which is worse than excessive information. An incorrect assumption about when risk controls run can invalidate all subsequent decisions.</p>
+<h2>3.3 Context trajectory</h2>
+<p>Repeated corrections accumulate failed implementations and contradictory instructions. Rather than continuing indefinitely, start a fresh session with verified findings: component A handles execution, B must remain unchanged, approach Y fails because of Z, use W and verify specified conditions. The model is not deliberately making mistakes; accumulated noise makes reasoning less reliable.</p>
+<h1 id="s4">4. The Dumb Zone</h1>
+<h2>4.1 Capacity versus effective capacity</h2>
+<p>The speaker suggests diminishing returns around 40% of an example 168,000-token working context.</p>
+<div class="eq">168,000 × 0.4 = 67,200 tokens</div>
+<div class="diagram"><div class="bar"><i style="width:40%">Smart zone</i><em style="width:60%">Dumb zone</em></div><p>Conceptual heuristic, not an experimentally established universal threshold.</p></div>
+Performance depends on model, task complexity, context composition, retrieval and harness. Maximum capacity is not optimal working capacity.
+## 4.2 What consumes context?
+| Illustrative 100,000-token session | Tokens |
+|---|---:|
+| Source code | 38,000 |
+| Exploration | 22,000 |
+| Build/test output | 15,000 |
+| Conversation/corrections | 12,000 |
+| MCP/tool outputs | 8,000 |
+| Requirements | 5,000 |
+Reading 30 files may reveal only three relevant files. The other 27 need not remain in implementation context. Large JSON responses and unrelated logs also consume space.
+## 4.3 Interactive context budget calculator
+<div class="diagram"><label>Capacity <input id="cap" type="number" value="168000" min="1"></label><label>Target % <input id="pct" type="number" value="40" min="1" max="100"></label><label>Used tokens <input id="used" type="number" value="45000" min="0"></label><p id="result"></p></div>
+
+<h1 id="s5">5. Intentional Compaction</h1>
+<h2>5.1 Definition</h2>
+<p>Deliberately compress useful information into a concise structured artifact that starts a new session.</p>
+<div class="diagram">Old session → Reviewed Markdown handoff → Fresh session with free context</div>
+## 5.2 Automatic versus intentional compaction
+| Automatic | Intentional |
+|---|---|
+| Triggered by limits | Triggered by judgment/workflow |
+| Summarizes history | Task-specific knowledge |
+| May retain irrelevant information | Removes unnecessary information |
+| May lose details | Human review |
+| Late/reactive | Frequent/proactive |
+## 5.3 Example handoff
+```markdown
+# Context Handoff
+## Objective
+Refactor the order execution budget calculation.
+## Verified Findings
+- BudgetManager calculates execution budget.
+- Outstanding orders are tracked independently.
+- Amend processing can recalculate target curve.
+## Relevant Files
+- src/execution/BudgetManager.java
+- src/execution/OrderState.java
+- src/schedule/TargetCurve.java
+## Constraints
+- Preserve customer limit and exchange validation.
+- Avoid double-counting pending orders.
+## Decisions
+- Shared budget; separate venue allocation.
+## Open Questions
+- How do pending cancellations affect budget?
+## Next Action
+Investigate order-state transitions before finalizing plan.
+```
+Preserve objectives, verified findings, paths, functions, constraints, decisions, unresolved questions and failed approaches where useful.
+## 5.4 Information compression
+<div class="eq">C<sub>new</sub> = f(C<sub>old</sub>, G) ; |C<sub>new</sub>| ≪ |C<sub>old</sub>|</div>
+G is the task objective. This is task-oriented, potentially lossy compression. Inaccurate summaries can propagate false assumptions, so verify them against source code.
+
+<h1 id="s6">6. Subagents as Context Isolation Mechanisms</h1>
+<h2>6.1 Roles versus isolation</h2>
+<p>Subagents are primarily for context isolation, not anthropomorphizing frontend, backend, QA or architect roles. Delegate large investigations that return small results.</p>
+<h2>6.2 Architecture</h2>
+<div class="diagram">Parent agent → Independent investigations: Order flow | Risk controls | Amend logic → Concise verified findings → Parent agent</div>
+Ask a subagent to trace where amendments modify execution schedules and return files, functions and constraints rather than raw exploration.
+## 6.3 Numerical example
+| Investigation | Raw tokens | Compressed tokens |
+|---|---:|---:|
+| Order execution | 25,000 | 1,200 |
+| Risk controls | 18,000 | 800 |
+| Amendment handling | 30,000 | 1,500 |
+| Total | 73,000 | 3,500 |
+**95.2% reduction in parent context**, not total token consumption. Optimize useful computation, not simply token count.
+
+<h1 id="s7">7. Research–Plan–Implement (RPI)</h1>
+<p>The acronym matters less than frequent intentional compaction and human verification.</p>
+<div class="diagram flow"><div>Business requirement / Jira ticket / Bug report</div><div>↓ Research — research.md — compression of truth</div><div>↓ Human verification + fresh context</div><div>↓ Plan — plan.md — compression of intent</div><div>↓ Human approval + fresh context</div><div>↓ Implement — code, tests, verification</div><div>↓ Pull request and final review</div></div>
+
+<h1 id="s8">8. Phase 1 — Research: Compression of Truth</h1>
+<h2>8.1 Objective</h2>
+<p>Understand the existing system before proposing changes. Investigate architecture, execution paths, dependencies and verified findings. Check documentation and comments against source code.</p>
+<h2>8.2 Research versus planning</h2>
+<table>
+<thead>
+<tr>
+  <th>Research</th>
+  <th>Planning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>What exists?</td>
+  <td>What should change?</td>
+</tr>
+<tr>
+  <td>Actual dependencies</td>
+  <td>Intended modifications</td>
+</tr>
+<tr>
+  <td>Current behavior</td>
+  <td>Desired behavior</td>
+</tr>
+<tr>
+  <td>Descriptive</td>
+  <td>Prescriptive</td>
+</tr>
+<tr>
+  <td>Evidence-oriented</td>
+  <td>Decision-oriented</td>
+</tr>
+</tbody>
+</table>
+<p>Separating these reduces confirmation bias.</p>
+<h2>8.3 Vertical slices</h2>
+<div class="diagram">Market data event → Strategy decision → Execution budget → Order generation → Risk validation → Exchange gateway → Acknowledgement</div>
+## 8.4 Research prompt
+```text
+You are conducting a read-only investigation of an existing software system.
+Objective: Understand the current implementation related to [REQUIREMENT OR JIRA TICKET].
+- Do not modify source code or propose changes prematurely.
+- Identify relevant files, classes, functions and configuration.
+- Trace actual execution flow across components.
+- Investigate tests, constraints, edge cases, hidden dependencies and conflicting assumptions.
+- Use independent subagents for context-intensive investigations when appropriate.
+- Verify important findings directly against source code.
+- Distinguish verified facts from hypotheses and unresolved questions.
+Deliver research.md containing objective, current behavior, architecture and execution flow, files/functions/line references, constraints and invariants, affected components, test coverage and unresolved questions.
+Do not implement. Human review is required before planning.
+```
+## 8.5 Human review
+Verify correct components, actual flow, critical dependencies and separation of facts from assumptions. Research errors propagate downstream.
+
+<h1 id="s9">9. Phase 2 — Plan: Compression of Intent</h1>
+<h2>9.1 Objective</h2>
+<div class="eq">Plan = f(Verified Research, Requirements, Constraints)</div>
+Translate verified understanding and business outcomes into an explicit implementation strategy.
+## 9.2 Plan contents
+Desired behavior, boundaries, files, exact changes, snippets, execution order, validation, edge cases, completion criteria, compatibility and rollback. Answer what changes, why, and how correctness will be verified.
+## 9.3 Reliability–readability trade-off
+More explicit plans may improve execution reliability but reduce human readability. Find the sweet spot.
+<div class="eq">L(d) = R(d) × H(d)<br>d* = arg max<sub>d</sub> L(d)</div>
+d = detail; R = execution reliability; H = human reviewability; L = leverage. This is a conceptual interpretation, not measured evidence.
+## 9.4 Weak versus strong plan
+```text
+Weak: Refactor budget; update order handling; add tests; ensure compatibility.
+
+<p>Stronger: Phase 1 — src/execution/BudgetManager.java
+Introduce single global budget; deduct executed quantity and outstanding/pending exposure; prevent negative available quantity.
+Preserve customer limit and exchange validation.
+Verify existing tests, partial fills, pending cancellations and exposure cap.
+Phase 2 — integrate venue allocation only after Phase 1 passes.</p>
+<pre><code>## 9.5 Planning prompt
+```text
+Create a detailed implementation plan from approved research.md and [REQUIREMENT].
+- Validate research; investigate missing information.
+- Do not modify production code yet.
+- Identify simplest solution and behavior that must remain unchanged.
+- Avoid unnecessary abstractions, unrelated refactoring and scope expansion.
+- Include file paths, functions and representative code snippets.
+- Break work into independently verifiable phases.
+For each phase specify objective, files/functions, exact changes, snippets, dependencies, assumptions, edge cases, failure scenarios, automated tests, manual verification and acceptance criteria.
+Deliver plan.md. Highlight unresolved architectural decisions and request human approval. Another agent should be able to execute it in a fresh context.
+</code></pre>
+<h1 id="s10">10. Phase 3 — Implement: Execution of Intent</h1>
+<h2>10.1 Objective</h2>
+<p>Execute the approved strategy rather than inventing a new architecture. A sufficiently explicit plan reduces implementation ambiguity.</p>
+<h2>10.2 Verification loop</h2>
+<div class="diagram">Read approved plan → Implement one phase → Run tests → Pass? → Record results and proceed; if fail, fix within scope and retest. If fundamental discrepancy, return to planning.</div>
+## 10.3 Implementation prompt
+```text
+Implement approved plan.md in sequence.
+- Only authorized changes; read relevant files before editing.
+- Preserve behavior and architecture; no unrelated refactoring or silent design changes.
+After each phase run specified tests, build and static analysis; verify acceptance criteria; record results; resolve failures within scope.
+If code contradicts research or plan, stop and explain. Request approval for material architectural changes.
+Use subagents for large investigations. If context grows, create a handoff with completed phases, files, verification, outstanding work and unresolved issues.
+Final deliverable: changes, test results, risks, manual verification and deviations.
+```
+
+<h1 id="s11">11. Repository Documentation and On-Demand Context</h1>
+<h2>11.1 One large instruction file</h2>
+<p>A root AGENTS.md can describe architecture, conventions and tests, but grows stale or consumes too much context in large repositories.</p>
+<h2>11.2 Progressive disclosure</h2>
+<pre><code class="language-text">repository/
+├── AGENTS.md (global rules)
+├── execution/
+│   ├── AGENTS.md (execution constraints)
+│   ├── vwap/
+│   │   ├── AGENTS.md
+│   │   ├── VwapStrategy.java
+│   │   └── BudgetManager.java
+│   └── target-close/
+├── risk/
+└── market-data/
+</code></pre>
+<p>Load only relevant hierarchical instructions.</p>
+<h2>11.3 On-demand compressed context</h2>
+<p>Static documentation is a cache that becomes invalid when code changes. Generate task-specific research snapshots from current source. Executable code, function names, comments and external documentation can have increasing documentation drift, although code can itself contain bugs and not fully describe runtime behavior.</p>
+<h2>11.4 Hybrid approach</h2>
+<table>
+<thead>
+<tr>
+  <th>Persistent</th>
+  <th>On demand</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Coding standards</td>
+  <td>Current execution flow</td>
+</tr>
+<tr>
+  <td>Build commands</td>
+  <td>Relevant dependencies</td>
+</tr>
+<tr>
+  <td>Security policies</td>
+  <td>Task-specific architecture</td>
+</tr>
+<tr>
+  <td>Testing conventions</td>
+  <td>Implementation details</td>
+</tr>
+<tr>
+  <td>Business constraints</td>
+  <td>Affected components</td>
+</tr>
+<tr>
+  <td>Repository navigation</td>
+  <td>Current findings</td>
+</tr>
+</tbody>
+</table>
+<p>Business specifications, exchange rules, configuration and runtime behavior can also be authoritative.</p>
+<h1 id="s12">12. Mental Alignment: The Real Purpose of Code Review</h1>
+<p>Code review detects bugs and enforces standards, but also maintains shared understanding of how and why the system evolves. If generation triples while review capacity remains fixed, reviewers become bottlenecks or quality deteriorates.</p>
+<div class="diagram">Before AI: generation 100 / review 100<br>After AI: generation 300 / review 100 (illustrative)</div>
+| Traditional review | RPI review |
+|---|---|
+| After implementation | Before and after |
+| Code diffs | Research, intent and code |
+| Late design discovery | Early design discovery |
+| Large generated code | Compressed decision artifacts |
+| Reconstruct reasoning | Documented reasoning and verification |
+Code review remains necessary. Pull requests should include research, approved plan, decisions, deviations, automated results and manual verification evidence.
+
+<h1 id="s13">13. Error Amplification Principle</h1>
+<div class="diagram">One research error → Incorrect assumptions → Multiple incorrect plan steps → Many incorrect code changes</div>
+A bad line of code may affect one function; a bad plan may affect hundreds of lines; a bad research finding may invalidate everything.
+<div class="eq">Review Value<sub>i</sub> = P<sub>i</sub> × D<sub>i</sub></div>
+P = error probability; D = downstream damage.
+| Stage | Probability | Potential rework | Expected rework |
+|---|---:|---:|---:|
+| Research | 10% | 40 h | 4 h |
+| Planning | 15% | 16 h | 2.4 h |
+| Implementation | 30% | 2 h | 0.6 h |
+Hypothetical values illustrate the leverage of upstream review. Concentrate human involvement where it creates the greatest value.
+
+<h1 id="s14">14. Case Studies</h1>
+<h2>14.1 BAML Rust codebase</h2>
+<p>Approximately 300,000 lines. The speaker generated and rejected research artifacts, compared plans with and without research, and reported that the CTO considered the resulting PR suitable for an upcoming release. Accurate task-specific knowledge matters more than loading the entire repository.</p>
+<h2>14.2 Complex development in seven hours</h2>
+<p>Reported 35,000 lines of changes in seven hours, including generated code and golden files. Estimated conventional effort one to two weeks; one PR merged. Anecdotal evidence, not controlled experimental results or a reliable LOC productivity measure.</p>
+<h2>14.3 Apache Parquet Java failure</h2>
+<p>Attempting to remove Hadoop dependencies did not go well despite research and plans. The team returned to a whiteboard to reconsider architecture. Context engineering cannot compensate for unresolved architectural thinking.</p>
+<h1 id="s15">15. Why the Speaker Criticizes Spec-Driven Development</h1>
+<p>The criticism concerns semantic diffusion (Martin Fowler): a useful term loses precision as different meanings proliferate.</p>
+<table>
+<thead>
+<tr>
+  <th>Interpretation</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Detailed prompting</td>
+  <td>Longer instructions</td>
+</tr>
+<tr>
+  <td>PRD-driven</td>
+  <td>Product requirements</td>
+</tr>
+<tr>
+  <td>Formal specifications</td>
+  <td>Behavioral contracts</td>
+</tr>
+<tr>
+  <td>Feedback-driven</td>
+  <td>Tests and verification</td>
+</tr>
+<tr>
+  <td>Markdown-driven</td>
+  <td>Documents</td>
+</tr>
+<tr>
+  <td>Code as assembly</td>
+  <td>Generated source artifacts</td>
+</tr>
+</tbody>
+</table>
+<p>Focus on accurate research, isolation, compaction, explicit planning, human verification and feedback loops rather than terminology or producing Markdown for its own sake.</p>
+<h1 id="s16">16. How Much Context Engineering Is Necessary?</h1>
+<table>
+<thead>
+<tr>
+  <th>Task</th>
+  <th>Approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Change button color</td>
+  <td>Direct prompting</td>
+</tr>
+<tr>
+  <td>Rename variable</td>
+  <td>Direct prompting with tests</td>
+</tr>
+<tr>
+  <td>Small isolated feature</td>
+  <td>Lightweight plan</td>
+</tr>
+<tr>
+  <td>Cross-component bug</td>
+  <td>Research and plan</td>
+</tr>
+<tr>
+  <td>Core execution algorithm</td>
+  <td>Full RPI</td>
+</tr>
+<tr>
+  <td>Legacy subsystem refactor</td>
+  <td>Iterative RPI</td>
+</tr>
+<tr>
+  <td>Fundamental redesign</td>
+  <td>Human design plus RPI cycles</td>
+</tr>
+</tbody>
+</table>
+<div class="diagram">Increasing task complexity and codebase complexity → Direct prompting → Lightweight plan → Research + plan → Full RPI → Iterative RPI + architecture</div>
+Practice determines the right amount of process. There is no perfect prompt or universal workflow.
+
+<h1 id="s17">17. Context Engineering versus Harness Engineering</h1>
+<table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>Primary concern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Prompt engineering</td>
+  <td>How instructions are expressed</td>
+</tr>
+<tr>
+  <td>Context engineering</td>
+  <td>What information the model receives</td>
+</tr>
+<tr>
+  <td>Harness engineering</td>
+  <td>How the agent environment is constructed</td>
+</tr>
+<tr>
+  <td>RPI</td>
+  <td>How development is organized</td>
+</tr>
+<tr>
+  <td>AI-native SDLC</td>
+  <td>How the organization operates</td>
+</tr>
+</tbody>
+</table>
+<div class="diagram">AI-native SDLC ⊃ RPI workflow ⊃ Agent harness (tools, subagents, validation, permissions) ⊃ Context engineering (instructions, knowledge, state) ⊃ LLM</div>
+Harness includes hooks, custom commands, orchestration, repository instructions and automated checks. Model intelligence is only one component.
+
+<h1 id="s18">18. Application to Enterprise Equity Algo Development</h1>
+<h2>18.1 VWAP execution-budget management</h2>
+<p>A naive prompt asking Codex to unify Take, Lit Posting and Mix Ahead leaves system understanding, business rules, architecture, implementation and validation to the agent simultaneously.</p>
+<h2>18.2 Research phase</h2>
+<table>
+<thead>
+<tr>
+  <th>Subagent</th>
+  <th>Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A — Execution curve</td>
+  <td>VC, Minimum Band, Global Max</td>
+</tr>
+<tr>
+  <td>B — Take</td>
+  <td>Mandatory and conditional aggression</td>
+</tr>
+<tr>
+  <td>C — Lit Posting</td>
+  <td>Capacity and outstanding orders</td>
+</tr>
+<tr>
+  <td>D — Dark Mix</td>
+  <td>Mix Ahead, allocation, sharpening</td>
+</tr>
+<tr>
+  <td>E — Amend</td>
+  <td>Reset / No Reset interactions</td>
+</tr>
+<tr>
+  <td>F — Verification</td>
+  <td>Existing tests and missing edge cases</td>
+</tr>
+</tbody>
+</table>
+<p>Return concise evidence-based findings; consolidate research.md and verify with human review.</p>
+<h2>18.3 Planning phase</h2>
+<div class="diagram flow"><div>Global Execution Curve — Minimum / Target / Maximum</div><div>↓ Shared Budget Manager — Executed + reserved exposure</div><div>↓ Take | Lit Posting | Dark Mix</div><div>↓ Risk and Market Validation</div><div>↓ Order submission</div></div>
+Illustrative architecture, not verified against existing code.
+<div class="eq">Q<sub>available</sub>(t) = max(0, Q<sub>max</sub>(t) − Q<sub>executed</sub>(t) − Q<sub>reserved</sub>(t))</div>
+Define reserved exposure to avoid double-counting outstanding orders, pending submissions and cancellations. Determine amendment behavior and mandatory Take interaction before implementation.
+## 18.4 Implementation phases
+| Phase | Scope | Verification |
+|---|---|---|
+| 1 | Shared budget | Invariants |
+| 2 | Order-state accounting | Pending/outstanding exposure |
+| 3 | Lit Posting | Behavior and capacity |
+| 4 | Dark Mix | Shared budget consumption |
+| 5 | Take | Minimum progress |
+| 6 | Amendments | Reset / No Reset |
+| 7 | Remove obsolete logic | Regression/performance |
+Do not remove existing logic before replacement verification.
+## 18.5 Financial systems
+Research errors can affect live trading. Human review should concentrate on business invariants, order-state transitions, architecture, market constraints and compatibility. AI can explore, generate tests, implement and assist regression analysis; business and engineering owners retain responsibility.
+
+<h1 id="s19">19. Organizational Transformation: AI-Native SDLC</h1>
+<h2>19.1 Coding is becoming less of a bottleneck</h2>
+<p>Requirements, understanding, design, review, testing, coordination and monitoring become relatively more important.</p>
+<table>
+<thead>
+<tr>
+  <th>Illustrative relative effort</th>
+  <th style="text-align:right">Traditional</th>
+  <th style="text-align:right">AI-native</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Research</td>
+  <td style="text-align:right">15</td>
+  <td style="text-align:right">20</td>
+</tr>
+<tr>
+  <td>Design</td>
+  <td style="text-align:right">15</td>
+  <td style="text-align:right">25</td>
+</tr>
+<tr>
+  <td>Coding</td>
+  <td style="text-align:right">45</td>
+  <td style="text-align:right">10</td>
+</tr>
+<tr>
+  <td>Testing</td>
+  <td style="text-align:right">15</td>
+  <td style="text-align:right">25</td>
+</tr>
+<tr>
+  <td>Review</td>
+  <td style="text-align:right">10</td>
+  <td style="text-align:right">20</td>
+</tr>
+</tbody>
+</table>
+<h2>19.2 Junior–senior divide</h2>
+<div class="diagram">Junior engineers generate more → Insufficient research/review → Technical debt → Senior engineers correct problems → Resistance to AI ↺</div>
+This is a process and cultural challenge rather than a failure of junior engineers or AI itself.
+## 19.3 Leadership responsibility
+Technical leaders should personally develop practical experience, understand limitations, establish review standards and redesign workflows. Pick one coding agent and gain proficiency rather than constantly switching between Claude Code, Codex and Cursor.
+
+<h1 id="s20">20. Practical Implementation Playbook</h1>
+<h2>20.1 Repository structure</h2>
+<pre><code class="language-text">repository/
+├── AGENTS.md
+├── src/
+│   ├── execution/AGENTS.md
+│   ├── risk/
+│   └── market-data/
+├── tests/
+└── engineering/
+    ├── prompts/
+    │   ├── research.md
+    │   ├── plan.md
+    │   └── implement.md
+    └── tasks/JIRA-1234/
+        ├── requirement.md
+        ├── research.md
+        ├── plan.md
+        └── verification.md
+</code></pre>
+<h2>20.2 Workflow</h2>
+<table>
+<thead>
+<tr>
+  <th>Stage</th>
+  <th>Owner</th>
+  <th>Deliverable</th>
+  <th>Approval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Requirement</td>
+  <td>Business/developer</td>
+  <td>Jira</td>
+  <td>Requirement owner</td>
+</tr>
+<tr>
+  <td>Research</td>
+  <td>AI + developer</td>
+  <td>research.md</td>
+  <td>Developer</td>
+</tr>
+<tr>
+  <td>Architecture</td>
+  <td>Developer + AI</td>
+  <td>plan.md</td>
+  <td>Technical reviewer</td>
+</tr>
+<tr>
+  <td>Implementation</td>
+  <td>AI + developer</td>
+  <td>Code</td>
+  <td>Automated checks</td>
+</tr>
+<tr>
+  <td>Verification</td>
+  <td>AI + developer/QA</td>
+  <td>Evidence</td>
+  <td>Relevant owner</td>
+</tr>
+<tr>
+  <td>Final review</td>
+  <td>Peer</td>
+  <td>PR</td>
+  <td>Reviewer</td>
+</tr>
+<tr>
+  <td>Release</td>
+  <td>Release owner</td>
+  <td>Deployment evidence</td>
+  <td>Release controls</td>
+</tr>
+</tbody>
+</table>
+<p>Approval should be proportional to risk.</p>
+<h2>20.3 Interactive review checklist</h2>
+<div id="checklist"></div>
+
+<h1 id="s21">21. Measuring Whether the Methodology Works</h1>
+<table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>Meaning</th>
+  <th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Feature lead time</td>
+  <td>Requirement to release</td>
+  <td>Decrease</td>
+</tr>
+<tr>
+  <td>Rework ratio</td>
+  <td>Correcting previous changes</td>
+  <td>Decrease</td>
+</tr>
+<tr>
+  <td>Review time</td>
+  <td>Human review effort</td>
+  <td>Decrease</td>
+</tr>
+<tr>
+  <td>First-pass acceptance</td>
+  <td>No major redesign</td>
+  <td>Increase</td>
+</tr>
+<tr>
+  <td>Regression rate</td>
+  <td>Broken existing behavior</td>
+  <td>Decrease</td>
+</tr>
+<tr>
+  <td>Escaped defects</td>
+  <td>Post-release defects</td>
+  <td>Decrease</td>
+</tr>
+<tr>
+  <td>Senior intervention</td>
+  <td>Unplanned expert effort</td>
+  <td>Decrease</td>
+</tr>
+<tr>
+  <td>Plan deviation</td>
+  <td>Outside approved intent</td>
+  <td>Decrease</td>
+</tr>
+<tr>
+  <td>Business value</td>
+  <td>Useful outcomes</td>
+  <td>Increase</td>
+</tr>
+</tbody>
+</table>
+<div class="eq">Effective Productivity = Accepted Business Value / Total Human Engineering Effort<br>T<sub>human</sub> = T<sub>research</sub> + T<sub>design</sub> + T<sub>review</sub> + T<sub>verification</sub> + T<sub>rework</sub></div>
+Compare conventional agent-assisted development against RPI on comparable Jira tickets before making it mandatory.
+
+<h1 id="s22">22. Critical Assessment</h1>
+<table>
+<thead>
+<tr>
+  <th>Claim</th>
+  <th>Assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Context quality matters</td>
+  <td>Strong practical principle</td>
+</tr>
+<tr>
+  <td>40% threshold</td>
+  <td>Heuristic, not universal</td>
+</tr>
+<tr>
+  <td>Subagents help</td>
+  <td>May add coordination errors and cost</td>
+</tr>
+<tr>
+  <td>Research from code</td>
+  <td>Specifications/runtime also matter</td>
+</tr>
+<tr>
+  <td>Detailed plans improve reliability</td>
+  <td>Depends on quality</td>
+</tr>
+<tr>
+  <td>Upstream review</td>
+  <td>High-value principle</td>
+</tr>
+<tr>
+  <td>2–3× throughput</td>
+  <td>Speaker-reported, not guaranteed</td>
+</tr>
+<tr>
+  <td>99% AI-generated code</td>
+  <td>Prediction</td>
+</tr>
+<tr>
+  <td>Spec-driven development useless</td>
+  <td>Mainly criticism of terminology</td>
+</tr>
+</tbody>
+</table>
+<p>Enterprise adoption must additionally address security, data governance, model access, reproducibility, performance testing, incident handling, regulation and deterministic verification.</p>
+<h1 id="s23">23. Key Concepts for Revision</h1>
+<table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Context engineering</td>
+  <td>Manage information supplied to model</td>
+</tr>
+<tr>
+  <td>Smart zone</td>
+  <td>Effective working context</td>
+</tr>
+<tr>
+  <td>Dumb zone</td>
+  <td>Informal degraded-performance region</td>
+</tr>
+<tr>
+  <td>Intentional compaction</td>
+  <td>Compress task-relevant knowledge</td>
+</tr>
+<tr>
+  <td>Subagent</td>
+  <td>Independent context for investigation</td>
+</tr>
+<tr>
+  <td>Progressive disclosure</td>
+  <td>Load information when relevant</td>
+</tr>
+<tr>
+  <td>Compression of truth</td>
+  <td>Verified research artifacts</td>
+</tr>
+<tr>
+  <td>Compression of intent</td>
+  <td>Explicit implementation plans</td>
+</tr>
+<tr>
+  <td>RPI</td>
+  <td>Research–Plan–Implement</td>
+</tr>
+<tr>
+  <td>Mental alignment</td>
+  <td>Shared understanding of system evolution</td>
+</tr>
+<tr>
+  <td>Error amplification</td>
+  <td>Upstream errors propagate downstream</td>
+</tr>
+<tr>
+  <td>Semantic diffusion</td>
+  <td>Term loses precision</td>
+</tr>
+<tr>
+  <td>Harness engineering</td>
+  <td>Tools, workflows and controls around agent</td>
+</tr>
+<tr>
+  <td>AI-native SDLC</td>
+  <td>Development redesigned around AI</td>
+</tr>
+</tbody>
+</table>
+<h1 id="s24">24. Study Questions</h1>
+<details><summary>1. Why can larger context worsen performance?</summary>Irrelevant information, conflicting assumptions, failed attempts and tool outputs obscure relevant information. Maximum capacity is not optimal working context.</details>
+<details><summary>2. Research versus planning?</summary>Research establishes current behavior using evidence; planning determines desired changes. Separation reduces confirmation bias.</details>
+<details><summary>3. Why are subagents context-management mechanisms?</summary>They investigate independently and return compressed findings rather than raw exploration.</details>
+<details><summary>4. Why are research errors especially dangerous?</summary>They invalidate assumptions behind the entire plan and multiple code changes.</details>
+<details><summary>5. Compression of truth versus intent?</summary>Truth preserves verified knowledge; intent preserves decisions about how the system should change.</details>
+<details><summary>6. Does RPI eliminate code review?</summary>No. It moves some review upstream while retaining final review and verification.</details>
+<details><summary>7. When should we return to human architectural thinking?</summary>When fundamental design questions remain unresolved, research contradicts architecture or repeated attempts expose an inadequate conceptual model.</details>
+<details><summary>8. Most important productivity measure?</summary>Reliable business value relative to total human effort, including research, design, review, verification and rework.</details>
+
+<h1 id="s25">25. Final Takeaways</h1>
+<p>AI-native engineering changes the division of intellectual labor. Humans and AI establish truth, define intent and verify architecture before delegating implementation.</p>
+<table>
+<thead>
+<tr>
+  <th>Human responsibility</th>
+  <th>AI delegation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Business intent</td>
+  <td>Codebase exploration</td>
+</tr>
+<tr>
+  <td>Architectural judgment</td>
+  <td>Information compression</td>
+</tr>
+<tr>
+  <td>Critical assumptions</td>
+  <td>Implementation</td>
+</tr>
+<tr>
+  <td>Trade-offs</td>
+  <td>Test generation</td>
+</tr>
+<tr>
+  <td>Accountability</td>
+  <td>Automated verification</td>
+</tr>
+</tbody>
+</table>
+<p>For Equity Algo development: research before implementation; manage context as an engineering resource; review architectural intent before generated code; make implementation mechanically verifiable; redesign the SDLC rather than just coding.</p>
+<p><strong>The ultimate objective is not to maximize AI-written code, but to deliver complex, reliable software faster without losing architectural control, code quality or collective understanding.</strong></p>
+<p><em>Source and methodology: Based on the supplied transcript, with corrected apparent transcription errors and explanatory extensions including formulas, diagrams, prompts, hypothetical examples and Equity Algo applications. Speaker-reported productivity and referenced developer study have not been independently verified.</em></p>
+</main><script>function calc(){let c=+document.getElementById('cap').value,p=+document.getElementById('pct').value,u=+document.getElementById('used').value,l=c*p/100;document.getElementById('result').textContent='Target budget: '+Math.round(l).toLocaleString()+' tokens; remaining: '+Math.round(l-u).toLocaleString()+' tokens. '+(u>=l?'Consider compaction.':'Within target.')}document.querySelectorAll('input[type=number]').forEach(e=>e.addEventListener('input',calc));calc();const groups={Research:['Current behavior verified against code','Execution paths and dependencies identified','Facts, assumptions and questions separated'],Planning:['Scope and intended behavior explicit','Business invariants preserved','Concrete changes and verification steps','Architectural decisions reviewed'],Implementation:['Changes follow approved plan','No unrelated refactoring','Tests and regression checks passed','Deviations and risks documented'],'Mental alignment':['PR explains why system changes','Relevant engineers understand new behavior','Research, plan and evidence accessible']};let box=document.getElementById('checklist');for(let [g,items] of Object.entries(groups)){let h=document.createElement('h3');h.textContent=g;box.append(h);for(let t of items){let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,' '+t);box.append(l)}}</script></body></html>
