@@ -1,0 +1,347 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Equity Algo Technical Meeting — Detailed Technical Memo</title><style>body{font:16px/1.7 system-ui,sans-serif;color:#243247;background:#f1f5f9;margin:0}main{max-width:1000px;margin:30px auto;background:white;padding:clamp(20px,5vw,60px);border-radius:12px}h1,h2,h3{line-height:1.3;color:#17365d}h2{border-top:1px solid #dbe4ef;padding-top:25px;margin-top:42px}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{border:1px solid #dbe4ef;padding:10px;text-align:left}th{background:#eaf0f8}pre{background:#17263b;color:#e2e8f0;padding:18px;overflow:auto;border-radius:8px}figure{margin:20px 0;padding:20px;border:1px solid #dbe4ef;border-radius:10px}svg{width:100%;max-height:300px}figcaption{color:#64748b;font-size:14px} .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow span{padding:12px;background:#eaf0f8;border-radius:6px}input{max-width:100%}output{font-weight:bold;color:#2563eb} @media print{body{background:white}main{margin:0;padding:0}figure,table{break-inside:avoid}}</style></head><body><main>
+<h1>Equity Algo Technical Meeting — Detailed Technical Memo</h1><p><b>Main topics:</b> Switch Load, FLS/BLS Volume Curve Reconstruction, Reset / No Reset, Dynamic Volume Bucket Architecture, and Finish-Up Logic Improvement</p><p><b>Meeting duration:</b> Approximately 70 minutes<br><b>Source:</b> スイッチロード課題整理 — Meeting transcript<br><b>Purpose:</b> Technical issue identification, design alignment, implementation prioritization, and preparation for discussion with the modelers and trading stakeholders.</p>
+<div id="content"></div><script type="text/plain" id="memo">
+# 1. Executive Summary
+The meeting initially focused on identifying why the existing **Switch Load functionality does not behave as intended**. However, the discussion subsequently expanded into three fundamental areas of the current Equity Algo architecture:
+- Dynamic reconstruction of execution schedules through Front Load and Back Load.
+- Preservation of different customer requirements under Reset / No Reset.
+- Reduction of excessive market impact caused by Finish-Up execution before the closing auction.
+The most important architectural direction is to correct the existing execution logic with relatively small modifications while avoiding excessive investment in legacy components that will eventually be replaced by the new **Volume Bucket-based architecture**.
+## 1.1 Key conclusions
+| Topic | Direction agreed or proposed | Priority |
+| Repeated Max Point addition | Address through No Reset Phase 1 | High |
+| Pre-open Switch Load | Introduce configurable suspension periods, subject to validation | Medium |
+| Auction percentage compatibility | Allow Switch Load while respecting customer constraints | Medium–Low |
+| FLS/BLS curve reconstruction | Reconstruct the curve over the remaining execution duration | Very high |
+| Manual FLS/BLS switching | Enable correct real-time manual operation | Very high |
+| No Reset Phase 1 | Proceed with existing development | High |
+| No Reset Phase 2 | Reconsider or cancel behavioral unification | High |
+| Customer-specific Reset behavior | Preserve both execution modes | High |
+| Finish-Up | Introduce execution caps and transfer residual quantity to Close where permitted | High |
+| Volume Bucket architecture | Continue as the strategic long-term solution | Strategic |
+The most immediate objective is **not necessarily to reactivate fully automated Switch Load**, but to make the underlying FLS/BLS functionality correct enough that traders can use it manually without repeatedly adjusting execution schedules themselves.
+# 2. Switch Load — Functional Background
+## 2.1 Original purpose
+Switch Load is a mechanism that dynamically changes the execution volume curve according to intraday stock price movements.
+| Mode | Definition | Execution behavior |
+| Normal VC | Standard Volume Curve | Follow the expected market volume distribution |
+| FLS | Front Load | Execute more aggressively during the earlier part of the remaining duration |
+| BLS | Back Load | Defer more execution toward the later part of the remaining duration |
+@curve
+## 2.2 Price momentum assumption
+The original Switch Load strategy appears to be based primarily on a **momentum or one-way price movement assumption**, rather than mean reversion.
+For example, for a BUY order:
+| Price movement | Interpretation | Schedule adjustment |
+| Price falls significantly | Price may continue falling | Back Load |
+| Price rises significantly | Execution may become more expensive | Front Load |
+| Price returns toward the reference | Directional signal weakens | Return toward Normal VC |
+The opposite logic would apply to SELL orders. A threshold of approximately 40 bps was discussed as an illustrative trigger. The actual direction and threshold can depend on configuration. Importantly, the strategy is not necessarily a one-time decision. The execution mode can change repeatedly throughout the trading day as the price crosses the relevant thresholds.
+## 2.3 Current production status
+Switch Load was previously used or trialed for a limited number of orders, apparently including Arrowpoint. However, it is currently not actively used because of problems with rescheduling behavior, Max Point accumulation, incorrect FLS/BLS curve generation, and the possibility of generating execution behavior opposite to the intended direction. Consequently, trading personnel currently perform much of the execution speed adjustment manually. The exact historical trial period and quantitative performance results were not established during the meeting.
+# 3. Four Major Problems in the Existing Switch Load Implementation
+## 3.1 Problem 1 — Max Point accumulation during repeated rescheduling
+Whenever Switch Load changes the execution schedule, the algo reschedules the order. During this process, additional Max Point allowance is applied to the newly generated schedule. When the price repeatedly moves above and below the switching threshold, additional execution allowance can accumulate.
+@flow Original execution schedule → Switch Load / Reschedule → Additional Max Point allowance → Another Switch Load event → Additional execution allowance again
+As a result, even when the algo is instructed to Back Load, the additional execution allowance can permit it to execute more aggressively than intended.
+**Fundamental problem:** The execution curve adjustment and execution allowance management are not sufficiently separated. A schedule change intended to reduce execution speed should not automatically create additional execution capacity.
+**Proposed resolution:** The expectation expressed in the meeting was that No Reset Phase 1 would resolve this issue by improving rescheduling behavior. This needs to be verified after implementation, particularly under repeated FLS/BLS transitions.
+- Repeated switches between Normal VC, FLS and BLS.
+- No artificial increase in execution headroom after each reschedule.
+- Correct behavior when execution is already ahead or behind schedule.
+- Compatibility with outstanding orders and existing execution constraints (engineering recommendation).
+## 3.2 Problem 2 — Switch Load activation before the AM Open
+Switch Load can perform its initial directional judgment before 09:00. The existing logic compares the previous day's closing price, current pre-open order book or indicative opening price, and configured price movement thresholds. If Front Load is applied, the opening auction allocation itself can be increased.
+The system may commit a substantial portion of the parent order at the opening auction before the actual intraday price direction becomes observable. Once those shares have been executed, the algo cannot reverse the decision. The current implementation does count the additional opening execution as ahead progress. However, that does not eliminate the economic cost of executing too early.
+Historical research primarily examined overnight price movement, actual opening prices, post-open price behavior and differences between indicative and actual opening prices. The precise predictive relationship and robustness of indicative prices were not confirmed. Market behavior may have changed.
+| Configuration | Behavior |
+| Pre-open disabled | Start evaluation only after the opening auction |
+| First 10 minutes disabled | Start evaluation at 09:10 |
+| First 20 minutes disabled | Start evaluation at 09:20 |
+| No suspension | Preserve existing behavior |
+The 20-minute window was specifically discussed; other durations are illustrative. Possible configuration levels include global, stock cluster, customer, or customer and stock cluster combination. The meeting favored starting with cluster-level configuration to avoid unnecessary development and table-management costs. The unresolved issue is determining which suspension period is economically appropriate through updated empirical validation.
+## 3.3 Problem 3 — Incompatibility with customer-specified auction percentages
+Switch Load is disabled whenever certain explicit execution allocation parameters are supplied: AM Open Percentage, PM Open Percentage, PM Close Percentage, AM Total Percentage.
+For example, PM Open Percentage = 0% disables the entire Switch Load functionality, including during the morning session. Some customers have default auction settings automatically populated through Quattro. The number of affected customers has not yet been quantified.
+| Parameter | Customer setting | Switch Load behavior |
+| AM Open | 10% | Preserve customer allocation |
+| PM Open | 0% | Do not allocate quantity to PM Open |
+| PM Close | 20% | Preserve customer allocation |
+| Continuous trading | Remaining 70% | Dynamically adjust through FLS/BLS |
+**Switch Load should adjust execution scheduling within the available budget, rather than override explicit customer instructions.** This is not considered an immediate blocker for the initial manual FLS/BLS release. Investigate whether likely initial users, including Pinpoint, actually specify these parameters.
+## 3.4 Problem 4 — Fundamental inversion of FLS/BLS execution curves
+This is the most important technical defect identified in the Switch Load discussion.
+### 3.4.1 Current implementation
+- Generate a full-day Normal VC.
+- Generate a full-day Front Load or Back Load curve.
+- When Switch Load is triggered intraday, extract the remaining portion of the corresponding full-day curve.
+- Rescale that portion to the remaining order quantity.
+- Use it as the new execution schedule.
+The transformation is defined relative to the full trading day, rather than the remaining execution duration. Therefore, the extracted portion does not necessarily retain the intended loading characteristics.
+### 3.4.2 Example: Back Load triggered at 14:30
+Order end time: 15:30. Switch Load trigger: 14:30. Remaining execution duration: 60 minutes. New instruction: Back Load.
+The intended behavior is to defer execution within the remaining 60 minutes. However, the current implementation extracts the final 60 minutes of an existing full-day Back Load curve. Since this portion may already contain a significantly increased execution allocation, the extracted curve can cause the algo to accelerate execution immediately. **A Back Load instruction can produce Front Load-like behavior.** The same type of inversion can occur with FLS.
+@inversion
+### 3.4.3 Proposed solution — remaining-duration-based curve reconstruction
+@flow Remaining duration → Generate fresh Normal VC → Apply FLS/BLS → Correct loading direction
+The existing implementation transforms the curve first and then truncates it. The proposed implementation truncates the relevant time domain first and then applies the transformation.
+### 3.4.4 Example implementation using duration percentages
+For Back Load, increase the execution allocation in the final 10% or 20% of the remaining duration.
+| Remaining duration | Final 10% | Final 20% |
+| 180 minutes | 18 minutes | 36 minutes |
+| 120 minutes | 12 minutes | 24 minutes |
+| 60 minutes | 6 minutes | 12 minutes |
+| 30 minutes | 3 minutes | 6 minutes |
+| 10 minutes | 1 minute | 2 minutes |
+@duration
+The exact percentage and transformation methodology were not finalized. The preference was to find a simple implementation compatible with the existing codebase, given that this component will eventually be replaced by the Bucket architecture.
+# 4. Repeated FLS/BLS Switching and Rescheduling Semantics
+## 4.1 The repeated switching problem
+| Time | Instruction |
+| 09:00 | Normal VC |
+| 10:30 | BLS |
+| 11:00 | FLS |
+| 13:00 | Normal VC |
+| 14:30 | BLS |
+Should the new curve be based on the original Normal VC, the previously transformed BLS/FLS curve, or a completely new Normal VC generated from the current time? The discussion strongly favored the third approach.
+## 4.2 Avoid cumulative curve transformations
+The algo should not repeatedly apply transformations to a previously transformed curve. This would introduce path dependency and could distort the intended execution schedule.
+@flow Fresh remaining-duration Normal VC → Apply current loading mode → Generate new execution schedule
+## 4.3 Proposed curve generation architecture
+The meeting specifically referred to using the historical volume distribution, such as the past 20-day average, over the remaining interval.
+## 4.4 Important unresolved issue — schedule anchoring
+**Option A: Actual executed quantity.** The remaining quantity is treated as a new execution problem beginning from the current execution state.
+**Option B: Existing scheduled quantity.** The existing schedule remains the reference, preserving previous execution lag or ahead progress.
+The discussion generally favored constructing a fresh remaining-duration curve. However, participants explicitly wanted to reconsider the anchoring behavior and examine whether it could result in excessive execution or unintended delays. This point should not be treated as fully finalized.
+| Scenario | Question to validate |
+| BLS → FLS while behind schedule | Does FLS genuinely accelerate execution? |
+| BLS → Normal VC | Is previous execution lag preserved or reset? |
+| FLS → BLS while ahead | Does the algo appropriately slow down? |
+| Multiple switches | Does the curve remain stable? |
+| Switch shortly before Close | Is the resulting schedule executable? |
+| Switch with auction constraints | Are customer allocations maintained? |
+# 5. Manual FLS/BLS Operation — Immediate Business Priority
+## 5.1 Current operational burden
+Traders must repeatedly adjust execution speed and scheduling parameters. This creates operational workload, inconsistent execution behavior, dependence on individual trader judgment, difficulty scaling the strategy across multiple stocks and orders, and potential delays in responding to model signals.
+## 5.2 Proposed short-term workflow
+@flow Modeler or trader identifies signal → Select FLS / BLS / Normal → Real-time parameter amendment → Reconstruct remaining VC → Automatic schedule adjustment
+The existing system already appears capable of accepting FLS/BLS amendments during execution. The primary blocker is therefore not necessarily the amendment interface, but the incorrect schedule generation behind it.
+## 5.3 Repeated one-lot execution issue
+Previously, rescheduling or amending an order could cause the algo to send an additional one-lot order. Repeated FLS/BLS amendments could therefore generate unintended executions, especially for small parent orders.
+| Behavior | Existing | After Phase 1 |
+| Initial one-lot execution | Yes | Yes |
+| Forced one-lot after amendment | Possible | Expected to be eliminated |
+| Repeated FLS/BLS amendments | Potential unwanted executions | Expected to be improved |
+## 5.4 Release priority
+Correcting FLS/BLS curve generation, resolving amendment-related execution behavior through Phase 1, and enabling practical manual operation are prioritized. Fully automated price-triggered Switch Load, pre-open suspension settings, and broader auction compatibility can follow later. January is preferred, with February as fallback.
+# 6. Future Automation — Model Signal Integration
+## 6.1 Limitations of fixed price thresholds
+| Existing Switch Load | Future model-driven approach |
+| Fixed price threshold | Dynamic predictive signal |
+| Rule-based classification | Model-based classification |
+| Limited adaptation | Potential stock-specific adaptation |
+| Price movement as primary input | Potentially richer market information |
+## 6.2 Potential integration approaches
+**Approach A — Manual selection:** Modeler or trader determines the desired loading mode and manually changes the algo parameter. Lowest implementation cost; immediate priority.
+**Approach B — External signal integration:** A modeling system generates stock-level FLS/BLS/Normal instructions and transmits them to the algo through a table, real-time database, or another interface. Requires additional data transmission infrastructure.
+**Approach C — Internal signal calculation:** Implement the relevant price-based calculation directly within the algo using available market data. Potentially simpler for basic signals, but increases algo-side model logic.
+The discussion mentioned an existing real-time database integration used by another signal system. However, the current modeling environment may not have equivalent access. No final integration architecture was selected.
+# 7. Reset / No Reset — Important Change in Architectural Direction
+## 7.1 Original Phase 2 direction
+| Phase | Original purpose |
+| Phase 1 | Correct rescheduling behavior under No Reset |
+| Phase 2 | Simplify the architecture and potentially eliminate the Reset / No Reset distinction |
+## 7.2 Different customer order evaluation methodologies
+**Customer type A — Separate order evaluation:** An amendment is considered the beginning of a new order. Such customers generally expect the algo to reconstruct its execution schedule after amendment.
+**Customer type B — Continuous order evaluation:** The customer treats the original order and subsequent amendments as one continuous execution process. Historical execution progress and original reference remain relevant; execution lag or ahead progress may need to be preserved.
+## 7.3 Implications for Phase 2
+**Reset and No Reset should not be unified merely because the existing parameter naming is confusing.** Both execution modes have a legitimate business purpose.
+| Item | Revised direction |
+| No Reset Phase 1 | Continue |
+| Behavioral unification | Reconsider or cancel |
+| Removal of existing parameter | Do not proceed without preserving both behaviors |
+| Parameter naming | Simplify |
+| Minor scheduling defects | Address selectively |
+| Large legacy refactoring | Avoid where possible |
+The final scope of Phase 2 should be confirmed with the relevant stakeholders.
+# 8. Customer-Specific Reset Configuration
+## 8.1 Existing No Reset parameter
+| Setting | Intended behavior |
+| NoReset = Y | Preserve continuity across amendments |
+| NoReset = N | Treat the amended order more like a newly scheduled order |
+Phase 1 primarily changes Y behavior. The DSA default is currently understood to be Y.
+## 8.2 Proposed customer-specific override
+For customers who explicitly expect amendments to be treated as separate orders, configure NoReset = N through customer-specific defaults or internal overrides in Quattro, rather than creating customer-specific branches. Actual expectations and override behavior need confirmation.
+## 8.3 Important behavioral difference — auction percentage calculation
+Original order quantity: 100 lots. Amended order quantity: 200 lots. Already executed: 20 lots. PM Close Percentage: 50%.
+| NoReset = Y | NoReset = N |
+| 200 × 50% = 100 lots | (200 − 20) × 50% = 90 lots |
+Changing a customer's default from Y to N can change the actual closing auction quantity even if the customer continues to specify the same PM Close Percentage.
+## 8.4 Interactive auction allocation example
+@auction
+## 8.5 Customer communication risk
+Customers may have become accustomed to existing Y behavior. Establish which customers evaluate amendments separately or continuously, whether evaluation depends on amendment type, whether they specify auction allocation percentages, and whether configuration changes affect established expectations. The transcript refers to Asset Management One and several other institutional customers, but some names are unclear due to transcription errors.
+# 9. Quantity Amendment — Remaining No Reset Design Issue
+## 9.1 Problem with quantity reduction
+If the original schedule is preserved too rigidly, the already executed quantity may become significantly ahead of the revised schedule. This can result in an extended period during which the algo does almost nothing.
+## 9.2 Potential approaches
+| Approach | Advantage | Disadvantage |
+| Always preserve schedule | Maintains continuity | May cause execution stagnation |
+| Always reset after quantity amendment | Generates a fresh schedule | May violate continuous-order expectations |
+| Customer-specific configuration | Matches evaluation methodology | Additional configuration management |
+| Amendment-type-specific configuration | More precise behavior | Significantly increases complexity |
+## 9.3 Revised Phase 2 scope
+Parameter renaming, targeted quantity-amendment improvements, correction of specific scheduling defects, and simplification that preserves both customer evaluation models. It should not automatically become a major redesign of the existing legacy scheduler.
+# 10. Parameter Naming Improvement
+The negative boolean naming NoReset = Y / N creates ambiguity. The meeting suggested renaming the parameter rather than removing the functionality. The following are proposed engineering alternatives, not finalized meeting decisions.
+| Parameter | Possible values |
+| AmendmentHandling | SeparateOrder, ContinuousOrder |
+| AmendmentMode | Restart, Continue |
+| OrderContinuity | Separate, Continuous |
+| RescheduleMode | Reset, Preserve |
+My preferred option would be: enum class AmendmentHandling { SeparateOrder, ContinuousOrder };. This communicates business semantics directly rather than describing an internal implementation detail. External naming and internal scheduling behavior should be designed separately for backward compatibility.
+# 11. Finish-Up Logic — Major Market Impact Problem
+## 11.1 Historical background
+The current Finish-Up logic originated from the older TSE market structure, when continuous trading and the closing process ended at approximately the same time. Continuous trading allocation was expected to be completed during continuous trading; remaining quantity was aggressively executed shortly before the end of the session. Closing allocation was separately submitted as a Close order. The introduction of the pre-close session changed the market structure, but the fundamental Finish-Up design was retained.
+## 11.2 Current behavior
+| Item | Quantity |
+| Total parent order | 100 lots |
+| Planned closing allocation | 10 lots |
+| Executed before Finish-Up | 80 lots |
+| Remaining continuous allocation | 10 lots |
+| Closing allocation | 10 lots |
+The existing Finish-Up logic attempts to execute the remaining 10 continuous-trading lots before the closing auction. This can create substantial aggressive demand within a very short period.
+## 11.3 Fundamental economic problem
+Final minute of continuous trading: approximately 1–2% of daily volume. Closing auction: 20%+. Approximately 10× or more potential liquidity difference. These figures were estimates discussed during the meeting, not independently verified market statistics. The existing design prioritizes completing the continuous-trading budget rather than optimizing the execution quality of the overall parent order.
+# 12. Proposed Finish-Up Architecture
+## 12.1 Introduce a conditional execution cap
+Instead of executing all remaining continuous-trading quantity aggressively, Finish-Up should be subject to a reasonable execution cap. Any quantity exceeding that cap should be transferred to the closing auction, provided customer instructions permit it.
+@flow Remaining quantity → Apply execution cap → Execute permitted quantity; transfer residual to Close
+## 12.2 Potential cap methodologies
+| Method | Description |
+| Spread-based cap | Reuse existing Take logic, such as the 1.1× Spread Cap |
+| Order book liquidity cap | Limit execution according to available liquidity |
+| Volume Bucket cap | Limit execution relative to the final-minute volume budget |
+| Simple execution quantity cap | Restrict the maximum Finish-Up quantity |
+No final cap methodology was selected.
+## 12.3 Customer-specified Close Percentage
+| Close allocation source | Residual transfer |
+| Algo-generated default allocation | Potentially permitted |
+| Explicit customer allocation | Must respect customer instruction |
+| Customer explicitly prohibits Close | Not permitted |
+The exact behavior for residual quantity under restrictive customer instructions remains to be defined.
+## 12.4 Illustrative Finish-Up simulation
+@finish
+# 13. Relationship Between Finish-Up and Minimum Band Improvement
+The team is already considering reducing the Minimum Band distance from Normal VC, making execution below the Minimum Band more mandatory, and reducing unnecessary Take restrictions when execution is materially behind schedule.
+@flow Tighter Minimum Band → Earlier catch-up execution → Smaller end-of-day residual → Capped Finish-Up → Transfer permitted residual to Close → Reduced excessive market impact
+A Minimum Band distance of approximately 1% was discussed as an example. Prevention: avoid accumulating excessive execution lag during the trading day. Mitigation: prevent remaining execution lag from generating excessive market impact immediately before the closing auction. The new direction is to balance completion against overall execution performance rather than treating completion as the only objective.
+# 14. Long-Term Architecture — Dynamic Volume Bucket
+## 14.1 Legacy architecture limitations
+Normal Volume Curve, Front Load, Back Load, Switch Load, Reset / No Reset, Max Point, Mix Ahead, Take and Posting constraints, Finish-Up each have their own behavior and interactions. A Back Load instruction changes the schedule, but the rescheduling mechanism may simultaneously introduce additional execution allowance.
+## 14.2 Strategic direction
+The future algo architecture will use a Bucket-based approach. FLS/BLS and Switch Load should primarily be implemented by changing the allocation of volume across buckets. The current FLS/BLS correction should be considered an interim solution. Avoid building an elaborate new curve transformation framework if the same functionality will eventually be represented through direct bucket allocation.
+## 14.3 Resource allocation principle
+**Fix critical production problems in the existing algo, but allocate the majority of strategic development resources to the new architecture.** This affects No Reset Phase 2, FLS/BLS implementation complexity, customer-specific configuration, automated model signal integration, and Finish-Up enhancement.
+# 15. Proposed Technical Implementation Specification
+This section translates the meeting discussion into an actionable engineering specification. It is a proposed design synthesis, not an approved implementation.
+## 15.1 Schedule reconstruction pipeline
+@code
+The key architectural properties are: generate the baseline curve before applying FLS/BLS; do not transform the previously transformed schedule; preserve explicit customer constraints; do not introduce additional Max Point allowance merely because the loading mode changed; separate schedule generation from execution allowance management. The actual execution anchor and interaction with No Reset must be defined before this becomes production-ready.
+## 15.2 Recommended schedule invariants
+| Invariant | Expected property |
+| Quantity conservation | All scheduled quantities reconcile with the parent order |
+| FLS direction | Earlier cumulative targets are increased relative to the equivalent Normal VC |
+| BLS direction | Earlier cumulative targets are reduced relative to the equivalent Normal VC |
+| End-time consistency | All modes target the same required completion quantity |
+| Auction protection | Explicit customer allocations are maintained |
+| No cumulative distortion | Repeated switching does not compound transformations |
+| No artificial headroom | Repeated switching does not create additional execution budget |
+| Non-negative allocation | No bucket or schedule interval has negative quantity |
+## 15.3 Recommended regression test matrix
+| Test case | Expected result |
+| Normal → FLS at 09:30 | Correct early acceleration |
+| Normal → BLS at 14:30 | Correct late deferral |
+| BLS → FLS | Fresh baseline reconstruction |
+| FLS → Normal | Restore remaining-duration Normal VC |
+| Repeated identical FLS amendments | No cumulative schedule distortion |
+| Repeated alternating FLS/BLS | No artificial Max Point increase |
+| Small order amendments | No repeated forced one-lot execution |
+| PM Open = 0% | No PM Open allocation |
+| Fixed PM Close Percentage | Customer constraint maintained |
+| Quantity increase | Correct remaining schedule |
+| Quantity decrease | No unintended prolonged inactivity |
+| Finish-Up with large residual | Execution cap respected |
+| Finish-Up with fixed Close | No unauthorized allocation increase |
+# 16. Development and Release Roadmap
+The following roadmap reflects timing discussed in the meeting, not confirmed release commitments.
+| Item | Indicative timing |
+| Design alignment | December 2026 |
+| No Reset Phase 1 | December–January |
+| Mix Ahead | January |
+| FLS/BLS correction | January–February |
+| Switch Load extras | February–March |
+| Finish-Up cap | February–March |
+## 16.1 January release
+No Reset Phase 1, Mix Ahead improvement, potential FLS/BLS curve correction, potential Take improvement depending on scope and feasibility.
+## 16.2 February release
+FLS/BLS correction if January is not feasible; Finish-Up execution cap; residual quantity transfer to Close; auction compatibility improvements if justified by customer demand; pre-open suspension functionality if specification is finalized.
+## 16.3 March release
+March was discussed as a possible fallback for Finish-Up if February is not feasible. The longer-term Bucket architecture and associated development resources also need to be considered.
+# 17. Action Items
+| ID | Action | Responsible party | Priority |
+| A01 | Confirm Max Point accumulation is resolved by Phase 1 | IT development | High |
+| A02 | Implement remaining-duration FLS/BLS curve reconstruction | IT development | Very high |
+| A03 | Finalize schedule anchoring under repeated switching | Technical team / modelers | Very high |
+| A04 | Validate manual real-time FLS/BLS amendments | IT development | High |
+| A05 | Confirm elimination of repeated one-lot execution | IT development | High |
+| A06 | Investigate customer auction parameter usage | Trading / Sales | Medium |
+| A07 | Revalidate overnight and post-open price behavior | Modeling team | Medium |
+| A08 | Determine pre-open suspension configuration | Trading / modeling / IT | Medium |
+| A09 | Identify separate-order and continuous-order customers | Trading / Sales | High |
+| A10 | Investigate customer-specific NoReset defaults | Trading / IT | High |
+| A11 | Reconsider Phase 2 behavioral unification | Technical stakeholders | High |
+| A12 | Propose clearer Reset / No Reset naming | Technical team | Medium |
+| A13 | Investigate quantity-reduction scheduling behavior | IT development | Medium |
+| A14 | Confirm business rationale for current Finish-Up restrictions | Trading stakeholders | High |
+| A15 | Design Finish-Up cap and Close transfer behavior | Technical team | High |
+| A16 | Confirm Finish-Up February/March release feasibility | IT development | High |
+| A17 | Continue detailed Bucket architecture design | Algo architecture team | Strategic |
+Responsible parties are grouped by function because the transcript does not consistently identify individual speakers or establish formal ownership for every action.
+# 18. Meeting Agenda and Project Management
+## 18.1 Next Monday meeting
+| Topic | Purpose |
+| New Algo architecture | Explain Bucket-centered development direction |
+| Resource allocation | Align development capacity with strategic priorities |
+| Mix Ahead | Explain January changes and parameter adjustment |
+| Additional stakeholder questions | Address questions raised by Nakamura and others |
+| STR / Tick Size Reduction | Explain analysis and implications for posting behavior |
+| Take logic | Discuss reducing the Minimum Band and simplifying Take |
+## 18.2 Subsequent meeting
+Switch Load may be moved to the following meeting. Backlog review reportedly identified 5 high-priority items within one year and approximately 10 within two years. No Reset Phase 2 and Finish-Up may be discussed directly with stakeholders earlier.
+# 19. AI Agent Development — Additional Discussion
+## 19.1 Devin usage
+Devin is used for code generation and modification, compilation, unit test execution, and investigation of existing implementations. Tests requiring access to internal databases or reference tables cannot always be executed successfully in the agent environment. These require separate developer validation.
+## 19.2 Model consistency
+Concerns included changes in task completion quality, previously reliable workflows becoming less reliable, agents stopping before completing the full requested scope, and inconsistent behavior after model updates. The precise underlying model used by Devin was not established. Reproducible testing and independent validation are important.
+# 20. Overall Technical Assessment
+The four Switch Load problems are symptoms of a broader architectural issue: **the current system does not sufficiently separate execution intent, schedule construction, execution budget and execution constraints.**
+@flow Layer 1 — Execution Intent: Normal / FLS / BLS / Model signal → Layer 2 — Schedule Construction: Remaining-duration VC / Dynamic Volume Bucket → Layer 3 — Execution Budget: Remaining quantity / Minimum / Maximum / Ahead → Layer 4 — Execution Constraints: Customer instructions / Auction allocations / Market impact → Layer 5 — Execution Engine: Take / Lit Posting / Dark / Auction / Finish-Up
+## 20.1 Most important short-term priorities
+| Rank | Development item | Rationale |
+| 1 | Correct FLS/BLS curve reconstruction | Removes a fundamental logical defect |
+| 2 | Complete No Reset Phase 1 | Resolves rescheduling-related execution issues |
+| 3 | Enable practical manual FLS/BLS | Immediately reduces trader workload |
+| 4 | Preserve both customer amendment modes | Prevents customer-specific performance deterioration |
+| 5 | Introduce Finish-Up caps | Reduces potentially significant market impact |
+| 6 | Improve Minimum Band / Take | Prevents excessive residual accumulation |
+| 7 | Automate Switch Load signals | Valuable after underlying behavior is corrected |
+| 8 | Expand configuration flexibility | Implement according to actual customer demand |
+## 20.2 Final takeaway
+**First**, FLS/BLS should be reconstructed dynamically over the remaining execution duration rather than extracted from a transformed full-day curve.
+**Second**, Reset / No Reset represents two legitimate customer evaluation methodologies. Both behaviors should be preserved, even if the existing parameter is renamed.
+**Third**, Finish-Up should no longer prioritize completing the continuous-trading budget without sufficient consideration of market impact. A capped execution mechanism combined with conditional residual transfer to the closing auction is a promising improvement.
+**Finally**, these changes should be implemented pragmatically, without overinvesting in legacy scheduling architecture that will eventually be replaced by the Dynamic Volume Bucket framework.
+Source and interpretation note: This memo is based on the approximately 70-minute Japanese meeting transcript. I normalized obvious speech-recognition errors in technical terminology. The diagrams, pseudocode, interactive examples, proposed invariants, test matrix and architectural assessment are my engineering interpretations. Exact customer names, certain internal system names, parameter values, schedule anchoring semantics and release commitments require confirmation. No external market research or production code verification was performed.
+</script><script>
+const root=document.querySelector('#content');const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');const fmt=s=>esc(s).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');let out='',table=false;function close(){if(table){out+='</tbody></table>';table=false}}const chart=(inv)=>`<figure><svg viewBox="0 0 350 230"><path d="M40 20V195H330" fill="none" stroke="#64748b"/><path d="M40 195 Q185 140 330 20" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5 4" fill="none"/>${inv?'<path d="M235 88 Q250 35 330 20" stroke="#dc2626" stroke-width="3" fill="none"/><path d="M235 88 Q300 88 330 20" stroke="#16a34a" stroke-width="3" fill="none"/><text x="235" y="215" font-size="10">14:30</text>':'<path d="M40 195 Q95 35 330 20" stroke="#16a34a" stroke-width="3" fill="none"/><path d="M40 195 Q260 190 330 20" stroke="#ea580c" stroke-width="3" fill="none"/>'}<text x="40" y="215" font-size="10">Start</text><text x="310" y="215" font-size="10">End</text></svg><figcaption>${inv?'Current BLS: unintended acceleration (red); intended deferral (green).':'FLS (green), Normal VC (gray), BLS (orange).'} Illustrative curves.</figcaption></figure>`;
+for(const line of document.querySelector('#memo').textContent.trim().split('\n')){if(line.startsWith('|')){const cells=line.split('|').slice(1,-1).map(x=>fmt(x.trim()));if(!table){out+='<table><thead><tr>'+cells.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';table=true}else out+='<tr>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';continue}close();if(line.startsWith('#')){let n=line.match(/^#+/)[0].length+1;out+=`<h${n}>${fmt(line.replace(/^#+ /,''))}</h${n}>`}else if(line.startsWith('@flow'))out+='<figure class="flow">'+line.slice(6).split(' → ').map(x=>'<span>'+fmt(x)+'</span>').join(' → ')+'</figure>';else if(line==='@curve'||line==='@inversion')out+=chart(line==='@inversion');else if(line==='@duration')out+='<figure>Remaining duration: <input id="dur" type="number" value="60" min="1"> minutes; loading window: <select id="pct"><option>10</option><option selected>20</option><option>30</option></select>%<p><output id="durout"></output></p></figure>';else if(line==='@auction')out+='<figure>Amended quantity <input id="qty" type="number" value="200"> Executed <input id="exe" type="number" value="20"> Close % <input id="cp" type="number" value="50"><p><output id="auctionout"></output></p></figure>';else if(line==='@finish')out+='<figure>Residual <input id="res" type="number" value="15"> Planned Close <input id="cl" type="number" value="20"> Cap <input id="cap" type="number" value="5"><p><label><input id="fixed" type="checkbox"> Customer explicitly fixes Close allocation</label></p><output id="finishout"></output></figure>';else if(line==='@code')out+='<pre>'+esc(`Schedule rebuildSchedule(\n    const OrderState& order,\n    const MarketVolumeProfile& volumeProfile,\n    LoadingMode loadingMode,\n    const AuctionConstraints& constraints\n) {\n    auto remainingWindow = getRemainingTradingWindow(order.currentTime, order.endTime);\n    auto remainingQuantity = order.totalQuantity - order.executedQuantity;\n    auto baseline = buildRemainingVolumeCurve(volumeProfile, remainingWindow);\n    auto adjustedCurve = applyLoadingMode(baseline, loadingMode);\n    auto constrainedCurve = enforceAuctionConstraints(adjustedCurve, constraints, remainingQuantity);\n    return buildExecutionSchedule(order, constrainedCurve);\n}`)+'</pre>';else out+='<p>'+fmt(line)+'</p>'}close();root.innerHTML=out;const el=id=>document.getElementById(id),v=id=>Math.max(0,Number(el(id).value)||0);function update(){el('durout').textContent=`Normal period: ${+(v('dur')*(1-v('pct')/100)).toFixed(2)} min; increased allocation: ${+(v('dur')*v('pct')/100).toFixed(2)} min`;el('auctionout').textContent=`NoReset Y: ${v('qty')*v('cp')/100} lots; N: ${Math.max(0,v('qty')-v('exe'))*v('cp')/100} lots`;let take=Math.min(v('res'),v('cap')),transfer=el('fixed').checked?0:v('res')-take;el('finishout').textContent=`Finish-Up: ${take} lots; Close: ${v('cl')+transfer} lots; Unallocated: ${v('res')-take-transfer} lots`;}document.addEventListener('input',update);update();</script></main></body></html>
