@@ -1,0 +1,2804 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Equity Algo Technical Meeting — Detailed Technical Memo</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#eef2f6;color:#243449;font:16px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}main{max-width:1030px;margin:0 auto;padding:48px 64px 80px;background:white;min-height:100vh}h1,h2,h3,h4{line-height:1.28;color:#16334e;scroll-margin-top:20px}h1{font-size:29px;margin:42px 0 18px}h1:first-child{font-size:42px;margin:0 0 24px;letter-spacing:-1.3px}h2{font-size:22px;margin:30px 0 12px}h3{font-size:18px;margin:10px 0 14px}h4{font-size:16px;margin:15px 0 6px}p{margin:12px 0}strong{color:#15344e}hr{border:0;border-top:2px solid #dce5ed;margin:45px 0 28px}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.48;margin:20px 0;table-layout:auto}th{background:#173954;color:white;font-weight:600;text-align:left}td,th{padding:10px 12px;border:1px solid #dce5ed;vertical-align:top}tr:nth-child(even) td{background:#f6f8fa}ul,ol{padding-left:24px}li{margin:5px 0}blockquote{border-left:4px solid #3975b8;margin:20px 0;padding:8px 20px;background:#f3f7fa}pre{background:#102a40;color:#e7f1f9;padding:24px;border-radius:9px;overflow:auto;font-size:13px;line-height:1.6}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}small{display:block;color:#60758a;line-height:1.5}.panel{border:1px solid #d7e2ec;border-radius:12px;padding:22px;margin:25px 0;background:#fbfcfe;break-inside:avoid}.twocol,.threecol{display:grid;gap:14px;margin:14px 0}.twocol{grid-template-columns:repeat(2,minmax(0,1fr))}.threecol{grid-template-columns:repeat(3,minmax(0,1fr))}.twocol>div,.threecol>div{padding:14px;border:1px solid #dce5ed;background:#fff;border-radius:7px}.metric{display:block;font-size:26px;color:#176095;margin:6px 0;font-weight:700;line-height:1.3}.formula{font:18px/1.8 Cambria,Georgia,serif;background:#f1f6fa;border-left:3px solid #3975b8;padding:15px 20px;margin:16px 0;text-align:center;overflow-x:auto;color:#15344e}.chain{display:flex;flex-direction:column;align-items:center;gap:18px;margin:15px 0}.chain span,.center-node{position:relative;border:1px solid #a8bfd2;border-radius:6px;padding:10px 20px;text-align:center;background:white;min-width:50%;max-width:100%}.chain span:not(:last-child):after{content:'↓';position:absolute;bottom:-22px;left:50%;color:#6588a8}.center-node{width:max-content;max-width:100%;margin:14px auto}.levels div{border-top:3px solid #3975b8;padding:10px;margin:12px 0}.levels div:nth-child(2){border-color:#16a34a}.levels div:last-child{border-color:#b45309}.plot{width:100%;margin:16px 0}.plot svg{width:100%;height:auto;display:block}.plot text{font-family:Arial,sans-serif}.bartrack{display:flex;height:24px;background:#e4ebf1;border-radius:4px;overflow:hidden;margin:7px 0 15px}.bar{background:#3975b8;color:white;text-align:center;font-size:13px;line-height:24px;white-space:nowrap}.barlabel{display:flex;justify-content:space-between;font-size:13px}label{display:block;margin:16px 0 8px;font-size:14px;font-weight:600}output{float:right;color:#176095}input[type=range]{width:100%;display:block;accent-color:#3975b8;margin:10px 0}select{padding:7px;margin-left:10px;border:1px solid #b7c7d8;border-radius:4px}.warning{color:#9a5114;background:#fff7e8;padding:10px}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#41556a}.legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}nav{max-width:1030px;margin:0 auto;padding:24px 64px 12px;background:#173954;color:white}nav summary{cursor:pointer;font-size:18px;font-weight:600}nav .links{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:14px 0}nav a{font-size:13px;color:#e5eef7;text-decoration:none}nav a:hover{text-decoration:underline}.top{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7fb6e4;margin-bottom:9px}footer{font-size:12px;color:#64748b;text-align:center;padding:20px}@media(max-width:650px){main{padding:25px 18px}h1:first-child{font-size:31px}h1{font-size:25px}h2{font-size:20px}nav{padding:20px 18px}nav .links{grid-template-columns:1fr}.threecol{grid-template-columns:1fr}.twocol{gap:8px}.twocol>div{padding:10px}.metric{font-size:21px}table{display:block;overflow-x:auto}td,th{padding:8px}body{font-size:15px}.panel{padding:14px}}@media print{body{background:white;font-size:11pt}main{max-width:none;padding:0}nav{display:none}h1,h2{break-after:avoid}table{font-size:9pt}.panel{break-inside:avoid}input[type=range],select{display:none}a{color:inherit}hr{margin:24px 0}}</style></head><body><nav><div class="top">Equity Algo · Technical reference</div><details open><summary>Table of contents · 24 sections</summary><div class="links"><a href="#sec-1">1. Executive Summary</a><a href="#sec-2">2. Technical Background and Terminology</a><a href="#sec-3">3. Take Logic Enhancement</a><a href="#sec-4">4. Finish-Up Logic Redesign</a><a href="#sec-5">5. Reset / No Reset — Revised Business Requirements</a><a href="#sec-6">6. MixAhead — Business Background and Crossing Ratio</a><a href="#sec-7">7. Existing MixAhead Logic — Detailed Analysis of the Design Document</a><a href="#sec-8">8. MixAhead Sharpening — Original Document Specification</a><a href="#sec-9">9. Detailed Analysis of the Three MixAhead Examples</a><a href="#sec-10">10. MixAhead — Revised Parameters Agreed During the Meeting</a><a href="#sec-11">11. Next-Generation VWAP Architecture — Time/Bucket-Based Execution Bands</a><a href="#sec-12">12. Construction of Time-Shifted Upper and Lower Bands</a><a href="#sec-13">13. Opening Sharpening and Relative Execution Multiples</a><a href="#sec-14">14. Multiple VWAP Execution Profiles</a><a href="#sec-15">15. Architectural Implications for Take, Posting and Mix</a><a href="#sec-16">16. Recommended Testing and Performance Evaluation Framework</a><a href="#sec-17">17. Implementation and Release Roadmap</a><a href="#sec-18">18. Detailed Action Items and Ownership</a><a href="#sec-19">19. Consolidated Decision Log</a><a href="#sec-20">20. Major Technical Risks and Open Questions</a><a href="#sec-21">21. Expert Assessment — The Underlying Connection Between All Topics</a><a href="#sec-22">22. Priority Recommendations for the Next Technical Discussion</a><a href="#sec-23">23. Final Technical Reference — Key Formula Summary</a><a href="#sec-24">24. Final Conclusion</a></div></details></nav><main><h1>Equity Algo Technical Meeting — Detailed Technical Memo</h1>
+<p><strong>Subject:</strong> VWAP Execution Logic Improvement, Aggressive Take, Finish-Up Redesign, Reset / No Reset, MixAhead Sharpening, and Next-Generation Bucket-Based Execution Architecture</p>
+<p><strong>Meeting duration:</strong> Approximately 120 minutes<br />
+<strong>Source materials:</strong> Full Japanese meeting transcript and two-page VWAP 3 MixAhead design document<br />
+<strong>Target release:</strong> January 15, 2027, for priority improvements; subsequent releases for structural enhancements<br />
+<strong>Document purpose:</strong> Technical reference, implementation planning, business requirement clarification, and future architecture discussion</p>
+<hr />
+<h1 id="sec-1">1. Executive Summary</h1>
+<h2 id="sec-1-1">1.1 Overall direction of the meeting</h2>
+<p>Although the original purpose of the meeting was to discuss the next-generation bucket-based VWAP execution architecture, a substantial portion of the meeting was dedicated to urgent business requirements concerning the existing production algorithm.</p>
+<p>The business side expressed significant concerns regarding several existing execution behaviors, particularly:</p>
+<ul>
+<li>Excessively restrictive Take logic, preventing the algorithm from maintaining its intended execution schedule.</li>
+<li>Accumulation of unexecuted quantities during continuous trading, followed by aggressive market orders immediately before the end of the session.</li>
+<li>Excessive execution ahead of the intended Volume Curve following the market open, order initiation, or amendments.</li>
+<li>Inappropriate Reset / No Reset decisions following different types of order amendments.</li>
+<li>Excessive complexity in the existing execution architecture, where multiple independent execution budgets and constraints interact with one another.</li>
+</ul>
+<p>The meeting therefore established two parallel development tracks.</p>
+<div class="panel"><h3>Equity Algo Development Strategy</h3><div class="twocol"><div><h4>Track A — Existing Algo</h4><p>Immediate production improvements</p><p>Take enhancement<br>Finish-Up improvement<br>MixAhead Sharpening</p><small>Target: January 2027</small></div><div><h4>Track B — New Algo</h4><p>Structural redesign</p><p>Bucket-based Volume Curve<br>Unified execution bands<br>Intelligent Reset / No Reset</p><small>Subsequent development</small></div></div><p>Resolve urgent production problems without overengineering the legacy algorithm; concentrate structural improvements in the new architecture.</p></div>
+
+<p>A particularly important management decision was that the team should not wait for a perfect implementation before releasing meaningful improvements.</p>
+<p>If a relatively simple modification can resolve approximately 80–90% of a production problem, that modification should be prioritized. More sophisticated improvements should be implemented subsequently or incorporated into the next-generation algorithm.</p>
+<p>The percentages expressed during the meeting represent expectations and engineering judgments, not empirically validated improvement rates.</p>
+<h2 id="sec-1-2">1.2 Principal decisions and outstanding items</h2>
+<table>
+<thead>
+<tr>
+  <th>Topic</th>
+  <th>Meeting direction</th>
+  <th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Take Spread Cap</td>
+  <td>Remove or effectively disable the existing 1.1× spread restriction</td>
+  <td>High priority</td>
+</tr>
+<tr>
+  <td>Take Target</td>
+  <td>Harmonize Low Touch and High Touch execution aggressiveness</td>
+  <td>January target</td>
+</tr>
+<tr>
+  <td>Further aggressive Take</td>
+  <td>Move Take target closer to VC</td>
+  <td>Business confirmation required</td>
+</tr>
+<tr>
+  <td>Finish-Up</td>
+  <td>Eliminate unnecessarily concentrated terminal execution</td>
+  <td>High priority</td>
+</tr>
+<tr>
+  <td>Terminal execution timing</td>
+  <td>Replace the existing 30-second timing with a shorter interval</td>
+  <td>IT feasibility study</td>
+</tr>
+<tr>
+  <td>Close participation</td>
+  <td>Consider transferring unfinished continuous-session quantity to the closing auction</td>
+  <td>Proposed direction</td>
+</tr>
+<tr>
+  <td>Reset / No Reset</td>
+  <td>Suspend the original January Phase 1 release</td>
+  <td>Deferred</td>
+</tr>
+<tr>
+  <td>MixAhead Sharpening</td>
+  <td>Gradually increase Ahead allowance</td>
+  <td>January target</td>
+</tr>
+<tr>
+  <td>Sharpening duration</td>
+  <td>Minimum of 10% of trading duration and 20 minutes</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>MixAhead duration cap</td>
+  <td>Recalibrate the percentage-based cap</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>Short-duration exclusion</td>
+  <td>Remove the existing blanket 30-minute exclusion and manage risk through the cap</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>New VWAP architecture</td>
+  <td>Construct execution bands using time/bucket shifts</td>
+  <td>Design stage</td>
+</tr>
+<tr>
+  <td>Historical Volume Curve</td>
+  <td>Investigate bucket-level trimmed averaging</td>
+  <td>Hong Kong alignment required</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: meeting transcript and accompanying MixAhead design material. (Transcript lines 206–396.)</p>
+<hr />
+<h1 id="sec-2">2. Technical Background and Terminology</h1>
+<p>The following terminology is used throughout this memo.</p>
+<table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>VC</td>
+  <td>Reference cumulative Volume Curve</td>
+</tr>
+<tr>
+  <td>Minimum Band</td>
+  <td>Minimum acceptable scheduled execution progress</td>
+</tr>
+<tr>
+  <td>Maximum Band</td>
+  <td>Maximum permitted scheduled execution progress</td>
+</tr>
+<tr>
+  <td>Take</td>
+  <td>Aggressive liquidity-taking execution</td>
+</tr>
+<tr>
+  <td>Posting</td>
+  <td>Passive order placement in the lit market</td>
+</tr>
+<tr>
+  <td>Mix</td>
+  <td>Dark pool or internal crossing execution</td>
+</tr>
+<tr>
+  <td>MixAhead</td>
+  <td>Permission to expose additional future execution budget to Mix</td>
+</tr>
+<tr>
+  <td>Sharpening</td>
+  <td>Gradual adjustment of execution allowance near a scheduling boundary</td>
+</tr>
+<tr>
+  <td>Finish-Up</td>
+  <td>Special terminal execution logic for remaining quantities</td>
+</tr>
+<tr>
+  <td>Reschedule</td>
+  <td>Recalculation of execution schedules</td>
+</tr>
+<tr>
+  <td>Reset</td>
+  <td>Rebuilding the execution schedule from the current state</td>
+</tr>
+<tr>
+  <td>No Reset</td>
+  <td>Preserving an existing schedule-relative execution position</td>
+</tr>
+<tr>
+  <td>MaxVol</td>
+  <td>Maximum market participation constraint</td>
+</tr>
+<tr>
+  <td>ADV</td>
+  <td>Average Daily Volume</td>
+</tr>
+<tr>
+  <td>Crossing Ratio</td>
+  <td>Proportion of execution achieved through crossing liquidity</td>
+</tr>
+<tr>
+  <td>EndTime</td>
+  <td>Specified execution deadline</td>
+</tr>
+</tbody>
+</table>
+<p>Throughout the memo, execution progress refers primarily to cumulative executed quantity relative to the scheduled quantity.</p>
+<p>The term <strong>Ahead</strong> requires particular attention because it can represent three different measurements.</p>
+<table>
+<thead>
+<tr>
+  <th>Measurement</th>
+  <th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Time-based Ahead</td>
+  <td>8 minutes ahead</td>
+</tr>
+<tr>
+  <td>Quantity-based Ahead</td>
+  <td>800 shares ahead</td>
+</tr>
+<tr>
+  <td>Percentage-based Ahead</td>
+  <td>8% of parent order quantity ahead</td>
+</tr>
+</tbody>
+</table>
+<p>These measurements are not equivalent under a nonlinear Volume Curve.</p>
+<p>For example, eight minutes of expected market volume immediately after the open can be considerably larger than eight minutes of expected market volume during a quiet midday period.</p>
+<p>This distinction is central to both the MixAhead redesign and the future bucket-based architecture.</p>
+<hr />
+<h1 id="sec-3">3. Take Logic Enhancement</h1>
+<p><strong>Meeting discussion: approximately 07:41–14:50</strong></p>
+<h2 id="sec-3-1">3.1 Existing production behavior</h2>
+<p>The current Low Touch Take logic contains two major restrictions:</p>
+<ol>
+<li>The quantity that Take is allowed to execute according to its execution band.</li>
+<li>A price-related restriction based on the prevailing bid-offer spread relative to a historical spread reference.</li>
+</ol>
+<p>The spread restriction discussed in the meeting is approximately:</p>
+<div class="formula">S<sub>current</sub> ≤ 1.1 × S<sub>historical</sub></div>
+
+<p>The historical reference was described as a five-day average spread.</p>
+<p>When the current spread exceeds this threshold, aggressive execution can be restricted even when the algorithm is significantly behind schedule.</p>
+<div class="panel"><h3>Existing Take failure mechanism</h3><div class="chain"><span>Current spread becomes wider</span><span>1.1× Spread Cap is breached</span><span>Take execution is restricted</span><span>Execution falls below Minimum Band</span><span>Unexecuted budget accumulates</span></div></div>
+
+<p>This behavior becomes particularly problematic in small-cap and relatively illiquid securities.</p>
+<h2 id="sec-3-2">3.2 Why the existing Spread Cap is problematic</h2>
+<p>The business side highlighted the substantial difference between liquidity conditions in large-cap and small-cap equities.</p>
+<p>For a highly liquid stock, the spread may be relatively stable across consecutive trading days. However, for small-cap stocks:</p>
+<ul>
+<li>Spread levels may vary considerably between trading days.</li>
+<li>Available order-book liquidity can be unstable.</li>
+<li>A relatively small absolute change in spread can produce a significant change in the spread ratio.</li>
+<li>Individual parent orders may represent a substantial percentage of ADV.</li>
+<li>A historical spread-based restriction may remain active for an extended period.</li>
+</ul>
+<p>An example mentioned in the meeting was that a small-cap order representing approximately 30% of ADV is not necessarily unusual, whereas an equivalent participation requirement in an extremely liquid large-cap stock is much less common.</p>
+<p>Consequently, the existing Take condition can prevent execution precisely when aggressive catch-up becomes necessary.</p>
+<p>The problem is not simply that the spread is expensive. The more fundamental issue is that the algorithm continues accumulating execution debt without an effective mechanism to discharge it gradually.</p>
+<h2 id="sec-3-3">3.3 Proposed removal of the Spread Cap</h2>
+<p>The business request is to remove the existing spread-based Take restriction.</p>
+<p>Two implementation approaches were discussed.</p>
+<table>
+<thead>
+<tr>
+  <th>Approach</th>
+  <th>Description</th>
+  <th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Structural removal</td>
+  <td>Remove the Spread Cap condition from the execution logic</td>
+  <td>Cleaner long-term implementation</td>
+</tr>
+<tr>
+  <td>Configuration-based removal</td>
+  <td>Increase the multiplier to a sufficiently large value</td>
+  <td>Potentially faster production deployment</td>
+</tr>
+</tbody>
+</table>
+<p>Values such as 10× and 100× were mentioned as illustrative ways to make the restriction practically inactive.</p>
+<p>They were not established as final production parameters.</p>
+<p>The IT team indicated that changing a configuration parameter may be faster than removing the condition entirely, particularly if structural removal requires additional coding, regression testing, or release procedures.</p>
+<p>The business side requested that the team investigate whether the configuration-based change could be deployed even before the January release.</p>
+<p><strong>Important technical distinction:</strong> Removing this Spread Cap does not mean removing the parent order's limit price, market participation constraints, exchange restrictions, or risk-control mechanisms.</p>
+<h2 id="sec-3-4">3.4 Low Touch and High Touch harmonization</h2>
+<p>Another major requirement is to align the Take behavior of Low Touch with High Touch.</p>
+<p>The meeting indicated that High Touch currently executes more aggressively than Low Touch.</p>
+<p>The conceptual relationship discussed was approximately:</p>
+<div class="panel"><h3>Take target comparison</h3><div class="levels"><div>Volume Curve (VC)</div><div>Potential enhanced Take target</div><div>High Touch — midpoint</div><div>Low Touch — Minimum Band</div></div><small>Illustrative schedule-relative Take targets</small></div>
+
+<p>The initial proposal is to bring Low Touch Take execution up to the High Touch midpoint target.</p>
+<p>A more aggressive future target could be positioned between the midpoint and the reference VC itself.</p>
+<h2 id="sec-3-5">3.5 Mathematical representation</h2>
+<p>Let:</p>
+<ul>
+<li>Q<sub>VC</sub>(t): scheduled cumulative quantity at time t.</li>
+<li>Q<sub>min</sub>(t): minimum scheduled quantity.</li>
+<li>Q<sub>exe</sub>(t): actual cumulative executed quantity.</li>
+<li>α: aggressiveness parameter.</li>
+</ul>
+<p>A conceptual unified Take target can be written as:</p>
+<div class="formula">Q<sub>take</sub>(t) = Q<sub>min</sub>(t) + α[Q<sub>VC</sub>(t) − Q<sub>min</sub>(t)]</div>
+
+<p>The different target levels can be represented as follows:</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">Alpha</th>
+  <th>Take target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">0</td>
+  <td>Minimum Band</td>
+</tr>
+<tr>
+  <td style="text-align:right">0.5</td>
+  <td>Midpoint between Minimum Band and VC</td>
+</tr>
+<tr>
+  <td style="text-align:right">0.67</td>
+  <td>Closer to VC</td>
+</tr>
+<tr>
+  <td style="text-align:right">1.0</td>
+  <td>Reference VC</td>
+</tr>
+</tbody>
+</table>
+<p>The Take execution deficit is then:</p>
+<div class="formula">D<sub>take</sub>(t) = max(0, Q<sub>take</sub>(t) − Q<sub>exe</sub>(t))</div>
+
+<p>This equation is an engineering formalization of the meeting discussion, rather than a confirmed representation of the current source code.</p>
+<h2 id="sec-3-6">3.6 Interactive example</h2>
+<p>The following example illustrates how increasing Take aggressiveness changes the available catch-up quantity.</p>
+<div class="panel" id="takeSim"><h3>Take aggressiveness simulator</h3><small>Illustrative parent order: 100,000 shares. VC = 45%; Minimum Band = 42%.</small><label>Take aggressiveness (α) <output id="alphaOut">0.50</output><input id="alpha" type="range" min="0" max="1" step="0.05" value="0.5"></label><label>Actual execution progress <output id="exeOut">43.0%</output><input id="exe" type="range" min="38" max="47" step="0.1" value="43"></label><div id="takePlot" class="plot"></div><div class="twocol"><div><small>Take target</small><strong class="metric" id="targetOut">43.50%</strong></div><div><small>Catch-up quantity</small><strong class="metric" id="catchOut">500 shares</strong></div></div></div>
+
+<h2 id="sec-3-7">3.7 Decision and implementation priorities</h2>
+<p>The meeting established the following sequence:</p>
+<ol>
+<li>Investigate immediate configuration-based removal of the Spread Cap.</li>
+<li>Harmonize Low Touch and High Touch Take behavior.</li>
+<li>Determine whether the unified Take target should become even more aggressive.</li>
+<li>Include the principal Take enhancement in the January 15 release.</li>
+<li>Compare High Touch and Low Touch historical performance to support the business decision.</li>
+</ol>
+<p>The previously discussed alternative of simply narrowing the Minimum Band was rejected for this immediate enhancement.</p>
+<p>The preference is to explicitly modify Take behavior rather than indirectly obtaining greater aggressiveness by changing the Minimum Band alone.</p>
+<p>The business side indicated that the release was highly likely to proceed provided that the performance analysis did not demonstrate a clearly negative outcome. (Transcript lines 206–396.)</p>
+<hr />
+<h1 id="sec-4">4. Finish-Up Logic Redesign</h1>
+<p><strong>Meeting discussion: approximately 14:50–50:59</strong></p>
+<div class="panel"><h3>Critical priority — Production execution risk</h3>The business side considers the existing Finish-Up behavior one of the most urgent problems in the production algorithm, with higher immediate priority than Guardian enhancements, Reset / No Reset, and certain Volume Curve improvements.</div>
+
+<h2 id="sec-4-1">4.1 Existing Finish-Up behavior</h2>
+<p>The current algorithm attempts to complete the execution budget allocated to continuous trading within the continuous trading session.</p>
+<p>When execution falls substantially behind schedule, the remaining continuous-session budget may accumulate until a terminal execution event.</p>
+<p>At this terminal event, the algorithm attempts to execute the outstanding quantity aggressively, potentially using a market order without the normal Take Spread Cap.</p>
+<p>The meeting identified a particularly problematic combination:</p>
+<ul>
+<li>During normal trading, Take is excessively conservative.</li>
+<li>Near the end of trading, Finish-Up becomes excessively aggressive.</li>
+</ul>
+<p>These two behaviors are individually implemented but collectively create an undesirable execution profile.</p>
+<p>The result is effectively a discontinuous change from under-aggressive execution to over-aggressive execution.</p>
+<h2 id="sec-4-2">4.2 Root cause of excessive terminal market impact</h2>
+<p>The following example illustrates the failure mechanism.</p>
+<div class="panel"><h3>Current execution behavior — illustrative scenario</h3><small>A large order remains substantially behind schedule because Take is restricted.</small><div class="plot" data-chart="finish"></div></div>
+
+<p>From an execution quality perspective, this behavior creates several problems:</p>
+<table>
+<thead>
+<tr>
+  <th>Risk</th>
+  <th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Market impact</td>
+  <td>Large terminal market orders can consume multiple order-book levels</td>
+</tr>
+<tr>
+  <td>Timing risk</td>
+  <td>Excessive reliance on liquidity at one particular point in time</td>
+</tr>
+<tr>
+  <td>Completion risk</td>
+  <td>There is no guarantee that sufficient liquidity exists during Finish-Up</td>
+</tr>
+<tr>
+  <td>Client dissatisfaction</td>
+  <td>Sudden aggressive execution is difficult to explain</td>
+</tr>
+<tr>
+  <td>Benchmark deterioration</td>
+  <td>Poor execution prices may negatively affect VWAP or arrival-price performance</td>
+</tr>
+<tr>
+  <td>Operational burden</td>
+  <td>Traders must repeatedly explain exceptional execution behavior</td>
+</tr>
+</tbody>
+</table>
+<p>The business side reported that complaints concerning this behavior had existed for a considerable period.</p>
+<p>The transcript also contains statements concerning the absence of equivalent Finish-Up concepts at other firms and in Hong Kong. These should be treated as reported practitioner experience rather than independently verified descriptions of those firms' current systems.</p>
+<h2 id="sec-4-3">4.3 Fundamental business requirement</h2>
+<p>The business side challenged the original assumption that:</p>
+<blockquote>
+<p>The execution budget allocated to continuous trading must necessarily be completed during continuous trading.</p>
+</blockquote>
+<p>For a parent order that permits closing auction participation, the business side questioned why an unfinished continuous-session allocation must be forced into the market immediately before the auction.</p>
+<p>The proposed alternative is to allow the remaining eligible quantity to be transferred into the closing auction.</p>
+<p>More fundamentally, the business side would prefer the algorithm to maintain its minimum execution schedule throughout the order lifecycle rather than relying on a separate emergency completion mechanism.</p>
+<h2 id="sec-4-4">4.4 Relationship between Take and Finish-Up</h2>
+<p>One of the most important technical conclusions is that Take and Finish-Up must not be treated as independent production problems.</p>
+<p>The business side expects that removing the Take Spread Cap and increasing Take aggressiveness will substantially reduce the quantity that reaches Finish-Up.</p>
+<div class="panel"><h3>Root-cause treatment versus symptom treatment</h3><div class="twocol"><div><h4>Current architecture</h4><div class="chain"><span>Restrictive Take</span><span>Large execution deficit</span><span>Large Finish-Up order</span></div></div><div><h4>Proposed architecture</h4><div class="chain"><span>More effective Take</span><span>Smaller execution deficit</span><span>Limited terminal residual</span></div></div></div></div>
+
+<p>One participant suggested that the team should first implement the Take enhancement and observe how much of the Finish-Up problem disappears naturally.</p>
+<p>This is technically reasonable because changing terminal execution logic introduces additional timing, order-state, and completion risks.</p>
+<p>Nevertheless, the meeting concluded that the existing terminal execution timing should also be improved as part of the initial release.</p>
+<h2 id="sec-4-5">4.5 Proposed handling by order type</h2>
+<p>The meeting distinguished three primary scenarios.</p>
+<div class="panel"><h3>Proposed terminal execution decision tree</h3><div class="center-node">Remaining quantity near execution deadline</div><div class="threecol"><div><b>Explicit EndTime</b><p>Execute residual shortly before EndTime</p></div><div><b>No EndTime, Close allowed</b><p>Transfer eligible residual to closing auction</p></div><div><b>No EndTime, Close prohibited</b><p>Execute residual before continuous session ends</p></div></div><small>Subject to client instructions, risk limits, market rules and available liquidity</small></div>
+
+<h3>Case A — Explicit intraday EndTime</h3>
+<p>Example: an order with an execution deadline of 14:00.</p>
+<p>The existing mechanism was described as exposing the remaining quantity and subsequently sending aggressive orders approximately 30 seconds before EndTime.</p>
+<p>The proposed direction is to move the final aggressive execution closer to the actual deadline.</p>
+<p>Candidate timings discussed included 1 second, 3 seconds, a randomized interval between 1 and 3 seconds, and approximately 0.5–3 seconds.</p>
+<p>The precise value was not finalized.</p>
+<p>IT raised concerns regarding whether sufficient time would remain for order submission, acknowledgement, execution, retry handling, and completion-state processing.</p>
+<p>A historical bug where the algorithm ended without performing the intended terminal execution was also mentioned.</p>
+<p>Therefore, this is not merely a business parameter change. The interaction between the terminal scheduler and the order lifecycle requires explicit verification.</p>
+<h3>Case B — No EndTime, with closing auction participation</h3>
+<p>The proposed direction is to transfer the eligible unexecuted continuous-trading quantity to the closing auction instead of forcibly completing it immediately before the auction.</p>
+<p>Conceptually:</p>
+<div class="formula">Q<sub>close,new</sub> = Q<sub>close,scheduled</sub> + Q<sub>continuous,residual</sub></div>
+
+<p>However, the transferable quantity must be determined after applying the relevant client and system constraints.</p>
+<p>The meeting considered this the most straightforward scenario for removing the existing Finish-Up mechanism.</p>
+<p>The business argument was that insufficient closing-auction liquidity is an understandable reason for incomplete execution, whereas an unnecessarily large market order immediately before the auction is much more difficult to justify.</p>
+<h3>Case C — No EndTime, without closing auction participation</h3>
+<p>If the parent order cannot participate in the closing auction, the algorithm must perform the final eligible execution before continuous trading ends.</p>
+<p>The proposed logic is therefore broadly similar to Case A, except that the deadline is the continuous-session boundary.</p>
+<p>The meeting discussed executing the remaining quantity shortly before that boundary, potentially through multiple attempts rather than a single market order.</p>
+<h2 id="sec-4-6">4.6 Closing allocation versus closing participation rate</h2>
+<p>The meeting explicitly distinguished two separate concepts that must not be confused during implementation.</p>
+<p><strong>Closing allocation percentage</strong></p>
+<p>The percentage of the parent order assigned to the closing auction.</p>
+<div class="formula">A<sub>close</sub> = Q<sub>our close</sub> / Q<sub>parent</sub></div>
+
+<p><strong>Closing participation rate</strong></p>
+<p>The percentage of total market closing-auction volume represented by the algorithm's execution.</p>
+<div class="formula">P<sub>close</sub> = Q<sub>our close</sub> / V<sub>market close</sub></div>
+
+<p>For example, consider a 100,000-share parent order.</p>
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th style="text-align:right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Scheduled closing quantity</td>
+  <td style="text-align:right">20,000 shares</td>
+</tr>
+<tr>
+  <td>Continuous-session residual</td>
+  <td style="text-align:right">5,000 shares</td>
+</tr>
+<tr>
+  <td>Proposed closing quantity</td>
+  <td style="text-align:right">25,000 shares</td>
+</tr>
+<tr>
+  <td>Parent-order closing allocation</td>
+  <td style="text-align:right">25%</td>
+</tr>
+<tr>
+  <td>Market closing-auction volume</td>
+  <td style="text-align:right">500,000 shares</td>
+</tr>
+<tr>
+  <td>Closing participation rate</td>
+  <td style="text-align:right">5%</td>
+</tr>
+</tbody>
+</table>
+<p>The increase from 20% to 25% is an increase in parent-order allocation. It is not the same as the 5% market participation rate.</p>
+<p>The business side indicated that explicit client instructions specifying a particular percentage of the parent order for the close appear to be uncommon.</p>
+<p>However, internally generated Index Curves may contain such allocations.</p>
+<p>The requested follow-up was to examine historical orders, potentially over the previous three years, and determine how often clients explicitly specified a closing allocation percentage.</p>
+<p><strong>Engineering requirement:</strong> Internally generated allocations and explicit client instructions must be differentiated. An explicit client instruction should not be silently overridden merely because the instruction is historically uncommon.</p>
+<h2 id="sec-4-7">4.7 Single-stage versus multi-stage terminal execution</h2>
+<p>Several alternative terminal execution designs were discussed.</p>
+<table>
+<thead>
+<tr>
+  <th>Design</th>
+  <th>Execution sequence</th>
+  <th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Existing</td>
+  <td>Aggressive terminal execution relatively early</td>
+  <td>Existing implementation</td>
+</tr>
+<tr>
+  <td>Phase 1</td>
+  <td>One aggressive execution closer to EndTime</td>
+  <td>Relatively low</td>
+</tr>
+<tr>
+  <td>Two-stage</td>
+  <td>Price-capped aggressive attempt, followed by final uncapped attempt</td>
+  <td>Medium</td>
+</tr>
+<tr>
+  <td>Three-stage</td>
+  <td>Multiple price-capped attempts, followed by final aggressive attempt</td>
+  <td>Higher</td>
+</tr>
+</tbody>
+</table>
+<p>An illustrative three-stage design is shown below.</p>
+<div class="panel"><h3>Multi-stage terminal execution concept</h3><small>Example timings discussed; not approved production settings.</small><div class="threecol"><div><b>T−9s</b><p>Attempt 1<br>Price-capped</p></div><div><b>T−5s</b><p>Attempt 2<br>Price-capped</p></div><div><b>T−1s</b><p>Final attempt<br>Algo cap removed</p></div></div><p>Recalculate remaining quantity after each attempt. All hard order constraints remain applicable.</p></div>
+
+<p>It was clarified during the meeting that the additional cap for intermediate attempts should be a <strong>price cap</strong>, rather than necessarily a quantity cap.</p>
+<p>A larger spread multiplier, such as 3×, was suggested for intermediate attempts. The final attempt could remove this internal spread restriction while remaining subject to the parent order's limit price and other mandatory constraints.</p>
+<h2 id="sec-4-8">4.8 Retry interval and scheduler constraints</h2>
+<p>The existing retry interval was described as approximately four seconds, although the exact value requires source-code verification.</p>
+<p>This creates a practical limitation.</p>
+<p>If the first terminal attempt is scheduled only one second before EndTime, a conventional retry four seconds later would occur after EndTime.</p>
+<p>Consequently, the team must investigate whether:</p>
+<ul>
+<li>The existing retry interval is configurable.</li>
+<li>Multiple terminal attempts can be explicitly scheduled.</li>
+<li>Terminal execution uses a dedicated scheduler.</li>
+<li>The engine can complete order acknowledgements and state updates within the proposed time window.</li>
+<li>The final attempt could conflict with the parent-order termination event.</li>
+<li>Outstanding child orders can be safely accounted for before another terminal order is generated.</li>
+</ul>
+<p>The last two items are additional engineering implications of the discussion.</p>
+<h2 id="sec-4-9">4.9 Short-duration orders entering immediately before the close</h2>
+<p>A specific example was discussed involving a relatively large order arriving at approximately 15:23, with only two minutes available for continuous trading.</p>
+<p>Under the existing logic:</p>
+<ul>
+<li>The current spread may exceed the historical Spread Cap.</li>
+<li>The algorithm may perform little or no aggressive execution during the first part of the order.</li>
+<li>Finish-Up may subsequently submit a large market order.</li>
+<li>The remaining execution window may not be utilized effectively.</li>
+</ul>
+<p>The meeting noted that the existing budget mechanism can distribute short-duration execution budgets into smaller intervals, approximately ten seconds in the discussed example.</p>
+<p>Therefore, removing the Take Spread Cap could allow the algorithm to execute more regularly during the available two-minute window.</p>
+<div class="panel"><h3>Illustrative two-minute order</h3><div class="plot" data-chart="short"></div></div>
+
+<p>The important conclusion is that short-duration orders do not necessarily require completely separate execution logic if the normal Take mechanism can operate effectively at an appropriate time resolution.</p>
+<h2 id="sec-4-10">4.10 Expected residual failure scenarios after Take enhancement</h2>
+<p>Removing the Spread Cap should not be assumed to guarantee successful completion.</p>
+<p>Possible residual causes include:</p>
+<table>
+<thead>
+<tr>
+  <th>Scenario</th>
+  <th>Why execution may remain incomplete</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Parent limit price</td>
+  <td>Market prices remain outside the acceptable limit</td>
+</tr>
+<tr>
+  <td>MaxVol restriction</td>
+  <td>Available participation budget has been exhausted</td>
+</tr>
+<tr>
+  <td>Insufficient liquidity</td>
+  <td>The order book cannot absorb the remaining quantity</td>
+</tr>
+<tr>
+  <td>Short-sale restriction</td>
+  <td>Aggressive execution is legally or operationally restricted</td>
+</tr>
+<tr>
+  <td>Trading suspension</td>
+  <td>Market execution is unavailable</td>
+</tr>
+<tr>
+  <td>Late large amendment</td>
+  <td>Insufficient time remains after a size increase</td>
+</tr>
+<tr>
+  <td>Risk-control rejection</td>
+  <td>Child orders cannot be submitted</td>
+</tr>
+<tr>
+  <td>Exchange or connectivity failure</td>
+  <td>Orders cannot be accepted or processed normally</td>
+</tr>
+</tbody>
+</table>
+<p>Some of these scenarios were directly discussed, while others are engineering extensions that should be included in regression testing.</p>
+<h2 id="sec-4-11">4.11 Recommended January release scope</h2>
+<p>The minimum viable release discussed in the meeting consists of:</p>
+<ul>
+<li>Take enhancement.</li>
+<li>Shortening the existing terminal execution timing.</li>
+<li>Retaining a simple terminal execution mechanism if a more sophisticated multi-stage mechanism cannot safely be delivered in January.</li>
+</ul>
+<p>The preferred enhanced version would additionally support the closing-auction transfer mechanism and multiple terminal attempts where appropriate.</p>
+<p>Whether those enhancements can be delivered in January or should be deferred to February remains subject to feasibility assessment and business confirmation. (Transcript lines 930–1147.)</p>
+<hr />
+<h1 id="sec-5">5. Reset / No Reset — Revised Business Requirements</h1>
+<p><strong>Meeting discussion: approximately 50:59–62:17</strong></p>
+<h2 id="sec-5-1">5.1 Change to the original release plan</h2>
+<p>A major decision was made regarding the originally planned January Reset / No Reset enhancement.</p>
+<p><strong>The original Phase 1 release is to be suspended.</strong></p>
+<p>The reason is not that the underlying implementation approach is fundamentally incorrect. Rather, the business side would like to reconsider the conditions under which Reset or No Reset should be applied.</p>
+<p>The original implementation can potentially be reused, but the decision-making logic requires further refinement.</p>
+<p>Instead of releasing Phase 1 and subsequently implementing Phase 2 as a separate enhancement, the preference is to establish a more comprehensive conditional framework and deliver it together.</p>
+<h2 id="sec-5-2">5.2 Fundamental limitation of a uniform Reset policy</h2>
+<p>The business side does not want every amendment to trigger the same scheduling treatment.</p>
+<p>Different amendments have different economic meanings.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+  <th>Amendment</th>
+  <th>Economic significance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Removing a restrictive limit price</td>
+  <td>Potentially substantial</td>
+</tr>
+<tr>
+  <td>Increasing parent order quantity significantly</td>
+  <td>Substantial</td>
+</tr>
+<tr>
+  <td>Changing MaxVol materially</td>
+  <td>Potentially substantial</td>
+</tr>
+<tr>
+  <td>Extending a three-hour order by one minute</td>
+  <td>Usually limited</td>
+</tr>
+<tr>
+  <td>Administrative amendment</td>
+  <td>Potentially negligible</td>
+</tr>
+</tbody>
+</table>
+<p>A uniform Reset policy cannot adequately distinguish these scenarios.</p>
+<p>The desired decision should depend on both the current execution state and the economic significance of the amendment.</p>
+<h2 id="sec-5-3">5.3 Two-dimensional decision framework</h2>
+<p>The business side proposed considering two main dimensions.</p>
+<p><strong>Dimension 1: Execution deviation</strong></p>
+<p>Determine whether the order is materially ahead of or behind its reference Volume Curve.</p>
+<p><strong>Dimension 2: Amendment significance</strong></p>
+<p>Determine whether the amendment changes the underlying condition responsible for that deviation.</p>
+<p>The decision is therefore not simply based on the amendment type.</p>
+<h3>Proposed Reset decision matrix</h3>
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th>Minor or unrelated amendment</th>
+  <th>Material and relevant amendment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Normal execution progress</td>
+  <td><strong>No Reset</strong> — Preserve continuity</td>
+  <td><strong>Generally No Reset</strong> — Reassess if necessary</td>
+</tr>
+<tr>
+  <td>Material execution deviation</td>
+  <td><strong>No Reset candidate</strong> — Do not erase unrelated deviation</td>
+  <td><strong>Reset candidate</strong> — Rebuild schedule from current state</td>
+</tr>
+</tbody>
+</table>
+<p><em>Conceptual reconstruction of the discussion. Detailed branching conditions remain open.</em></p>
+<h2 id="sec-5-4">5.4 Example: Restrictive limit price removed halfway through the order</h2>
+<p>This was one of the most important examples discussed.</p>
+<p>Suppose a customer submits a full-day VWAP order with a restrictive limit price.</p>
+<p>During the first half of the trading day, the market price remains outside that limit. As a result, the algorithm executes very little or nothing.</p>
+<p>The customer subsequently removes the limit price.</p>
+<p>If the original schedule-relative deficit is preserved, the algorithm may immediately attempt to catch up to the original Volume Curve.</p>
+<p>With the planned Take enhancement, this catch-up could become considerably more aggressive than under the current production logic.</p>
+<p>However, the original execution delay was explainable: the customer-imposed limit price prevented execution.</p>
+<p>The business side does not want the algorithm to compensate for that customer-induced delay through a sudden aggressive execution event.</p>
+<p>The preferred behavior in this scenario is to rebuild the schedule for the remaining quantity over the remaining execution period.</p>
+<div class="panel"><h3>Reset versus No Reset following removal of a restrictive limit</h3><div class="plot" data-chart="reset"></div></div>
+
+<h2 id="sec-5-5">5.5 Example: Minor EndTime amendment</h2>
+<p>Consider a three-hour order that is substantially behind schedule due to a restrictive limit price.</p>
+<p>The customer extends EndTime by one minute, but leaves the restrictive limit unchanged.</p>
+<p>The amendment does not remove or materially modify the cause of the execution deficit.</p>
+<p>Accordingly, the business side does not want this relatively insignificant amendment to trigger a complete schedule rebuild.</p>
+<p>This example establishes an important design principle:</p>
+<p><strong>The amendment must be evaluated in relation to the reason for the existing execution deviation.</strong></p>
+<h2 id="sec-5-6">5.6 Definition of material execution deviation</h2>
+<p>The meeting identified the need for an objective definition of significantly Ahead or significantly Behind.</p>
+<p>Possible criteria discussed included:</p>
+<ul>
+<li>Actual execution below the Minimum Band.</li>
+<li>Actual execution materially above the Maximum Band.</li>
+<li>Deviation beyond an additional tolerance outside the execution bands.</li>
+<li>Consideration of MixAhead when determining excessive positive deviation.</li>
+</ul>
+<p>A simple starting point would be:</p>
+<div class="formula">Behind(t): Q<sub>exe</sub>(t) &lt; Q<sub>min</sub>(t)<br>Ahead(t): Q<sub>exe</sub>(t) &gt; Q<sub>max</sub>(t) + ε</div>
+
+<p>Here, ε represents an additional tolerance that could account for legitimate MixAhead execution.</p>
+<p>This is an illustrative formulation. The meeting did not finalize the tolerance, the relevant measurement units, or the exact relationship with MixAhead.</p>
+<h2 id="sec-5-7">5.7 Cause-aware scheduling</h2>
+<p>The business side would like to distinguish explainable execution deviation from deviation resulting from the algorithm's own behavior.</p>
+<p>Examples of explainable deviation mentioned during the meeting include client-imposed limit prices, IWould-related conditions, MaxVol constraints, and other client settings.</p>
+<p>An engineering implication is that the Reset decision may require more than the current position relative to the Volume Curve.</p>
+<p>The system may need information about:</p>
+<table>
+<thead>
+<tr>
+  <th>Information</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Execution deviation</td>
+  <td>Determine whether deviation is material</td>
+</tr>
+<tr>
+  <td>Active client constraints</td>
+  <td>Identify potential execution restrictions</td>
+</tr>
+<tr>
+  <td>Historical blocking reason</td>
+  <td>Determine why execution became delayed</td>
+</tr>
+<tr>
+  <td>Amendment fields</td>
+  <td>Identify which constraints have changed</td>
+</tr>
+<tr>
+  <td>Amendment magnitude</td>
+  <td>Evaluate the economic significance</td>
+</tr>
+<tr>
+  <td>Outstanding child orders</td>
+  <td>Account for current execution commitments</td>
+</tr>
+<tr>
+  <td>Previous scheduling state</td>
+  <td>Preserve continuity where appropriate</td>
+</tr>
+</tbody>
+</table>
+<p>A particularly important implementation question is whether the current engine records sufficient historical information to distinguish an actual client-induced execution deficit from a deficit that merely coincides with a client constraint.</p>
+<h2 id="sec-5-8">5.8 Client-specific Reset behavior</h2>
+<p>The meeting also discussed differences in how customers evaluate amended orders.</p>
+<p>Some customers may treat amended orders as new orders for performance measurement. Others may continue to evaluate the amended order as the same original order.</p>
+<p>A possible design would be to customize Reset / No Reset behavior according to each client's TCA methodology.</p>
+<p>However, the business side explicitly rejected this direction.</p>
+<p>The preferred approach is to maintain a consistent execution policy across customers, regardless of differences in individual client benchmark accounting.</p>
+<p>The stated reasons include:</p>
+<ul>
+<li>Simpler IT implementation.</li>
+<li>Easier operational understanding for traders.</li>
+<li>Reduced client-specific configuration.</li>
+<li>Consistent interpretation of amendments.</li>
+<li>Lower long-term maintenance complexity.</li>
+</ul>
+<p>This represents a deliberate preference for a consistent product behavior over potentially optimizing certain individual client TCA outcomes.</p>
+<h2 id="sec-5-9">5.9 Proposed decision logic</h2>
+<p>The following pseudocode captures the conceptual direction discussed in the meeting.</p>
+<pre><code class="language-python">def select_reschedule_policy(order, amendment, state):
+
+    deviation = classify_execution_deviation(
+        executed_quantity=state.executed_quantity,
+        minimum_band=state.minimum_band,
+        maximum_band=state.maximum_band,
+        mix_ahead_allowance=state.mix_ahead_allowance
+    )
+
+    if deviation == &quot;NORMAL&quot;:
+        return NO_RESET
+
+    cause = identify_execution_deviation_cause(
+        order=order,
+        execution_state=state
+    )
+
+    if amendment_materially_changes_cause(
+        amendment=amendment,
+        deviation_cause=cause
+    ):
+        return RESET
+
+    return NO_RESET
+</code></pre>
+<p>This pseudocode is a proposed engineering interpretation, not an approved implementation specification.</p>
+<h2 id="sec-5-10">5.10 Required Tokyo–Hong Kong alignment</h2>
+<p>The meeting requested that Tokyo and Hong Kong jointly examine the revised decision conditions.</p>
+<p>Bao was requested to consolidate Hong Kong's views and coordinate the comparison with Tokyo's proposed approach.</p>
+<p>The underlying two scheduling mechanisms—Reset and No Reset—can potentially remain unchanged. The major remaining task is to determine the appropriate applicability conditions for each mechanism.</p>
+<p>The target discussed was to consolidate both teams' views by the following Wednesday, followed by business-side discussion with Don later that week and a more detailed presentation at the subsequent Algo meeting.</p>
+<hr />
+<h1 id="sec-6">6. MixAhead — Business Background and Crossing Ratio</h1>
+<p><strong>Meeting discussion: approximately 62:17–67:59</strong></p>
+<h2 id="sec-6-1">6.1 Why MixAhead exists</h2>
+<p>MixAhead allows the algorithm to expose some future execution budget to dark or crossing liquidity before that budget would ordinarily become available according to the reference Volume Curve.</p>
+<p>The economic rationale is that dark liquidity is opportunistic.</p>
+<p>If the algorithm exposes only the budget available for the current bucket, it may miss a crossing opportunity that would have been available had a larger quantity been exposed.</p>
+<p>The effectiveness of MixAhead is therefore related to the amount of liquidity made available to crossing counterparties.</p>
+<h2 id="sec-6-2">6.2 Historical evidence presented during the meeting</h2>
+<p>The business side presented historical crossing-ratio developments following changes to MixAhead bucket allowances.</p>
+<p>The following figures were reported.</p>
+<div class="panel"><h3>Historical crossing-ratio observations</h3><small>Reported internal figures from the meeting, not controlled experimental estimates.</small><div id="crossBars"></div></div>
+
+<p>The meeting additionally stated that the overall crossing ratio recovered from approximately 35% to 38% after restoring the five-bucket allowance.</p>
+<p>These observations support the business concern that reducing MixAhead capacity too aggressively could materially reduce crossing opportunities.</p>
+<p>However, the results may also reflect differences in order flow, market conditions, stock universe, and liquidity-provider availability.</p>
+<h2 id="sec-6-3">6.3 Impact of additional crossing counterparties</h2>
+<p>The meeting discussed the introduction of Jane Street as a source of crossing liquidity.</p>
+<p>Following its introduction, the overall crossing ratio was reported to have increased from approximately 39% to 47%.</p>
+<p>The November crossing ratio was reported to be approximately 49%.</p>
+<p>The expected addition of Jump was also discussed, with a business-side expectation that the crossing ratio could potentially reach approximately 55%.</p>
+<div class="panel"><h3>Reported crossing-ratio development</h3><div id="crossGrowth"></div><small>The 55% figure is an expectation expressed during the meeting, not an observed result.</small></div>
+
+<p>The business side consequently believed that some crossing-ratio deterioration caused by MixAhead Sharpening could potentially be absorbed by additional external liquidity.</p>
+<p>Nevertheless, the team was instructed to avoid unnecessarily sacrificing crossing performance.</p>
+<p>The objective is not simply to minimize Ahead execution. It is to control excessive Ahead execution while maintaining access to valuable crossing liquidity.</p>
+<hr />
+<h1 id="sec-7">7. Existing MixAhead Logic — Detailed Analysis of the Design Document</h1>
+<p>The accompanying two-page document provides the detailed baseline specification against which the meeting's later parameter changes should be understood.</p>
+<p>The document is titled:</p>
+<p><strong>MixAhead の新旧比較 — Comparison of Existing and Proposed MixAhead Logic</strong></p>
+<p>Its main objective is to increase Ahead allowance gradually following the market open or rescheduling, while limiting Ahead exposure for short-duration orders.</p>
+<h2 id="sec-7-1">7.1 Existing logic</h2>
+<p>The existing MixAhead mechanism uses a predefined Ahead allowance according to the stock's TOPIX classification.</p>
+<p>For example, the algorithm may expose future budget corresponding to eight minutes of scheduled execution immediately after the order begins.</p>
+<p>The key characteristics are:</p>
+<table>
+<thead>
+<tr>
+  <th>Item</th>
+  <th>Existing behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Immediately after open or order start</td>
+  <td>Fixed Ahead allowance applied immediately</td>
+</tr>
+<tr>
+  <td>Short-duration order</td>
+  <td>Fixed Ahead allowance independent of duration, if eligible</td>
+</tr>
+<tr>
+  <td>Following quantity increase or decrease</td>
+  <td>Fixed Ahead logic remains applicable after rescheduling</td>
+</tr>
+<tr>
+  <td>Duration below 30 minutes</td>
+  <td>MixAhead excluded</td>
+</tr>
+<tr>
+  <td>Near EndTime</td>
+  <td>Ahead allowance reduced to one minute</td>
+</tr>
+</tbody>
+</table>
+<p>The document illustrates an eight-minute Ahead allowance.</p>
+<p>The main weakness is that the full allowance becomes available immediately, even when the order has just started and the underlying market volume is highly concentrated.</p>
+<p>This may produce excessive early execution in volatile market-opening conditions, IPOs, and small-cap securities.</p>
+<h2 id="sec-7-2">7.2 Why fixed Ahead minutes create different risks across securities</h2>
+<p>Suppose an eight-minute MixAhead allowance is applied to two otherwise identical 100,000-share orders.</p>
+<table>
+<thead>
+<tr>
+  <th>Stock</th>
+  <th style="text-align:right">Expected volume share in next 8 minutes</th>
+  <th style="text-align:right">Potential future budget exposed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Liquid stock during midday</td>
+  <td style="text-align:right">2%</td>
+  <td style="text-align:right">2,000 shares</td>
+</tr>
+<tr>
+  <td>Small-cap stock near open</td>
+  <td style="text-align:right">10%</td>
+  <td style="text-align:right">10,000 shares</td>
+</tr>
+</tbody>
+</table>
+<p>The time-based Ahead parameter is the same, but the quantity-based execution exposure differs by a factor of five.</p>
+<p>Similarly, the same eight-minute allowance can represent a modest proportion of a full-day order but an extremely large proportion of a short-duration order.</p>
+<p>This explains why MixAhead Sharpening and duration-based caps were proposed.</p>
+<hr />
+<h1 id="sec-8">8. MixAhead Sharpening — Original Document Specification</h1>
+<h2 id="sec-8-1">8.1 Definition of Trading Start</h2>
+<p>According to the printed design document, Trading Start is determined using the latest applicable scheduling boundary, such as:</p>
+<ul>
+<li>Market opening.</li>
+<li>StartTime.</li>
+<li>Rescheduling that does not preserve the existing execution cushion.</li>
+</ul>
+<p>The document explicitly references size increases and decreases as examples of relevant rescheduling events.</p>
+<p>The later meeting discussion expands the initial implementation direction to rerunning MixAhead Sharpening following rescheduling more generally. That distinction is addressed in Section 10.</p>
+<h2 id="sec-8-2">8.2 Definition of Trading Duration</h2>
+<p>The document defines the relevant trading period from Trading Start until the earlier of EndTime and 15:25, excluding the lunch break.</p>
+<p>Conceptually:</p>
+<div class="formula">D = T<sub>effective end</sub> − T<sub>trading start</sub> − T<sub>non-trading</sub><br>T<sub>effective end</sub> = min(T<sub>EndTime</sub>, 15:25)</div>
+
+<p>This duration is used to determine the MixAhead cap and Sharpening period.</p>
+<p><strong>Document inconsistency requiring verification:</strong> The second page labels the full-day 09:00–15:25 order as 385 minutes, which is the wall-clock duration. The first page states that the lunch break should be excluded. These definitions produce different Trading Duration values and must be reconciled before implementation. The example cap remains eight minutes under either interpretation because of the fixed stock-class allowance.</p>
+<h2 id="sec-8-3">8.3 Duration-based MixAhead Cap</h2>
+<p>The original printed document proposes:</p>
+<div class="formula">A<sub>cap</sub> = max(1, ⌈0.03D⌉)</div>
+
+<p>with the final allowance restricted by the existing stock-class Ahead parameter.</p>
+<div class="formula">A<sub>max</sub> = min(A<sub>stock</sub>, A<sub>cap</sub>)</div>
+
+<p>where:</p>
+<ul>
+<li>D is Trading Duration in minutes.</li>
+<li>A<sub>stock</sub> is the existing fixed Ahead allowance.</li>
+<li>A<sub>cap</sub> is the duration-based cap.</li>
+<li>The cap is rounded upward to a whole minute.</li>
+<li>The minimum allowance is one minute.</li>
+</ul>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">Trading Duration</th>
+  <th style="text-align:right">3% of duration</th>
+  <th style="text-align:right">Rounded cap</th>
+  <th style="text-align:right">Effective cap if stock allowance = 8 min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">10 min</td>
+  <td style="text-align:right">0.3</td>
+  <td style="text-align:right">1 min</td>
+  <td style="text-align:right">1 min</td>
+</tr>
+<tr>
+  <td style="text-align:right">20 min</td>
+  <td style="text-align:right">0.6</td>
+  <td style="text-align:right">1 min</td>
+  <td style="text-align:right">1 min</td>
+</tr>
+<tr>
+  <td style="text-align:right">30 min</td>
+  <td style="text-align:right">0.9</td>
+  <td style="text-align:right">1 min</td>
+  <td style="text-align:right">1 min</td>
+</tr>
+<tr>
+  <td style="text-align:right">60 min</td>
+  <td style="text-align:right">1.8</td>
+  <td style="text-align:right">2 min</td>
+  <td style="text-align:right">2 min</td>
+</tr>
+<tr>
+  <td style="text-align:right">120 min</td>
+  <td style="text-align:right">3.6</td>
+  <td style="text-align:right">4 min</td>
+  <td style="text-align:right">4 min</td>
+</tr>
+<tr>
+  <td style="text-align:right">145 min</td>
+  <td style="text-align:right">4.35</td>
+  <td style="text-align:right">5 min</td>
+  <td style="text-align:right">5 min</td>
+</tr>
+<tr>
+  <td style="text-align:right">295 min</td>
+  <td style="text-align:right">8.85</td>
+  <td style="text-align:right">9 min</td>
+  <td style="text-align:right">8 min</td>
+</tr>
+<tr>
+  <td style="text-align:right">385 min</td>
+  <td style="text-align:right">11.55</td>
+  <td style="text-align:right">12 min</td>
+  <td style="text-align:right">8 min</td>
+</tr>
+</tbody>
+</table>
+<p>The short-duration examples are useful for evaluating the formula independently of the separate eligibility exclusion.</p>
+<h2 id="sec-8-4">8.4 Original Sharpening period</h2>
+<p>The printed document proposes:</p>
+<div class="formula">D<sub>sharpen</sub> = min(0.10D, 30 minutes)</div>
+
+<p>During the Sharpening period, the allowed Ahead minutes increase progressively from one minute to the final capped Ahead value.</p>
+<p>A conceptual continuous interpolation is:</p>
+<div class="formula">A(t) = 1 + (A<sub>max</sub> − 1) min(t / D<sub>sharpen</sub>, 1)</div>
+
+<p>The actual document illustrates a discrete, minute-based step function rather than a continuous function.</p>
+<p>The precise rounding and transition-time rules require implementation-level confirmation.</p>
+<h2 id="sec-8-5">8.5 Existing versus proposed full-day behavior</h2>
+<div class="panel"><h3>Full-day order — MixAhead allowance</h3><small>Reconstructed from page 1 of the printed design document, using the original 30-minute Sharpening period.</small><div class="plot" data-chart="fullDay"></div></div>
+
+<p>The original document retains the existing terminal reduction to one-minute Ahead approximately 12 minutes before EndTime in the illustrated scenario.</p>
+<p>The main benefit is that the algorithm does not expose the full eight-minute future execution budget immediately after the market opens.</p>
+<hr />
+<h1 id="sec-9">9. Detailed Analysis of the Three MixAhead Examples</h1>
+<p>The second page of the printed document illustrates three scenarios under an instantaneous-fill assumption.</p>
+<p>The assumption is important: the examples describe what could happen if the exposed MixAhead budget were immediately executed. They are not predictions of actual dark pool fill rates.</p>
+<h2 id="sec-9-1">9.1 Example 1 — Short-duration order, 09:00–09:30</h2>
+<p><strong>Parent order duration:</strong> 30 minutes<br />
+<strong>Illustrated parent order quantity:</strong> 10,000 shares<br />
+<strong>Existing fixed Ahead allowance:</strong> 8 minutes<br />
+<strong>Proposed duration-based cap:</strong> 1 minute</p>
+<p>Calculation:</p>
+<div class="formula">30 × 3% = 0.9 minutes<br>A<sub>max</sub> = 1 minute</div>
+
+<p>Rounded upward:</p>
+<p>Since the initial Ahead allowance is already one minute, no further Sharpening increase is required.</p>
+<div class="panel"><h3>Example 1 — Maximum immediate Ahead exposure</h3><div class="twocol"><div><small>Existing logic</small><strong class="metric">41%</strong>Approximately 4,100 shares</div><div><small>Proposed logic</small><strong class="metric">6.4%</strong>Approximately 640 shares</div></div><div id="shortBars"></div><small>Reduction in illustrated immediate Ahead quantity</small><strong class="metric">84.4%</strong></div>
+
+<p>This example demonstrates why fixed time-based Ahead is especially dangerous for short-duration orders.</p>
+<p>An eight-minute allowance represents approximately 27% of the order's total time duration, but because of the nonlinear opening Volume Curve, it represents approximately 41% of the parent order quantity in the illustrated example.</p>
+<h2 id="sec-9-2">9.2 Example 2 — Full-day order, 09:00–15:25</h2>
+<p><strong>Document-stated duration:</strong> 385 minutes<br />
+<strong>Illustrated parent order quantity:</strong> 10,000 shares<br />
+<strong>Existing Ahead allowance:</strong> 8 minutes<br />
+<strong>Original Sharpening period:</strong> 30 minutes</p>
+<p>The duration-based cap is higher than the stock-class Ahead allowance. Consequently, the effective maximum remains eight minutes.</p>
+<p>The principal change is therefore not the maximum Ahead capacity, but the timing at which that capacity becomes available.</p>
+<div class="panel"><h3>Example 2 — Opening execution deviation</h3><div class="plot" data-chart="opening"></div><small>Schematic intermediate values; the design document specifies gradual stepwise growth from one to eight minutes over 30 minutes.</small></div>
+
+<p>The existing logic can produce approximately 690 shares of immediate Ahead exposure, equivalent to 6.9% of the illustrated parent order.</p>
+<p>The proposed logic begins with less than approximately 1% Ahead exposure and subsequently expands the allowance.</p>
+<p>After 09:30, both mechanisms permit the same maximum eight-minute Ahead allowance.</p>
+<p>Therefore, for sufficiently long-duration orders, the proposed design can preserve most of the existing MixAhead capacity while reducing opening-related risk.</p>
+<h2 id="sec-9-3">9.3 Example 3 — Full-day order amended at 13:00</h2>
+<p>The third example concerns an order whose quantity increases fivefold:</p>
+<div class="formula">10,000 → 50,000 shares</div>
+
+<p>The remaining trading duration is approximately 145 minutes.</p>
+<p>The original proposed cap is:</p>
+<div class="formula">⌈145 × 0.03⌉ = 5 minutes</div>
+
+<p>The original proposed Sharpening duration is:</p>
+<div class="formula">145 × 0.10 = 14.5 minutes</div>
+
+<p>The amendment substantially increases the quantity associated with the remaining schedule.</p>
+<p>If the original eight-minute Ahead allowance is immediately applied to the new schedule, the order can experience a sudden increase in eligible crossing quantity.</p>
+<p>The proposed mechanism instead resets the Ahead allowance to one minute and gradually increases it to five minutes.</p>
+<div class="panel"><h3>Example 3 — Fivefold order-size increase</h3><div class="plot" data-chart="amend"></div><div class="twocol"><div><small>Existing immediate Ahead</small><strong class="metric">2,150</strong>shares — 4.3%</div><div><small>Proposed initial Ahead</small><strong class="metric">0.5%</strong>Gradually increasing</div></div><small>Proposed eventual Ahead exposure</small><strong class="metric">Approximately 1,300 shares (2.6%)</strong></div>
+
+<p>The key benefit is the avoidance of a sudden execution jump following a material amendment.</p>
+<p>This scenario also demonstrates why MixAhead must be coordinated with the broader rescheduling and Reset / No Reset mechanisms.</p>
+<hr />
+<h1 id="sec-10">10. MixAhead — Revised Parameters Agreed During the Meeting</h1>
+<p><strong>Meeting discussion: approximately 67:59–93:19</strong></p>
+<p>The printed document describes the original proposal. During the meeting, several important parameters were reconsidered.</p>
+<p>The printed specification should therefore not be treated as the final January release specification.</p>
+<h2 id="sec-10-1">10.1 Comparison of original and revised proposals</h2>
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th>Existing production</th>
+  <th>Printed proposal</th>
+  <th>Latest meeting direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Initial Ahead</td>
+  <td>Fixed stock-class allowance</td>
+  <td>1 minute</td>
+  <td>1 minute</td>
+</tr>
+<tr>
+  <td>Maximum Ahead</td>
+  <td>Fixed allowance</td>
+  <td>Fixed allowance limited by duration cap</td>
+  <td>Same general mechanism</td>
+</tr>
+<tr>
+  <td>Duration cap</td>
+  <td>None in discussed eligible orders</td>
+  <td>3%</td>
+  <td>Percentage to be recalibrated</td>
+</tr>
+<tr>
+  <td>Sharpening duration ratio</td>
+  <td>N/A</td>
+  <td>10%</td>
+  <td>10%</td>
+</tr>
+<tr>
+  <td>Maximum Sharpening duration</td>
+  <td>N/A</td>
+  <td>30 min</td>
+  <td><strong>20 min</strong></td>
+</tr>
+<tr>
+  <td>Amend / Reschedule</td>
+  <td>Fixed Ahead reapplied</td>
+  <td>Restart under specified rescheduling conditions</td>
+  <td>Restart on rescheduling as interim approach</td>
+</tr>
+<tr>
+  <td>Orders below 30 min</td>
+  <td>Excluded</td>
+  <td>Exclusion retained in printed comparison</td>
+  <td>Remove blanket exclusion; use cap</td>
+</tr>
+<tr>
+  <td>EndTime treatment</td>
+  <td>Reduce to 1-minute Ahead</td>
+  <td>Retain existing behavior</td>
+  <td>Retain initially, investigate interactions</td>
+</tr>
+</tbody>
+</table>
+<p>The most important changes are the reduction of the maximum Sharpening period from 30 minutes to 20 minutes and the reconsideration of the 3% duration-based cap.</p>
+<h2 id="sec-10-2">10.2 Maximum Sharpening duration</h2>
+<p>The final meeting direction was:</p>
+<div class="formula">D<sub>sharpen</sub> = min(0.10D, 20 minutes)</div>
+
+<p>A 25% duration ratio was also mentioned earlier in the discussion, but the participants subsequently clarified that the Sharpening duration ratio remains 10%.</p>
+<p>This must not be confused with the separate Ahead duration cap, for which approximately 25–30% was considered as a possible candidate range.</p>
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th>Latest status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Sharpening duration ratio</td>
+  <td>10%</td>
+</tr>
+<tr>
+  <td>Maximum Sharpening duration</td>
+  <td>20 minutes</td>
+</tr>
+<tr>
+  <td>Ahead duration-cap ratio</td>
+  <td>Not finalized</td>
+</tr>
+<tr>
+  <td>25–30% Ahead cap</td>
+  <td>Candidate values for evaluation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-10-3">10.3 Interactive MixAhead parameter simulator</h2>
+<div class="panel" id="mixSim"><h3>MixAhead design simulator</h3><small>Compare the original document's 3% cap with candidate meeting parameters.</small><label>Remaining trading duration <output id="durOut">60 min</output><input id="dur" type="range" min="10" max="385" step="5" value="60"></label><label>Ahead duration-cap ratio <output id="ratioOut">25%</output><input id="ratio" type="range" min="3" max="50" step="1" value="25"></label><label>Stock-class Ahead limit <output id="stockOut">8 min</output><input id="stock" type="range" min="3" max="10" step="1" value="8"></label><label>Maximum Sharpening period <select id="period"><option value="20">Revised: 20m</option><option value="30">Original: 30m</option></select></label><div class="twocol"><div><small>Effective Ahead cap</small><strong class="metric" id="capOut">8 min</strong></div><div><small>Sharpening period</small><strong class="metric" id="sharpOut">6.0 min</strong></div></div><div id="mixPlot" class="plot"></div><table><tr><td>Original 3% effective cap</td><td id="oldCap"></td></tr><tr><td>Selected effective cap</td><td id="newCap"></td></tr><tr><td>Ahead cap / duration</td><td id="capFrac"></td></tr></table><p id="mixWarn" class="warning" hidden>The assumed EndTime−12-minute rule covers the entire order. This illustrates why short-duration boundary handling requires explicit verification.</p><small>The simulator uses illustrative minute-step rounding and assumes a 12-minute terminal reduction. It is not a validated reproduction of production code.</small></div>
+
+<h2 id="sec-10-4">10.4 Why the original 3% cap may be excessively conservative</h2>
+<p>The meeting raised concerns that applying a 3% duration-based cap across all orders would substantially reduce MixAhead capacity.</p>
+<p>For example, for a 60-minute order:</p>
+<div class="formula">⌈60 × 0.03⌉ = 2</div>
+
+<p>An existing allowance of eight minutes would therefore be reduced to two minutes.</p>
+<p>This represents a 75% reduction in time-based Ahead capacity.</p>
+<p>Given the historical relationship between bucket allowances and crossing ratio, this reduction could materially affect the algorithm's access to crossing liquidity.</p>
+<div class="panel"><h3>Effective Ahead cap by order duration</h3><small>Assuming an existing stock-class allowance of 8 minutes.</small><div class="plot" data-chart="capComparison"></div><small>The fixed-allowance line represents theoretical capacity, not existing eligibility for orders below 30 minutes.</small></div>
+
+<p>The business side suggested that a 25% or 30% cap might be sufficient, but requested that the impact be quantified before selecting the final value.</p>
+<h2 id="sec-10-5">10.5 Interaction with Reset / No Reset</h2>
+<p>The original MixAhead implementation was designed to restart Sharpening only when the execution cushion was reset.</p>
+<p>However, because the original January Reset / No Reset release has been suspended, the team must reconsider the dependency.</p>
+<p>Three options were discussed.</p>
+<table>
+<thead>
+<tr>
+  <th>Option</th>
+  <th>Behavior</th>
+  <th>Main limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A</td>
+  <td>Restart Sharpening only after a full Reset</td>
+  <td>Depends on deferred Reset / No Reset logic</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>Restart Sharpening after every relevant rescheduling</td>
+  <td>Repeated amendments can reduce crossing opportunity</td>
+</tr>
+<tr>
+  <td>C</td>
+  <td>Apply Sharpening only at open and order start</td>
+  <td>Amendment-related Ahead jumps remain unresolved</td>
+</tr>
+</tbody>
+</table>
+<p>The interim direction was to restart MixAhead Sharpening following rescheduling.</p>
+<p>This allows the MixAhead enhancement to be released independently of the revised Reset / No Reset project.</p>
+<h2 id="sec-10-6">10.6 Repeated rescheduling risk</h2>
+<p>Restarting Sharpening after each rescheduling event introduces a new problem.</p>
+<p>Suppose an order has reached an eight-minute Ahead allowance.</p>
+<p>A rescheduling event occurs, resetting the allowance to one minute.</p>
+<p>Before the allowance fully recovers, another rescheduling event occurs and resets it again.</p>
+<div class="panel"><h3>Repeated rescheduling — Sharpening restart risk</h3><div class="plot" data-chart="repeat"></div></div>
+
+<p>In addition, the remaining Trading Duration becomes shorter after each reschedule.</p>
+<p>If the maximum Ahead allowance is also recalculated from the remaining duration, the cap may progressively decrease.</p>
+<p>The algorithm can therefore experience two simultaneous reductions in Mix capacity:</p>
+<ul>
+<li>Repeated temporary reduction caused by restarting Sharpening.</li>
+<li>Permanent or longer-lasting reduction caused by the shrinking duration-based cap.</li>
+</ul>
+<p>The meeting acknowledged this limitation but preferred an incremental release that reduces the existing amendment-related Ahead problem, rather than waiting for the complete Reset / No Reset redesign.</p>
+<h2 id="sec-10-7">10.7 Short-duration eligibility</h2>
+<p>The current algorithm excludes orders with durations below 30 minutes from MixAhead.</p>
+<p>The proposed change is to remove that blanket exclusion and manage Ahead exposure through the duration-based cap.</p>
+<p>However, this introduces an important interaction with the terminal Ahead reduction.</p>
+<p>For a ten-minute order, a terminal rule that reduces Ahead to one minute starting 12 minutes before EndTime would effectively apply for the entire order.</p>
+<p>Similarly, increasing the Ahead cap without accounting for terminal constraints could cause the entire parent order to complete substantially before EndTime.</p>
+<p>The meeting discussed several alternatives:</p>
+<table>
+<thead>
+<tr>
+  <th>Alternative</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Duration cap</td>
+  <td>Limit Ahead based on order duration</td>
+</tr>
+<tr>
+  <td>Revised eligibility threshold</td>
+  <td>Replace 30 minutes with a shorter threshold</td>
+</tr>
+<tr>
+  <td>Terminal bucket reservation</td>
+  <td>Prevent MixAhead from consuming the final scheduled budget</td>
+</tr>
+<tr>
+  <td>Retain terminal Sharpening</td>
+  <td>Continue the existing terminal reduction mechanism</td>
+</tr>
+<tr>
+  <td>Combined approach</td>
+  <td>Maintain simple constraints for the January release</td>
+</tr>
+</tbody>
+</table>
+<p>A particularly interesting long-term proposal was to reserve the final execution bucket so that MixAhead cannot consume the entire parent-order quantity substantially ahead of EndTime.</p>
+<p>This could reduce the need for multiple overlapping terminal restrictions.</p>
+<p>Nevertheless, the meeting favored minimizing structural changes to the legacy algorithm.</p>
+<h2 id="sec-10-8">10.8 The distinction between controlling Ahead and preventing early completion</h2>
+<p>These are two different requirements.</p>
+<p>An Ahead cap controls how much future execution budget can become available at a particular time.</p>
+<p>A terminal reservation controls whether the entire order can finish before its intended deadline.</p>
+<p>Reducing the Ahead cap does not necessarily eliminate early completion.</p>
+<p>For example, even a two-minute Ahead allowance could theoretically cause an order to finish two minutes before EndTime if there is no separate terminal constraint.</p>
+<p>The correct architectural distinction is:</p>
+<div class="formula">Ahead control ≠ Completion timing control</div>
+
+<p>Combining both objectives into a single duration-based cap can lead to unnecessary constraints and excessive loss of crossing opportunity.</p>
+<h2 id="sec-10-9">10.9 Required impact analysis</h2>
+<p>The meeting requested an analysis of historical order-duration distribution, particularly for short-duration orders.</p>
+<p>Five-minute duration intervals were suggested.</p>
+<p>The analysis should estimate the impact of candidate duration-cap percentages on the effective available Ahead buckets and, subsequently, potential crossing-ratio changes.</p>
+<p>A practical output could be structured as follows.</p>
+<table>
+<thead>
+<tr>
+  <th>Duration segment</th>
+  <th>Historical order notional share</th>
+  <th>Existing Ahead</th>
+  <th>New effective Ahead</th>
+  <th>Estimated impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0–5 min</td>
+  <td>TBD</td>
+  <td>Excluded</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>5–10 min</td>
+  <td>TBD</td>
+  <td>Excluded</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>10–15 min</td>
+  <td>TBD</td>
+  <td>Excluded</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>15–20 min</td>
+  <td>TBD</td>
+  <td>Excluded</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>20–25 min</td>
+  <td>TBD</td>
+  <td>Excluded</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>25–30 min</td>
+  <td>TBD</td>
+  <td>Excluded</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>30–60 min</td>
+  <td>TBD</td>
+  <td>Stock-specific</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>60–120 min</td>
+  <td>TBD</td>
+  <td>Stock-specific</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+<tr>
+  <td>Over 120 min</td>
+  <td>TBD</td>
+  <td>Stock-specific</td>
+  <td>TBD</td>
+  <td>TBD</td>
+</tr>
+</tbody>
+</table>
+<p>The meeting did not provide the complete order-duration distribution. No quantitative crossing-ratio impact can therefore be reliably calculated from the supplied materials alone.</p>
+<p>The business side suggested that the final cap value could be determined before year-end, allowing the January release to proceed.</p>
+<hr />
+<h1 id="sec-11">11. Next-Generation VWAP Architecture — Time/Bucket-Based Execution Bands</h1>
+<p><strong>Meeting discussion: approximately 95:39–120:10</strong></p>
+<h2 id="sec-11-1">11.1 Original objective of the meeting</h2>
+<p>The original technical agenda was to investigate an alternative implementation of the VWAP execution architecture based on time-shifted Volume Curves and execution buckets.</p>
+<p>The existing algorithm uses percentage-based execution bands together with several additional rules for Take, Posting, MixAhead, Sharpening, and terminal execution.</p>
+<p>The proposed architecture would instead derive the execution boundaries by shifting the reference Volume Curve forward or backward in trading time.</p>
+<p>This represents a potentially significant change in how execution flexibility is defined and controlled.</p>
+<h2 id="sec-11-2">11.2 Limitation of percentage-based execution bands</h2>
+<p>A traditional percentage-based execution band can be expressed as:</p>
+<div class="formula">U(t) = F(t) + p<sub>upper</sub><br>L(t) = F(t) − p<sub>lower</sub></div>
+
+<p>where:</p>
+<ul>
+<li>F(t) is the reference cumulative execution fraction.</li>
+<li>U(t) is the Upper Band.</li>
+<li>L(t) is the Lower Band.</li>
+<li>p<sub>upper</sub> and p<sub>lower</sub> are percentage-based allowances.</li>
+</ul>
+<p>A constant percentage allowance does not correspond to a constant time deviation.</p>
+<p>For example, suppose a three-percentage-point allowance is applied to the cumulative Volume Curve.</p>
+<table>
+<thead>
+<tr>
+  <th>Period</th>
+  <th style="text-align:right">Expected volume in next minute</th>
+  <th style="text-align:right">Approximate time represented by 3%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>High-volume period</td>
+  <td style="text-align:right">0.8%</td>
+  <td style="text-align:right">3.75 min</td>
+</tr>
+<tr>
+  <td>Normal trading</td>
+  <td style="text-align:right">0.3%</td>
+  <td style="text-align:right">10 min</td>
+</tr>
+<tr>
+  <td>Quiet midday period</td>
+  <td style="text-align:right">0.15%</td>
+  <td style="text-align:right">20 min</td>
+</tr>
+<tr>
+  <td>Extremely quiet period</td>
+  <td style="text-align:right">0.05%</td>
+  <td style="text-align:right">60 min</td>
+</tr>
+</tbody>
+</table>
+<p>These are illustrative calculations assuming locally constant expected volume intensity.</p>
+<p>Consequently, the percentage-based implementation may unintentionally allow significantly larger time-based execution deviations during quiet market periods.</p>
+<p>This becomes particularly problematic when additional MixAhead budgets are added independently on top of an existing Upper Band.</p>
+<h2 id="sec-11-3">11.3 Proposed bucket-based approach</h2>
+<p>Instead of vertically shifting the reference Volume Curve by a percentage of the parent order, the new architecture shifts the curve horizontally in trading time.</p>
+<p>Conceptually:</p>
+<div class="formula">U(t) = F(t + A)<br>L(t) = F(t − B)</div>
+
+<p>where:</p>
+<ul>
+<li>A is the permitted Ahead duration.</li>
+<li>B is the permitted Behind duration.</li>
+</ul>
+<p>The time inputs must be appropriately bounded by the trading schedule.</p>
+<div class="panel"><h3>Percentage-based versus time-shifted bands</h3><h4>A. Fixed percentage bands</h4><div class="plot" data-chart="fixedBands"></div><h4>B. Time-shifted bands</h4><div class="plot" data-chart="shiftedBands"></div></div>
+
+<p>The conceptual benefit is that the execution allowance automatically adjusts to the expected volume intensity of the relevant period.</p>
+<p>During high-volume periods, a given number of buckets represents a larger quantity.</p>
+<p>During quiet periods, the same number of buckets represents a smaller quantity.</p>
+<h2 id="sec-11-4">11.4 Proposed historical Volume Curve construction</h2>
+<p>The IT team presented a new method for constructing the central reference Volume Curve.</p>
+<p>The proposed method is based on normalized daily volume ratios.</p>
+<p>For each stock and each historical trading day, calculate the proportion of that day's total volume represented by each individual trading bucket.</p>
+<p>Let:</p>
+<ul>
+<li>v<sub>d,k</sub>: observed volume on day d, bucket k.</li>
+<li>V<sub>d</sub>: total observed volume on day d.</li>
+<li>r<sub>d,k</sub>: normalized volume ratio for the corresponding bucket.</li>
+</ul>
+<p>Then:</p>
+<div class="formula">r<sub>d,k</sub> = v<sub>d,k</sub> / V<sub>d</sub></div>
+
+<p>For an individual trading day:</p>
+<div class="formula">∑<sub>k</sub> r<sub>d,k</sub> = 1</div>
+
+<p>The opening and closing auctions are treated separately from continuous-trading buckets.</p>
+<p>The primary reference period discussed was 20 trading days.</p>
+<h2 id="sec-11-5">11.5 Existing outlier exclusion approach</h2>
+<p>The initially presented method involved removing high-volume and low-volume historical days and averaging the normalized bucket ratios from the remaining days.</p>
+<p>For example:</p>
+<ul>
+<li>Collect 20 historical trading days.</li>
+<li>Remove the day with the highest total volume.</li>
+<li>Remove the day with the lowest total volume.</li>
+<li>Average the corresponding bucket ratios from the remaining 18 days.</li>
+<li>Normalize the final curve.</li>
+</ul>
+<p>The weakness of this approach is that abnormal intraday volume distribution may remain even when the day's total volume is not particularly abnormal.</p>
+<p>A historical day containing an index rebalance may have a disproportionately large closing auction without necessarily being identified as the highest-volume day in the sample.</p>
+<p>Similarly, earnings announcements and intraday news events may distort particular buckets while leaving the aggregate daily volume within a normal range.</p>
+<h2 id="sec-11-6">11.6 Proposed bucket-level trimmed averaging</h2>
+<p>The business side proposed a more granular approach.</p>
+<p>Rather than removing entire historical trading days, remove outliers independently for each individual trading bucket.</p>
+<p>For each bucket:</p>
+<ol>
+<li>Collect the normalized volume ratios from 20 historical trading days.</li>
+<li>Rank the 20 observed ratios.</li>
+<li>Remove the two highest values.</li>
+<li>Remove the two lowest values.</li>
+<li>Average the remaining 16 observations.</li>
+<li>Repeat the procedure independently for every bucket, including the opening and closing auction components.</li>
+<li>Normalize all resulting bucket ratios so that their sum equals 100%.</li>
+</ol>
+<div class="panel"><h3>Bucket-level outlier removal</h3><small>Illustrative example showing the normalized volume ratios for a single minute across 20 historical days.</small><div id="trimPlot" class="plot"></div></div>
+
+<p>Mathematically, let the sorted normalized observations for bucket k be:</p>
+<div class="formula">r<sub>(1),k</sub> ≤ r<sub>(2),k</sub> ≤ ··· ≤ r<sub>(20),k</sub></div>
+
+<p>The trimmed mean is:</p>
+<div class="formula">r̄<sub>k</sub> = (1/16) ∑<sub>i=3</sub><sup>18</sup> r<sub>(i),k</sub></div>
+
+<p>The final normalized bucket weight is:</p>
+<div class="formula">w<sub>k</sub> = r̄<sub>k</sub> / ∑<sub>j</sub> r̄<sub>j</sub></div>
+
+<p>The reference cumulative Volume Curve is:</p>
+<div class="formula">F(t<sub>k</sub>) = ∑<sub>j=1</sub><sup>k</sup> w<sub>j</sub></div>
+
+<p>This formulation preserves the desired intraday distribution while reducing the influence of exceptional volume observations.</p>
+<h2 id="sec-11-7">11.7 Why normalization is necessary</h2>
+<p>Since the outlier removal is performed independently for each bucket, the resulting trimmed bucket averages are not guaranteed to sum to 100%.</p>
+<p>Suppose, for illustration, that the independently calculated weights sum to 97.5%.</p>
+<p>Each weight must then be rescaled:</p>
+<div class="formula">w<sub>k</sub> = r̄<sub>k</sub> / 0.975</div>
+
+<p>This guarantees that the reconstructed full-day Volume Curve terminates at 100%.</p>
+<h2 id="sec-11-8">11.8 Advantages and limitations</h2>
+<table>
+<thead>
+<tr>
+  <th>Dimension</th>
+  <th>Daily outlier removal</th>
+  <th>Bucket-level outlier removal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Abnormal aggregate volume</td>
+  <td>Good</td>
+  <td>Indirect</td>
+</tr>
+<tr>
+  <td>Abnormal closing auction</td>
+  <td>May remain</td>
+  <td>More directly controlled</td>
+</tr>
+<tr>
+  <td>Local intraday news event</td>
+  <td>May remain</td>
+  <td>More directly controlled</td>
+</tr>
+<tr>
+  <td>Implementation complexity</td>
+  <td>Lower</td>
+  <td>Moderate</td>
+</tr>
+<tr>
+  <td>Sample consistency</td>
+  <td>Same days across all buckets</td>
+  <td>Different retained days by bucket</td>
+</tr>
+<tr>
+  <td>Preservation of daily joint structure</td>
+  <td>Better</td>
+  <td>Weaker</td>
+</tr>
+<tr>
+  <td>Final normalization</td>
+  <td>Required</td>
+  <td>Required</td>
+</tr>
+</tbody>
+</table>
+<p>The meeting favored investigating the bucket-level method.</p>
+<p>The statistical limitation is that the reconstructed curve may combine observations from different sets of trading days across different buckets. It is therefore a synthetic robust intraday profile rather than the average of a consistent set of complete trading-day trajectories.</p>
+<p>This is an additional modeling consideration, not an objection raised explicitly in the meeting.</p>
+<h2 id="sec-11-9">11.9 Historical sample period and zero-volume days</h2>
+<p>The team discussed the distinction between the historical data retrieval window and the actual estimation sample.</p>
+<p>The system appears to retrieve a longer historical period, potentially 40 days, while constructing a shorter target sample such as 20 days after excluding certain non-trading or zero-volume observations.</p>
+<p>The business side preferred maintaining a relatively recent historical estimation window rather than unnecessarily extending the effective sample period.</p>
+<p>The treatment of extremely illiquid stocks, IPOs, and securities with insufficient valid trading days remains to be specified.</p>
+<p>The following questions require confirmation:</p>
+<table>
+<thead>
+<tr>
+  <th>Question</th>
+  <th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Are zero-volume days excluded entirely?</td>
+  <td>Avoid undefined daily ratios</td>
+</tr>
+<tr>
+  <td>Are individual zero-volume buckets retained?</td>
+  <td>Preserve genuine intraday liquidity patterns</td>
+</tr>
+<tr>
+  <td>What is the minimum valid observation count?</td>
+  <td>Ensure meaningful estimation</td>
+</tr>
+<tr>
+  <td>Is a cluster-based curve used when stock data is insufficient?</td>
+  <td>Provide a robust fallback</td>
+</tr>
+<tr>
+  <td>How are market holidays and abnormal sessions handled?</td>
+  <td>Avoid schedule misalignment</td>
+</tr>
+</tbody>
+</table>
+<p>The team agreed to coordinate with Hong Kong before modifying the implementation.</p>
+<hr />
+<h1 id="sec-12">12. Construction of Time-Shifted Upper and Lower Bands</h1>
+<h2 id="sec-12-1">12.1 Initial prototype parameters</h2>
+<p>The IT team presented an initial prototype using approximately:</p>
+<ul>
+<li>Upper Band: 12 minutes Ahead.</li>
+<li>Lower Band: 5 minutes Behind.</li>
+</ul>
+<p>These were trial parameters for the new architecture rather than approved production settings.</p>
+<p>The reference curve is shifted horizontally to construct the two boundaries.</p>
+<p>For a parent order of quantity Q:</p>
+<div class="formula">Q<sub>upper</sub>(t) = QF(t + 12)<br>Q<sub>lower</sub>(t) = QF(t − 5)</div>
+
+<p>The time values must be restricted to the valid execution interval.</p>
+<h2 id="sec-12-2">12.2 Boundary handling at order start</h2>
+<p>Immediately after the order starts, the Lower Band cannot reference a time earlier than the permitted execution start.</p>
+<p>For example, under a five-minute Behind allowance:</p>
+<div class="formula">L(t) = F(max(0, t − 5))</div>
+
+<p>Consequently, the Lower Band may remain at zero during the first five minutes before beginning to increase.</p>
+<p>The exact implementation can be adjusted through opening Sharpening.</p>
+<p>Similarly, a fixed 12-minute Ahead allowance can create excessive initial execution capacity if it is applied without Sharpening.</p>
+<p>The opening treatment is therefore essential for both the old and the new architecture.</p>
+<h2 id="sec-12-3">12.3 Interactive bucket-based Volume Curve model</h2>
+<div class="panel" id="bandSim"><h3>Time/bucket-based execution band simulator</h3><small>Illustrative U-shaped cumulative VC over 295 trading minutes. Lunch break and closing-auction volume are excluded from this simplified model.</small><label>Upper Band Ahead <output id="aheadOut">12 minutes</output><input id="ahead" type="range" min="0" max="40" value="12"></label><label>Lower Band Behind <output id="behindOut">5 minutes</output><input id="behind" type="range" min="0" max="30" value="5"></label><label>Opening Sharpening <output id="openOut">5 minutes</output><input id="openSharp" type="range" min="0" max="30" value="5"></label><label class="check"><input type="checkbox" id="showPct" checked> Compare with fixed percentage bands</label><label>Fixed percentage allowance <output id="pctOut">±3%</output><input id="pct" type="range" min="1" max="10" step="0.5" value="3"></label><div id="bandPlot" class="plot"></div><label>Evaluation time <output id="clockOut">120 trading min</output><input id="clock" type="range" min="0" max="295" value="120"></label><div class="threecol"><div><small>Upper Band</small><strong class="metric" id="upperOut"></strong></div><div><small>Reference VC</small><strong class="metric" id="vcOut"></strong></div><div><small>Lower Band</small><strong class="metric" id="lowerOut"></strong></div></div><table><tr><td>Effective Ahead quantity allowance</td><td id="aheadPP"></td></tr><tr><td>Effective Behind quantity allowance</td><td id="behindPP"></td></tr></table></div>
+
+<p>The simulator illustrates that time-based bands produce variable quantity allowances throughout the trading session.</p>
+<p>This variability is intentional. It reflects differences in the expected trading volume of each future or past bucket.</p>
+<h2 id="sec-12-4">12.4 Important empirical observation from the meeting</h2>
+<p>The prototype results surprised several participants.</p>
+<p>The existing percentage-based Upper Band appeared to permit considerably more execution Ahead than the proposed 12-minute time-shifted Upper Band during certain periods.</p>
+<p>The meeting suggested that an existing three-percentage-point allowance could correspond to approximately 15 minutes of Ahead execution in the examined average curve.</p>
+<p>When an independent eight-minute MixAhead allowance is added, the effective time-based exposure may reach approximately:</p>
+<div class="formula">15 + 8 = 23 minutes</div>
+
+<p>This was an approximate interpretation of the charts discussed in the meeting, not a universally valid conversion.</p>
+<div class="panel"><h3>Illustrative effective Ahead capacity</h3><small>Existing percentage band + MixAhead</small><div class="bartrack"><div class="bar" style="width:50%;background:#64748b">15m</div><div class="bar" style="width:26.67%">8m</div></div><strong class="metric">~23m</strong><small>Proposed time-shifted Upper Band</small><div class="bartrack"><div class="bar" style="width:40%">12m</div></div><strong class="metric">12m</strong><small>Potentially significant reduction in total execution flexibility if the proposed 12-minute band replaces both existing allowances.</small></div>
+
+<p>The finding is particularly relevant to the crossing-ratio objective.</p>
+<p>If the new global Upper Band is set too conservatively, it may unintentionally eliminate a substantial proportion of the existing dark execution capacity.</p>
+<p>Therefore, the new architecture must be calibrated against actual production execution behavior, not simply against the nominal existing percentage-band parameter.</p>
+<h2 id="sec-12-5">12.5 Potential impact of Behind allowance</h2>
+<p>The same observation applies to the Lower Band.</p>
+<p>A three-percentage-point delay allowance may correspond to a relatively long time-based delay during quiet market periods.</p>
+<p>By contrast, a five-minute Behind allowance can imply a much tighter minimum execution requirement.</p>
+<p>The business side suggested that the existing algorithm may tolerate excessive execution delay compared with the desired execution profile.</p>
+<p>Potential consequences include:</p>
+<ul>
+<li>Persistent deviation from the reference Volume Curve.</li>
+<li>Excessive dependence on future liquidity.</li>
+<li>Increased timing risk.</li>
+<li>Potential deterioration in arrival-price performance.</li>
+<li>Greater need for aggressive terminal execution.</li>
+</ul>
+<p>This creates a direct connection between the new bucket-based Lower Band and the urgent Take / Finish-Up problem.</p>
+<p>A properly calibrated time-based Minimum Band may help prevent excessive execution deficits from accumulating in the first place.</p>
+<hr />
+<h1 id="sec-13">13. Opening Sharpening and Relative Execution Multiples</h1>
+<h2 id="sec-13-1">13.1 Why opening conditions require special attention</h2>
+<p>At the start of an order, the reference cumulative executed quantity is relatively small.</p>
+<p>Even a modest absolute execution quantity can therefore produce a very large ratio relative to the scheduled cumulative quantity.</p>
+<p>Define:</p>
+<div class="formula">R<sub>upper</sub>(t) = U(t) / F(t)<br>R<sub>lower</sub>(t) = L(t) / F(t)</div>
+
+<p>Immediately following the open, the denominator F(t) may be very small.</p>
+<p>Consequently, the relative Upper Band multiple can become extremely large, even if its absolute quantity allowance appears moderate.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">Scheduled execution</th>
+  <th style="text-align:right">Upper Band</th>
+  <th style="text-align:right">Relative multiple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">0.5%</td>
+  <td style="text-align:right">2.0%</td>
+  <td style="text-align:right">4.0×</td>
+</tr>
+<tr>
+  <td style="text-align:right">2.0%</td>
+  <td style="text-align:right">4.0%</td>
+  <td style="text-align:right">2.0×</td>
+</tr>
+<tr>
+  <td style="text-align:right">10.0%</td>
+  <td style="text-align:right">12.0%</td>
+  <td style="text-align:right">1.2×</td>
+</tr>
+<tr>
+  <td style="text-align:right">50.0%</td>
+  <td style="text-align:right">52.0%</td>
+  <td style="text-align:right">1.04×</td>
+</tr>
+</tbody>
+</table>
+<p>The same absolute deviation has a substantially different interpretation depending on the cumulative progress of the parent order.</p>
+<h2 id="sec-13-2">13.2 Proposed relative multiple guideline</h2>
+<p>The meeting discussed approximately 0.5× to 2× of the reference cumulative Volume Curve as a possible initial guideline for acceptable execution-band behavior.</p>
+<p>A threefold Upper Band multiple was also mentioned as a potential threshold of concern in earlier discussions.</p>
+<p>These were not approved hard production constraints.</p>
+<div class="panel"><h3>Conceptual relative execution corridor</h3><div class="plot" data-chart="corridor"></div><small>Potential calibration reference only. Not an agreed mandatory execution restriction.</small></div>
+
+<p>A possible future implementation could combine time-based and relative-quantity constraints:</p>
+<div class="formula">U<sub>effective</sub>(t) = min(F(t + A), R<sub>max</sub>F(t))</div>
+
+<p>However, such a constraint would require careful opening-boundary handling and may unnecessarily restrict beneficial crossing opportunities.</p>
+<p>It is more appropriate to first use the relative multiple as an analytical calibration metric rather than immediately introducing another hard constraint.</p>
+<h2 id="sec-13-3">13.3 Cluster-specific behavior</h2>
+<p>The IT team presented historical distributions of relative execution-band multiples across stock clusters.</p>
+<p>The meeting indicated that many of the largest relative multiples were concentrated in Cluster 0, which was associated with a different or fallback Volume Curve treatment.</p>
+<p>Clusters 1–3 appeared to exhibit more controlled behavior in the displayed analysis.</p>
+<p>The business side requested that further evaluation include actual production execution data rather than only theoretical band construction.</p>
+<p>The displayed distributions included percentile information, including a 95th-percentile reference.</p>
+<p>However, the corresponding original graphs and complete underlying datasets were not supplied in the attachments, so their exact numerical distributions cannot be reconstructed here.</p>
+<h2 id="sec-13-4">13.4 Required empirical calibration</h2>
+<p>The new architecture should be evaluated using actual historical executions.</p>
+<p>Recommended analysis dimensions include:</p>
+<table>
+<thead>
+<tr>
+  <th>Dimension</th>
+  <th>Required segmentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Stock cluster</td>
+  <td>Existing VC clusters</td>
+</tr>
+<tr>
+  <td>Market capitalization</td>
+  <td>Large, mid, small and other</td>
+</tr>
+<tr>
+  <td>Order duration</td>
+  <td>Short, medium and full-day</td>
+</tr>
+<tr>
+  <td>Time of day</td>
+  <td>Opening, morning, afternoon and terminal period</td>
+</tr>
+<tr>
+  <td>Execution channel</td>
+  <td>Take, lit Posting and Mix</td>
+</tr>
+<tr>
+  <td>Participation</td>
+  <td>Parent order size relative to market volume</td>
+</tr>
+<tr>
+  <td>Execution deviation</td>
+  <td>Actual Ahead / Behind in minutes and percentage points</td>
+</tr>
+<tr>
+  <td>Tail behavior</td>
+  <td>P75, P90, P95, P99 and extreme observations</td>
+</tr>
+</tbody>
+</table>
+<p>The business side expressed interest in preserving or improving the current execution flexibility where that flexibility has not generated material production problems.</p>
+<p>The correct calibration target should therefore be a combination of actual execution performance, client requirements, crossing opportunities, and tail-risk reduction.</p>
+<p>The absence of historical complaints alone is not sufficient evidence that an execution profile is optimal.</p>
+<hr />
+<h1 id="sec-14">14. Multiple VWAP Execution Profiles</h1>
+<h2 id="sec-14-1">14.1 Different client execution objectives</h2>
+<p>The meeting discussed the fact that not all clients using a VWAP algorithm have the same economic objective.</p>
+<p>Some clients prefer close adherence to the intraday market Volume Curve.</p>
+<p>Other clients use VWAP as the order type but primarily evaluate performance relative to arrival price.</p>
+<p>For those clients, completing substantially earlier than the conventional VWAP schedule may be acceptable if the execution outcome is favorable.</p>
+<p>The business side therefore expressed interest in maintaining two broad execution profiles.</p>
+<div class="panel twocol"><div><h3>Conventional VWAP</h3><div class="plot" data-chart="conventional"></div><p>Prioritize schedule adherence and conventional VWAP performance.</p><small>Controlled Ahead / Behind allowances</small></div><div><h3>Arrival-oriented VWAP</h3><div class="plot" data-chart="arrival"></div><p>Permit greater execution flexibility when arrival-price performance is the primary objective.</p><small>Potentially wider, signal-driven Ahead allowance</small></div></div>
+
+<p>The time/bucket-based architecture could support these differences through configuration of the execution-band widths rather than requiring completely separate scheduling implementations.</p>
+<h2 id="sec-14-2">14.2 Signal-driven Ahead and Behind adjustment</h2>
+<p>The meeting also briefly discussed the possibility of adjusting the permissible Ahead allowance according to trading time or execution signals.</p>
+<p>For example, the algorithm could theoretically permit a wider Ahead allowance during one period and a narrower allowance during another.</p>
+<p>The generic representation would be:</p>
+<div class="formula">U(t) = F(t + A(t))<br>L(t) = F(t − B(t))</div>
+
+<p>where Ahead and Behind become dynamic functions rather than constants.</p>
+<p>Potential inputs could include execution urgency, liquidity conditions, market-volume intensity and predictive signals.</p>
+<p>These are possible engineering extensions of the meeting's direction. The specific signal model, optimization method and parameterization were not decided during the meeting.</p>
+<hr />
+<h1 id="sec-15">15. Architectural Implications for Take, Posting and Mix</h1>
+<p><em>This section is an engineering synthesis of the issues discussed in the meeting, rather than a finalized design decision.</em></p>
+<h2 id="sec-15-1">15.1 Existing architecture complexity</h2>
+<p>The existing algorithm contains multiple interacting mechanisms:</p>
+<ul>
+<li>Percentage-based Minimum and Maximum Bands.</li>
+<li>Aggressive Take target.</li>
+<li>Spread-based Take restriction.</li>
+<li>Lit Posting allocation.</li>
+<li>Independent MixAhead allowance.</li>
+<li>Opening Sharpening.</li>
+<li>Amendment-related rescheduling.</li>
+<li>Terminal Ahead reduction.</li>
+<li>Finish-Up execution.</li>
+</ul>
+<p>Each mechanism may have a reasonable independent purpose.</p>
+<p>The complexity arises because they collectively determine the actual execution envelope, sometimes without an immediately obvious global relationship.</p>
+<div class="panel"><h3>Existing execution mechanisms</h3><div class="center-node">Reference Volume Curve</div><div class="threecol"><div><b>Take</b><p>Spread Cap<br>Take Target</p></div><div><b>Posting</b><p>Posting budget<br>Band restrictions</p></div><div><b>MixAhead</b><p>Ahead Cap<br>Sharpening</p></div></div><div class="center-node">Combined actual execution<br><small>Reschedule / terminal interactions</small></div></div>
+
+<p>The potential benefit of the new architecture is that more of these execution constraints could be represented as components of a common scheduling envelope.</p>
+<h2 id="sec-15-2">15.2 Conceptual unified execution envelope</h2>
+<p>A possible architecture would define three principal cumulative quantity levels.</p>
+<table>
+<thead>
+<tr>
+  <th>Level</th>
+  <th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Global Minimum</td>
+  <td>Required minimum execution progress</td>
+</tr>
+<tr>
+  <td>Reference VC</td>
+  <td>Central scheduling objective</td>
+</tr>
+<tr>
+  <td>Global Maximum</td>
+  <td>Maximum execution commitment permitted by schedule</td>
+</tr>
+</tbody>
+</table>
+<p>Take, Posting and Mix would subsequently consume quantities within the common envelope.</p>
+<div class="panel"><h3>Potential unified execution architecture</h3><div class="chain"><span>Bucket-based reference VC</span><span>Global execution envelope<br>Maximum / VC / Minimum</span><span>Common quantity budget</span></div><div class="threecol"><div>Take</div><div>Lit Posting</div><div>Mix / Dark</div></div><p>Shared risk controls and outstanding-order accounting</p><small>Long-term design candidate, not January release scope.</small></div>
+
+<h2 id="sec-15-3">15.3 Common Ahead budget accounting</h2>
+<p>One potential challenge is that execution commitment is not equivalent to already executed quantity.</p>
+<p>The algorithm may simultaneously have:</p>
+<ul>
+<li>Executed quantity.</li>
+<li>Outstanding lit child orders.</li>
+<li>Outstanding dark child orders.</li>
+<li>Orders pending acknowledgement.</li>
+<li>Pending cancellations.</li>
+<li>Quantities reserved for subsequent execution.</li>
+</ul>
+<p>A robust common execution budget would need to account for quantities that could still execute.</p>
+<p>A conservative conceptual formula is:</p>
+<div class="formula">B<sub>available</sub>(t) = max(0, Q<sub>max</sub>(t) − Q<sub>committed</sub>(t))</div>
+
+<p>where:</p>
+<div class="formula">Q<sub>committed</sub> = Q<sub>executed</sub> + Q<sub>potential outstanding fills</sub></div>
+
+<p>The exact treatment of outstanding quantity requires source-code investigation, particularly where mutually exclusive child orders, cancellation mechanisms, and existing reservation logic are involved.</p>
+<p>Simply adding every outstanding order could unnecessarily reduce available budget. Conversely, failing to account for concurrently executable child orders could permit excessive execution.</p>
+<h2 id="sec-15-4">15.4 Separation of urgency and capacity</h2>
+<p>The architectural distinction between urgency and capacity is particularly valuable.</p>
+<p><strong>Urgency</strong> determines whether the algorithm should actively seek immediate execution.</p>
+<p><strong>Capacity</strong> determines how much additional execution the algorithm is permitted to commit.</p>
+<p>For example:</p>
+<div class="formula">B<sub>mandatory</sub>(t) = max(0, Q<sub>min</sub>(t) − Q<sub>exe</sub>(t))<br>B<sub>capacity</sub>(t) = max(0, Q<sub>max</sub>(t) − Q<sub>committed</sub>(t))</div>
+
+<p>The first quantity represents the minimum schedule deficit.</p>
+<p>The second represents the available global execution capacity.</p>
+<p>Take can prioritize the mandatory deficit, while Posting and Mix can seek favorable liquidity using the remaining available capacity.</p>
+<p>This would potentially reduce the need to maintain multiple independently shifting Ahead mechanisms.</p>
+<h2 id="sec-15-5">15.5 Remaining architecture questions</h2>
+<p>The meeting identified several subjects that must be addressed before detailed implementation of the new architecture.</p>
+<table>
+<thead>
+<tr>
+  <th>Component</th>
+  <th>Required design work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Take</td>
+  <td>Definition of aggression target and minimum execution obligation</td>
+</tr>
+<tr>
+  <td>Posting</td>
+  <td>Placement budget and interaction with global execution bands</td>
+</tr>
+<tr>
+  <td>Mix</td>
+  <td>Dark liquidity exposure within the execution envelope</td>
+</tr>
+<tr>
+  <td>Limit price</td>
+  <td>Behavior when client constraints block scheduled execution</td>
+</tr>
+<tr>
+  <td>IWould</td>
+  <td>Interaction with execution deviation and scheduling</td>
+</tr>
+<tr>
+  <td>MaxVol</td>
+  <td>Integration of participation constraints</td>
+</tr>
+<tr>
+  <td>Amend</td>
+  <td>Quantity and schedule recalculation</td>
+</tr>
+<tr>
+  <td>Reset / No Reset</td>
+  <td>Continuity and material amendment classification</td>
+</tr>
+<tr>
+  <td>Opening Sharpening</td>
+  <td>Prevention of excessive early execution</td>
+</tr>
+<tr>
+  <td>EndTime</td>
+  <td>Completion control and terminal residual execution</td>
+</tr>
+</tbody>
+</table>
+<p>The business side agreed that the new bucket-based foundation is promising, but requested that the team prioritize the urgent production enhancements before proceeding with these detailed structural questions.</p>
+<hr />
+<h1 id="sec-16">16. Recommended Testing and Performance Evaluation Framework</h1>
+<p><em>This section translates the meeting requirements into a suggested technical validation framework. It was not explicitly approved as the final test plan.</em></p>
+<h2 id="sec-16-1">16.1 Take enhancement testing</h2>
+<table>
+<thead>
+<tr>
+  <th>Test case</th>
+  <th>Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Current spread within historical threshold</td>
+  <td>Normal aggressive execution</td>
+</tr>
+<tr>
+  <td>Current spread above 1.1× threshold</td>
+  <td>Take no longer blocked solely by the legacy cap</td>
+</tr>
+<tr>
+  <td>Very wide spread</td>
+  <td>Hard price and risk constraints remain effective</td>
+</tr>
+<tr>
+  <td>Execution below Minimum Band</td>
+  <td>Appropriate catch-up quantity generated</td>
+</tr>
+<tr>
+  <td>Execution between Minimum Band and midpoint</td>
+  <td>Enhanced Take applies according to configuration</td>
+</tr>
+<tr>
+  <td>Execution above Take target</td>
+  <td>No unnecessary mandatory Take</td>
+</tr>
+<tr>
+  <td>Restrictive client limit</td>
+  <td>Limit remains enforced</td>
+</tr>
+<tr>
+  <td>MaxVol reached</td>
+  <td>No unauthorized participation increase</td>
+</tr>
+<tr>
+  <td>Short-sale restricted order</td>
+  <td>Relevant restrictions remain effective</td>
+</tr>
+<tr>
+  <td>High Touch / Low Touch</td>
+  <td>Harmonized behavior where intended</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-16-2">16.2 Finish-Up testing</h2>
+<table>
+<thead>
+<tr>
+  <th>Test case</th>
+  <th>Validation objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Explicit intraday EndTime</td>
+  <td>Final execution timing is correct</td>
+</tr>
+<tr>
+  <td>No EndTime, close allowed</td>
+  <td>Eligible residual is transferred correctly if enabled</td>
+</tr>
+<tr>
+  <td>No EndTime, close prohibited</td>
+  <td>No auction participation</td>
+</tr>
+<tr>
+  <td>One second before EndTime</td>
+  <td>Submission and lifecycle processing complete safely</td>
+</tr>
+<tr>
+  <td>Multiple terminal attempts</td>
+  <td>No duplicate execution budget</td>
+</tr>
+<tr>
+  <td>Partial fill of first attempt</td>
+  <td>Remaining quantity recalculated</td>
+</tr>
+<tr>
+  <td>Outstanding cancellation</td>
+  <td>Pending quantity handled safely</td>
+</tr>
+<tr>
+  <td>No market liquidity</td>
+  <td>Controlled incomplete execution</td>
+</tr>
+<tr>
+  <td>Exchange rejection</td>
+  <td>Correct error and retry handling</td>
+</tr>
+<tr>
+  <td>Trading suspension</td>
+  <td>No unauthorized terminal order</td>
+</tr>
+<tr>
+  <td>Late parent amendment</td>
+  <td>Terminal quantity reflects latest parent state</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-16-3">16.3 MixAhead testing</h2>
+<table>
+<thead>
+<tr>
+  <th>Test case</th>
+  <th>Validation objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Full-day order at market open</td>
+  <td>Initial one-minute Ahead</td>
+</tr>
+<tr>
+  <td>Normal order start during session</td>
+  <td>Sharpening begins correctly</td>
+</tr>
+<tr>
+  <td>Order quantity increased fivefold</td>
+  <td>No abrupt full-cap exposure following reschedule</td>
+</tr>
+<tr>
+  <td>Order quantity reduced</td>
+  <td>Cap and parent remaining quantity remain valid</td>
+</tr>
+<tr>
+  <td>Repeated amendments</td>
+  <td>Sharpening restart behavior is consistent</td>
+</tr>
+<tr>
+  <td>10-minute order</td>
+  <td>Opening and terminal rules interact correctly</td>
+</tr>
+<tr>
+  <td>30-minute order</td>
+  <td>Old eligibility boundary no longer causes unintended discontinuity</td>
+</tr>
+<tr>
+  <td>Lunch break</td>
+  <td>Non-trading duration accounted for correctly</td>
+</tr>
+<tr>
+  <td>Near EndTime</td>
+  <td>Terminal Ahead reduction behaves as intended</td>
+</tr>
+<tr>
+  <td>Parent already above new cap</td>
+  <td>No additional unauthorized execution commitment</td>
+</tr>
+<tr>
+  <td>Immediate dark fill</td>
+  <td>Execution does not exceed permitted exposure</td>
+</tr>
+<tr>
+  <td>Outstanding dark orders after amendment</td>
+  <td>Reservations correctly reconciled</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-16-4">16.4 Reset / No Reset testing</h2>
+<table>
+<thead>
+<tr>
+  <th>Test case</th>
+  <th>Expected policy candidate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Normal progress, minor EndTime change</td>
+  <td>No Reset</td>
+</tr>
+<tr>
+  <td>Material delay caused by limit price; limit removed</td>
+  <td>Reset</td>
+</tr>
+<tr>
+  <td>Material delay caused by limit price; unrelated amendment</td>
+  <td>No Reset</td>
+</tr>
+<tr>
+  <td>Material delay caused by MaxVol; MaxVol increased</td>
+  <td>Evaluate Reset</td>
+</tr>
+<tr>
+  <td>Materially Ahead after crossing; minor amendment</td>
+  <td>Preserve schedule-relative state</td>
+</tr>
+<tr>
+  <td>Significant quantity increase</td>
+  <td>Evaluate materiality and execution state</td>
+</tr>
+<tr>
+  <td>Significant quantity decrease</td>
+  <td>Recalculate schedule and remaining commitments</td>
+</tr>
+<tr>
+  <td>Repeated amendments</td>
+  <td>Consistent branching decisions</td>
+</tr>
+<tr>
+  <td>Different clients with identical instructions</td>
+  <td>Consistent scheduling policy</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-16-5">16.5 Performance metrics</h2>
+<p>The proposed changes should not be evaluated solely through VWAP slippage.</p>
+<p>A comprehensive assessment should include:</p>
+<table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>VWAP slippage</td>
+  <td>Benchmark performance</td>
+</tr>
+<tr>
+  <td>Arrival-price slippage</td>
+  <td>Timing and execution-quality impact</td>
+</tr>
+<tr>
+  <td>Implementation Shortfall</td>
+  <td>Overall execution cost</td>
+</tr>
+<tr>
+  <td>Completion rate</td>
+  <td>Ability to finish orders</td>
+</tr>
+<tr>
+  <td>Closing residual quantity</td>
+  <td>Effect of Take enhancement</td>
+</tr>
+<tr>
+  <td>Terminal execution quantity</td>
+  <td>Finish-Up concentration</td>
+</tr>
+<tr>
+  <td>Terminal market impact</td>
+  <td>Aggressive end-of-order cost</td>
+</tr>
+<tr>
+  <td>Crossing ratio</td>
+  <td>Dark liquidity capture</td>
+</tr>
+<tr>
+  <td>Time spent below Minimum Band</td>
+  <td>Schedule-adherence quality</td>
+</tr>
+<tr>
+  <td>Time spent above Maximum Band</td>
+  <td>Excessive Ahead risk</td>
+</tr>
+<tr>
+  <td>Maximum time-based deviation</td>
+  <td>Execution timing flexibility</td>
+</tr>
+<tr>
+  <td>Amendment-related execution jump</td>
+  <td>Rescheduling risk</td>
+</tr>
+<tr>
+  <td>Early completion duration</td>
+  <td>EndTime adherence</td>
+</tr>
+<tr>
+  <td>Order rejection rate</td>
+  <td>Operational safety</td>
+</tr>
+</tbody>
+</table>
+<p>A particularly useful comparison would be the distribution of remaining executable quantity immediately before terminal execution, before and after the Take enhancement.</p>
+<p>If Take enhancement resolves the root cause as expected, the Finish-Up quantity distribution should become materially smaller.</p>
+<div class="panel"><h3>Example release-validation dashboard</h3><small>Suggested evaluation metrics — targets and observations are not yet populated.</small><table><tr><td>Take-blocked execution time</td><td>Decrease ↘</td></tr><tr><td>Terminal residual quantity — P95</td><td>Decrease ↘</td></tr><tr><td>Terminal market impact</td><td>Decrease ↘</td></tr><tr><td>Crossing ratio</td><td>Preserve —</td></tr><tr><td>Order completion rate</td><td>Preserve or improve ↗</td></tr><tr><td>VWAP / arrival performance</td><td>No material deterioration —</td></tr></table></div>
+
+<hr />
+<h1 id="sec-17">17. Implementation and Release Roadmap</h1>
+<h2 id="sec-17-1">17.1 Immediate production enhancement</h2>
+<p>The immediate priority is to investigate whether the existing Take Spread Cap can be effectively disabled through configuration.</p>
+<p>If feasible, this could be deployed separately from the full January release.</p>
+<p>This would also allow the team to observe the impact of less restrictive Take behavior before modifying additional components.</p>
+<h2 id="sec-17-2">17.2 January 15, 2027 release</h2>
+<p>The meeting established the following principal January development scope.</p>
+<div class="panel"><h3>January release workstreams</h3><h4>Take enhancement</h4><small>Highest priority</small><p>Remove or effectively disable the Spread Cap. Harmonize High Touch and Low Touch Take targets.</p><h4>Terminal execution enhancement</h4><small>Highest priority</small><p>Reduce terminal timing from the existing 30-second approach. Determine feasible single-stage or multi-stage handling.</p><h4>MixAhead Sharpening</h4><small>January target</small><p>Gradual Ahead growth, 10% / 20-minute Sharpening period, revised duration cap, and rescheduling treatment.</p><h4>Original Reset / No Reset Phase 1</h4><small>Deferred</small><p>Replace the original phased policy with a more comprehensive conditional decision framework.</p></div>
+
+<p>The exact January scope remains subject to feasibility assessment, business confirmation, testing, and the formal release process.</p>
+<h2 id="sec-17-3">17.3 Subsequent development</h2>
+<p>Subsequent enhancements may include more sophisticated terminal execution staging, the revised Reset / No Reset framework, robust bucket-level Volume Curve estimation, and the new time-shifted execution-band architecture.</p>
+<p>The business side explicitly preferred allocating substantial development resources to the new algorithm rather than pursuing perfect architectural solutions within the legacy implementation.</p>
+<hr />
+<h1 id="sec-18">18. Detailed Action Items and Ownership</h1>
+<p>The transcript uses generic speaker identifiers and contains several speech-recognition errors in personal names.</p>
+<p>The ownership below reflects names and responsibilities that can reasonably be identified from the discussion. Where ownership was not clearly established, it is marked accordingly rather than assigned arbitrarily.</p>
+<h2 id="sec-18-1">18.1 Onodera — Performance and historical order analysis</h2>
+<table>
+<thead>
+<tr>
+  <th>Action item</th>
+  <th>Deadline discussed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Compare historical High Touch and Low Touch performance</td>
+  <td>Following day, 14:00</td>
+</tr>
+<tr>
+  <td>Quantify performance implications of more aggressive Take</td>
+  <td>Following day, 14:00</td>
+</tr>
+<tr>
+  <td>Check historical frequency of explicit client closing-allocation instructions</td>
+  <td>If time permits</td>
+</tr>
+<tr>
+  <td>Investigate approximately three years of historical closing-allocation usage</td>
+  <td>Follow-up</td>
+</tr>
+<tr>
+  <td>Analyze short-duration order distribution in five-minute intervals</td>
+  <td>Before parameter finalization</td>
+</tr>
+<tr>
+  <td>Estimate impact of candidate MixAhead caps on effective bucket capacity</td>
+  <td>Before year-end</td>
+</tr>
+<tr>
+  <td>Support crossing-ratio impact analysis</td>
+  <td>Before final release configuration</td>
+</tr>
+</tbody>
+</table>
+<p>The High Touch versus Low Touch performance comparison was emphasized as the most urgent analytical task.</p>
+<p>The closing-allocation investigation was considered useful but less urgent.</p>
+<h2 id="sec-18-2">18.2 Nakamura and Tanaka — Terminal execution feasibility</h2>
+<table>
+<thead>
+<tr>
+  <th>Action item</th>
+  <th>Deadline discussed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Investigate feasible terminal execution timing</td>
+  <td>Following day, 14:00</td>
+</tr>
+<tr>
+  <td>Determine an appropriate randomized timing range</td>
+  <td>Following day, 14:00</td>
+</tr>
+<tr>
+  <td>Confirm retry interval and terminal scheduler behavior</td>
+  <td>Initial feasibility update</td>
+</tr>
+<tr>
+  <td>Investigate single versus multiple terminal attempts</td>
+  <td>Following day, preliminary</td>
+</tr>
+<tr>
+  <td>Determine what can safely be included in January</td>
+  <td>Following day, preliminary</td>
+</tr>
+<tr>
+  <td>Review historical terminal-execution timing bug</td>
+  <td>During feasibility investigation</td>
+</tr>
+<tr>
+  <td>Assess additional implementation complexity</td>
+  <td>Following Monday if necessary</td>
+</tr>
+</tbody>
+</table>
+<p>The business side requested that the IT team provide an actionable implementation path rather than only explain why a particular requirement may be difficult.</p>
+<h2 id="sec-18-3">18.3 Bao — Hong Kong alignment and architectural coordination</h2>
+<table>
+<thead>
+<tr>
+  <th>Action item</th>
+  <th>Deadline discussed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Communicate the revised Reset / No Reset business requirements to Hong Kong</td>
+  <td>As early as following day</td>
+</tr>
+<tr>
+  <td>Consolidate Hong Kong's views on material execution deviation</td>
+  <td>Following Wednesday</td>
+</tr>
+<tr>
+  <td>Investigate material versus insignificant amendments</td>
+  <td>Following Wednesday</td>
+</tr>
+<tr>
+  <td>Compare Tokyo and Hong Kong Reset / No Reset applicability conditions</td>
+  <td>Following Wednesday</td>
+</tr>
+<tr>
+  <td>Coordinate the proposed Volume Curve estimation approach with Hong Kong</td>
+  <td>Near-term confirmation</td>
+</tr>
+<tr>
+  <td>Consolidate relevant technical opinions for further business discussion</td>
+  <td>Following week</td>
+</tr>
+</tbody>
+</table>
+<p>Bao's role in this part of the discussion is principally technical coordination and cross-location alignment.</p>
+<p>It should not be interpreted as ownership of all Tokyo-side coding, terminal execution work, or performance analysis.</p>
+<h2 id="sec-18-4">18.4 Business-side meeting lead — Harimoto / Don coordination</h2>
+<p>The principal business-side speaker identified several matters to discuss with Don.</p>
+<p>The lead speaker appears to be Harimoto based on references within the conversation, although the transcript does not consistently provide verified speaker-name mappings.</p>
+<table>
+<thead>
+<tr>
+  <th>Business confirmation item</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Accept configuration-based Spread Cap removal</td>
+  <td>Accelerate deployment</td>
+</tr>
+<tr>
+  <td>Determine final unified Take target</td>
+  <td>Decide aggressiveness</td>
+</tr>
+<tr>
+  <td>Confirm whether Take should target VC directly</td>
+  <td>Future or January scope</td>
+</tr>
+<tr>
+  <td>Approve revised terminal execution timing</td>
+  <td>Reduce existing Finish-Up problem</td>
+</tr>
+<tr>
+  <td>Confirm single-stage or multi-stage terminal execution preference</td>
+  <td>Final execution design</td>
+</tr>
+<tr>
+  <td>Confirm treatment of explicit closing allocations</td>
+  <td>Client-instruction handling</td>
+</tr>
+<tr>
+  <td>Confirm revised Reset / No Reset policy</td>
+  <td>Replace original Phase 1 plan</td>
+</tr>
+<tr>
+  <td>Agree MixAhead cap after impact analysis</td>
+  <td>Preserve crossing ratio</td>
+</tr>
+<tr>
+  <td>Communicate updated January release plan</td>
+  <td>Business alignment</td>
+</tr>
+<tr>
+  <td>Discuss revised architecture at subsequent Algo meeting</td>
+  <td>Obtain broader agreement</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-18-5">18.5 Tokyo IT team — Shared development tasks</h2>
+<p>The Tokyo IT team was requested to undertake the following shared tasks.</p>
+<table>
+<thead>
+<tr>
+  <th>Task</th>
+  <th>Main objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Check Spread Cap configuration</td>
+  <td>Determine earliest feasible change</td>
+</tr>
+<tr>
+  <td>Implement Take harmonization</td>
+  <td>January release</td>
+</tr>
+<tr>
+  <td>Incorporate additional developers into coding</td>
+  <td>Increase development participation</td>
+</tr>
+<tr>
+  <td>Implement terminal execution timing adjustment</td>
+  <td>January release</td>
+</tr>
+<tr>
+  <td>Update MixAhead Sharpening parameters</td>
+  <td>January release</td>
+</tr>
+<tr>
+  <td>Reintroduce or retain duration-cap mechanism</td>
+  <td>Control short-duration Ahead exposure</td>
+</tr>
+<tr>
+  <td>Remove blanket 30-minute eligibility exclusion</td>
+  <td>Extend MixAhead applicability</td>
+</tr>
+<tr>
+  <td>Consolidate Tokyo Reset / No Reset conditions</td>
+  <td>Following Wednesday</td>
+</tr>
+<tr>
+  <td>Prepare revised release documentation</td>
+  <td>Upcoming Algo meeting</td>
+</tr>
+<tr>
+  <td>Evaluate new bucket-based architecture</td>
+  <td>Subsequent development</td>
+</tr>
+</tbody>
+</table>
+<p>The specific identities of the two additional developers requested to join the coding work could not be reliably established from the transcript.</p>
+<hr />
+<h1 id="sec-19">19. Consolidated Decision Log</h1>
+<table>
+<thead>
+<tr>
+  <th>ID</th>
+  <th>Decision / Requirement</th>
+  <th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>D01</td>
+  <td>Effectively remove existing 1.1× Take Spread Cap</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>D02</td>
+  <td>Investigate configuration-only early release</td>
+  <td>Open feasibility</td>
+</tr>
+<tr>
+  <td>D03</td>
+  <td>Align Low Touch and High Touch Take</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>D04</td>
+  <td>Increase Take target closer to VC</td>
+  <td>Business confirmation</td>
+</tr>
+<tr>
+  <td>D05</td>
+  <td>Reject simple Minimum Band narrowing as immediate solution</td>
+  <td>Rejected alternative</td>
+</tr>
+<tr>
+  <td>D06</td>
+  <td>Reduce existing Finish-Up concentration</td>
+  <td>Agreed requirement</td>
+</tr>
+<tr>
+  <td>D07</td>
+  <td>Shorten terminal execution timing</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>D08</td>
+  <td>Determine exact randomized terminal timing</td>
+  <td>Open</td>
+</tr>
+<tr>
+  <td>D09</td>
+  <td>Transfer eligible continuous residual to closing auction</td>
+  <td>Proposed direction</td>
+</tr>
+<tr>
+  <td>D10</td>
+  <td>Distinguish closing allocation from market participation</td>
+  <td>Required</td>
+</tr>
+<tr>
+  <td>D11</td>
+  <td>Investigate multiple terminal execution attempts</td>
+  <td>Open feasibility</td>
+</tr>
+<tr>
+  <td>D12</td>
+  <td>Suspend original January Reset / No Reset Phase 1</td>
+  <td>Decided</td>
+</tr>
+<tr>
+  <td>D13</td>
+  <td>Preserve Reset and No Reset underlying mechanisms</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>D14</td>
+  <td>Introduce material-deviation and amendment-based branching</td>
+  <td>Design required</td>
+</tr>
+<tr>
+  <td>D15</td>
+  <td>Avoid client-specific Reset / No Reset policies</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>D16</td>
+  <td>MixAhead begins at one-minute allowance</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>D17</td>
+  <td>Sharpening ratio = 10% of trading duration</td>
+  <td>Agreed</td>
+</tr>
+<tr>
+  <td>D18</td>
+  <td>Maximum Sharpening duration = 20 minutes</td>
+  <td>Agreed</td>
+</tr>
+<tr>
+  <td>D19</td>
+  <td>Replace or recalibrate original 3% Ahead cap</td>
+  <td>Open</td>
+</tr>
+<tr>
+  <td>D20</td>
+  <td>Evaluate approximately 25–30% Ahead cap</td>
+  <td>Candidate</td>
+</tr>
+<tr>
+  <td>D21</td>
+  <td>Restart MixAhead Sharpening after rescheduling</td>
+  <td>Interim direction</td>
+</tr>
+<tr>
+  <td>D22</td>
+  <td>Remove blanket exclusion of orders below 30 minutes</td>
+  <td>Agreed direction</td>
+</tr>
+<tr>
+  <td>D23</td>
+  <td>Investigate terminal bucket reservation</td>
+  <td>Long-term candidate</td>
+</tr>
+<tr>
+  <td>D24</td>
+  <td>Develop time-shifted Upper / Lower Bands</td>
+  <td>Architectural direction</td>
+</tr>
+<tr>
+  <td>D25</td>
+  <td>Evaluate bucket-level trimmed historical ratios</td>
+  <td>Proposal</td>
+</tr>
+<tr>
+  <td>D26</td>
+  <td>Maintain separate opening and closing auction components</td>
+  <td>Agreed approach</td>
+</tr>
+<tr>
+  <td>D27</td>
+  <td>Evaluate actual production Ahead / Behind distributions</td>
+  <td>Required analysis</td>
+</tr>
+<tr>
+  <td>D28</td>
+  <td>Support conventional and arrival-oriented VWAP profiles</td>
+  <td>Future direction</td>
+</tr>
+<tr>
+  <td>D29</td>
+  <td>Prioritize urgent production fixes over legacy perfection</td>
+  <td>Development principle</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="sec-20">20. Major Technical Risks and Open Questions</h1>
+<h2 id="sec-20-1">20.1 Take-related risks</h2>
+<p>Removing the existing Spread Cap may improve schedule adherence but can also increase immediate liquidity-taking costs.</p>
+<p>The team should determine whether the more aggressive Take policy materially increases execution cost in wide-spread securities, particularly when the order is only slightly behind schedule.</p>
+<p>This suggests a longer-term distinction between:</p>
+<ul>
+<li>Mandatory Take required to maintain minimum execution progress.</li>
+<li>Discretionary aggressive Take intended to improve execution performance.</li>
+</ul>
+<p>The two execution types may eventually warrant different price-sensitivity mechanisms.</p>
+<h2 id="sec-20-2">20.2 Terminal execution risks</h2>
+<p>Moving terminal execution closer to EndTime may reduce unnecessary early aggressive execution but also narrows the available processing window.</p>
+<p>The following must be verified before production release:</p>
+<ul>
+<li>Clock precision.</li>
+<li>Scheduler behavior.</li>
+<li>Parent-order termination ordering.</li>
+<li>Exchange acknowledgement timing.</li>
+<li>Cancellation and retry dependencies.</li>
+<li>Potential concurrent fills.</li>
+<li>Behavior during peak system load.</li>
+</ul>
+<p>A parameter-only change may appear simple while still affecting the order lifecycle in non-obvious ways.</p>
+<h2 id="sec-20-3">20.3 Closing auction transfer risks</h2>
+<p>Transferring continuous-session residual into the closing auction could improve execution quality and explainability.</p>
+<p>However, the algorithm must ensure that the transfer does not violate explicit client closing-allocation restrictions, closing participation limits, risk controls, auction eligibility, or other parent-order conditions.</p>
+<p>The business approval mechanism should distinguish between overriding an internally generated schedule and overriding a client instruction.</p>
+<h2 id="sec-20-4">20.4 MixAhead risks</h2>
+<p>MixAhead contains several potentially interacting restrictions.</p>
+<div class="panel"><h3>MixAhead constraint interaction</h3><div class="twocol"><div>Stock-class limit</div><div>Duration cap</div><div>Opening Sharpening</div><div>Amendment restart</div><div>EndTime reduction</div><div>Parent remaining qty</div></div><div class="center-node">Effective Mix execution budget</div></div>
+
+<p>If these restrictions are implemented independently without explicit precedence, it may become difficult to understand why a particular order has a particular Mix allowance.</p>
+<p>A formal precedence model and clear reason codes would improve both testing and production explainability.</p>
+<h2 id="sec-20-5">20.5 New architecture risks</h2>
+<p>The bucket-based architecture is promising, but changing the band representation alone does not resolve all existing problems.</p>
+<p>The key remaining risk is that the new time-shifted bands may be calibrated too conservatively compared with actual current execution capacity.</p>
+<p>For example, replacing an effective 20–25-minute Ahead exposure with a 12-minute global allowance could reduce the amount of dark liquidity captured.</p>
+<p>Conversely, widening the global Upper Band without appropriate opening Sharpening could recreate the existing excessive opening-execution problem.</p>
+<p>The calibration process must therefore consider both absolute quantity deviation and time-based execution deviation.</p>
+<hr />
+<h1 id="sec-21">21. Expert Assessment — The Underlying Connection Between All Topics</h1>
+<p>The most important observation from this meeting is that Take, Finish-Up, Reset / No Reset, MixAhead and the new Volume Curve architecture are not separate technical topics.</p>
+<p>They are different manifestations of a common execution scheduling problem.</p>
+<h2 id="sec-21-1">21.1 Three fundamental execution responsibilities</h2>
+<p>An equity execution algorithm needs to manage three fundamental responsibilities:</p>
+<div class="panel"><h4>1. Minimum execution obligation</h4><p>Ensure that the algorithm does not fall unreasonably far behind its intended execution schedule.</p><small>Take, Minimum Band, Finish-Up</small><h4>2. Execution opportunity capacity</h4><p>Allow the algorithm to exploit favorable lit and dark liquidity without creating excessive Ahead exposure.</p><small>Posting, MixAhead, Maximum Band, Sharpening</small><h4>3. Schedule continuity</h4><p>Determine how the remaining execution schedule should evolve when the client or market conditions change.</p><small>Amendment, Reschedule, Reset / No Reset</small></div>
+
+<p>The existing architecture appears to address these responsibilities through numerous independent rules.</p>
+<p>The new architecture provides an opportunity to establish a more explicit and unified relationship between them.</p>
+<h2 id="sec-21-2">21.2 Why Take and MixAhead appear to be contradictory but are not</h2>
+<p>The business side wants the algorithm to become more aggressive in Take while simultaneously becoming more conservative immediately after the market opens or after rescheduling.</p>
+<p>These requirements may initially appear contradictory.</p>
+<p>However, they address different sides of the execution envelope.</p>
+<div class="panel"><h3>Desired execution behavior</h3><div class="plot" data-chart="desired"></div><small>More aggressive catch-up below the intended envelope; more controlled exposure above it.</small></div>
+
+<p>The correct objective is not universally more aggressive or universally less aggressive execution.</p>
+<p>The objective is to be aggressive when execution is materially delayed, opportunistic when beneficial liquidity becomes available, and appropriately restrained when execution is already materially ahead.</p>
+<h2 id="sec-21-3">21.3 Recommended long-term principle</h2>
+<p>A clean execution architecture should make it possible to answer four questions at every decision cycle.</p>
+<table>
+<thead>
+<tr>
+  <th>Question</th>
+  <th>Relevant state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>How much should already have been executed?</td>
+  <td>Minimum Band</td>
+</tr>
+<tr>
+  <td>How much execution is economically desirable now?</td>
+  <td>VC, signals and execution objective</td>
+</tr>
+<tr>
+  <td>How much additional quantity may be committed?</td>
+  <td>Global Maximum and outstanding orders</td>
+</tr>
+<tr>
+  <td>Has an event changed the meaning of the current schedule?</td>
+  <td>Reset / No Reset policy</td>
+</tr>
+</tbody>
+</table>
+<p>If these questions can be answered consistently, several existing special-case execution mechanisms may eventually become unnecessary.</p>
+<hr />
+<h1 id="sec-22">22. Priority Recommendations for the Next Technical Discussion</h1>
+<p>Based on the complete meeting and the MixAhead document, the following technical subjects deserve particular attention.</p>
+<h2 id="sec-22-1">22.1 Establish a precise definition of Trading Duration</h2>
+<p>The system must distinguish:</p>
+<ul>
+<li>Wall-clock duration.</li>
+<li>Executable trading duration.</li>
+<li>Remaining continuous-session duration.</li>
+<li>Auction participation duration.</li>
+<li>Duration after rescheduling.</li>
+</ul>
+<p>The same duration definition should be used consistently when calculating MixAhead caps, Sharpening periods, and time-shifted execution bands.</p>
+<p>The inconsistency between 385 wall-clock minutes and lunch-excluded trading duration in the printed material is a practical example of why this is necessary.</p>
+<h2 id="sec-22-2">22.2 Separate terminal reservation from Ahead allowance</h2>
+<p>The MixAhead cap should primarily control the amount of future execution budget exposed.</p>
+<p>Preventing substantially premature completion is a separate requirement.</p>
+<p>A terminal reservation mechanism may eventually provide a cleaner solution than overlapping eligibility thresholds, duration caps, and terminal Sharpening rules.</p>
+<h2 id="sec-22-3">22.3 Quantify actual production execution capacity</h2>
+<p>Before selecting 12, 15, 20 or any other number of Ahead buckets for the new architecture, the team should quantify the effective capacity currently available under the combined Percentage Band and MixAhead mechanisms.</p>
+<p>Otherwise, a seemingly reasonable new parameter may materially change the economic behavior of the algorithm.</p>
+<h2 id="sec-22-4">22.4 Make Reset decisions cause-aware</h2>
+<p>The most important improvement to Reset / No Reset is not the mathematical method used to redraw the Volume Curve.</p>
+<p>It is determining whether the existing deviation should continue to influence future execution.</p>
+<p>Client-imposed restrictions, execution opportunity, and algorithm-induced delays have different economic meanings.</p>
+<p>A cause-aware framework would make the execution response to amendments more consistent and explainable.</p>
+<h2 id="sec-22-5">22.5 Make terminal execution a normal lifecycle component</h2>
+<p>The current term Finish-Up implies a special mechanism that compensates for earlier execution problems.</p>
+<p>A preferable long-term architecture would minimize the quantity reaching terminal execution and treat the remaining terminal handling as a normal, bounded part of the parent-order lifecycle.</p>
+<p>This aligns with the business side's expressed preference to move away from the existing Finish-Up concept.</p>
+<hr />
+<h1 id="sec-23">23. Final Technical Reference — Key Formula Summary</h1>
+<table>
+<thead>
+<tr>
+  <th>Component</th>
+  <th>Formula or rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Historical daily bucket ratio</td>
+  <td>r<sub>d,k</sub> = v<sub>d,k</sub> / V<sub>d</sub></td>
+</tr>
+<tr>
+  <td>Trimmed bucket average</td>
+  <td>r̄<sub>k</sub> = (1/16) ∑<sub>i=3</sub><sup>18</sup> r<sub>(i),k</sub></td>
+</tr>
+<tr>
+  <td>Normalized bucket weight</td>
+  <td>w<sub>k</sub> = r̄<sub>k</sub> / ∑<sub>j</sub> r̄<sub>j</sub></td>
+</tr>
+<tr>
+  <td>Cumulative VC</td>
+  <td>F(t<sub>k</sub>) = ∑<sub>j=1</sub><sup>k</sup> w<sub>j</sub></td>
+</tr>
+<tr>
+  <td>Time-based Upper Band</td>
+  <td>U(t) = F(t + A)</td>
+</tr>
+<tr>
+  <td>Time-based Lower Band</td>
+  <td>L(t) = F(t − B)</td>
+</tr>
+<tr>
+  <td>Unified Take target candidate</td>
+  <td>Q<sub>min</sub> + α(Q<sub>VC</sub> − Q<sub>min</sub>)</td>
+</tr>
+<tr>
+  <td>Original MixAhead cap</td>
+  <td>min(A<sub>stock</sub>, max(1, ⌈0.03D⌉))</td>
+</tr>
+<tr>
+  <td>Revised MixAhead cap</td>
+  <td>min(A<sub>stock</sub>, max(1, ⌈cD⌉)), c TBD</td>
+</tr>
+<tr>
+  <td>Revised Sharpening duration</td>
+  <td>min(0.10D, 20 min)</td>
+</tr>
+<tr>
+  <td>Initial MixAhead allowance</td>
+  <td>1 minute</td>
+</tr>
+<tr>
+  <td>Minimum execution deficit</td>
+  <td>max(0, Q<sub>min</sub> − Q<sub>exe</sub>)</td>
+</tr>
+<tr>
+  <td>Global available budget candidate</td>
+  <td>max(0, Q<sub>max</sub> − Q<sub>committed</sub>)</td>
+</tr>
+<tr>
+  <td>Relative Upper Band multiple</td>
+  <td>U(t) / F(t)</td>
+</tr>
+<tr>
+  <td>Relative Lower Band multiple</td>
+  <td>L(t) / F(t)</td>
+</tr>
+</tbody>
+</table>
+<p>The time-shifted formulas require boundary clipping, valid trading-time mapping, and separate handling of auction execution where applicable.</p>
+<hr />
+<h1 id="sec-24">24. Final Conclusion</h1>
+<p>The meeting represents an important transition in the evolution of the Equity Algo platform.</p>
+<p>The immediate business objective is to resolve the most visible production execution problems:</p>
+<ol>
+<li>Take should no longer be unnecessarily blocked by the existing historical Spread Cap.</li>
+<li>Execution deficits should be reduced continuously rather than accumulated until Finish-Up.</li>
+<li>MixAhead exposure should increase progressively instead of becoming fully available immediately.</li>
+<li>Amendments should trigger scheduling behavior based on their economic significance.</li>
+<li>The January release should deliver practical improvements without waiting for architectural perfection.</li>
+</ol>
+<p>The longer-term objective is more substantial: to establish a bucket-based execution architecture in which the minimum execution obligation, available execution capacity, liquidity-channel allocation, and schedule continuity are managed coherently.</p>
+<p>The central architectural question is not simply whether the algorithm should use percentage-based bands or time-based buckets.</p>
+<p>It is whether the algorithm can represent all execution permissions and obligations through a consistent scheduling model, thereby reducing the need for independently interacting special-case mechanisms.</p>
+<p>If this architecture is successfully established, the algorithm could become easier to calibrate, easier to explain to traders and clients, easier to test, and easier to extend with future execution signals.</p>
+<hr />
+<h2>Source and interpretation notes</h2>
+<p>This memo is based on the supplied approximately two-hour Japanese transcript and both pages of the VWAP 3 MixAhead design document.</p>
+<p>Several limitations should be retained when using this memo as an implementation reference:</p>
+<ul>
+<li>The transcript contains speech-recognition errors, particularly in technical terminology and participant names.</li>
+<li>The printed MixAhead document contains original parameters that were subsequently revised during the meeting. The memo deliberately distinguishes these versions.</li>
+<li>Certain internal performance graphs discussed in the meeting were not included in the supplied attachments. Reported figures are preserved, but the underlying data cannot be independently validated.</li>
+<li>The mathematical formulations, interactive simulators, conceptual architecture diagrams, and testing framework are my engineering interpretations intended to support technical study. They are not representations of verified production source code.</li>
+<li>The January release date, implementation feasibility, final duration-cap percentage, terminal execution timing, and detailed Reset / No Reset branching conditions must be confirmed through the subsequent business and IT discussions.</li>
+</ul>
+<p><strong>The most important unresolved parameter for MixAhead is the duration-based Ahead cap percentage. The most important unresolved design issue for Reset / No Reset is the classification of material execution deviation and its causal relationship with amendments. The most important structural issue for the new VWAP architecture is the integration of Take, Posting and Mix within a consistently calibrated execution envelope.</strong></p>
+</main><script>
+const $=id=>document.getElementById(id), B='#3975b8',G='#16a34a',R='#dc5555',O='#b45309',N='#64748b';
+function plot(el,series,opt={}){const W=660,H=265,L=48,T=18,RR=20,BB=40, ymax=opt.max||100, xmin=opt.xmin??0,xmax=opt.xmax??100;const X=x=>L+(W-L-RR)*(x-xmin)/(xmax-xmin),Y=y=>H-BB-(H-BB-T)*y/ymax;let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Illustrative technical chart">`;for(let i=0;i<=4;i++){let v=ymax*i/4;svg+=`<line x1="${L}" x2="${W-RR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#dce5ed" stroke-dasharray="4 4"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#64748b">${Number(v.toFixed(2))}${opt.suffix??'%'}</text>`}let ticks=opt.ticks||[[xmin,String(xmin)],[xmax,String(xmax)]];for(let [x,t] of ticks)svg+=`<text x="${X(x)}" y="${H-18}" text-anchor="middle" font-size="11" fill="#64748b">${t}</text>`;if(opt.marker!==undefined)svg+=`<line x1="${X(opt.marker)}" x2="${X(opt.marker)}" y1="${T}" y2="${H-BB}" stroke="#94a3b8" stroke-dasharray="4 4"/>`;for(let s of series){let path=s.data.map(([x,y],i)=>`${i===0?'M':s.step?'H':'L'}${X(x)}${i&&s.step?'V':' '}${Y(y)}`).join(' ');svg+=`<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.6" ${s.dash?'stroke-dasharray="6 5"':''}/>`;if(opt.marker!==undefined&&s.at!==undefined)svg+=`<circle cx="${X(opt.marker)}" cy="${Y(s.at)}" r="4" fill="${s.color}" stroke="white"/>`}svg+='</svg><div class="legend">'+series.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')+'</div>';el.innerHTML=svg}
+const line=(name,color,data,dash=false,step=false)=>({name,color,data,dash,step});const pair=(ys)=>ys.map((y,i)=>[100*i/(ys.length-1),y]);const curve=t=>{let u=Math.max(0,Math.min(1,t/295));return 100*(.55*u+.225*(1-(1-u)**5)+.225*u**5)};const sample=(f,d=295)=>Array.from({length:150},(_,i)=>[d*i/149,f(d*i/149)]);const generic=pair([0,20,31,43,55,69,83,100]);
+const charts={finish:[ [line('Scheduled VC',N,generic,true),line('Actual execution',R,[[0,0],[20,16],[40,22],[65,36],[90,48],[96,100],[100,100]])],{ticks:[[0,'Start'],[100,'EndTime']]}],short:[[line('Scheduled VC',N,[[0,0],[100,100]],true),line('Existing problematic behavior',R,[[0,0],[50,0],[50.5,100],[100,100]]),line('Distributed Take',G,pair(Array.from({length:13},(_,i)=>i*100/12)),false,true)],{ticks:[[0,'15:23'],[50,'15:24'],[100,'15:25']]}],reset:[[line('Original VC',N,generic,true),line('No Reset',R,[[0,0],[50,0],[55,52],[75,75],[100,100]]),line('Reset',G,[[50,0],[60,24],[75,56],[100,100]])],{marker:50,ticks:[[0,'Start'],[50,'Limit removed'],[100,'End']]}],fullDay:[[line('Existing fixed Ahead',O,[[0,8],[373,1],[385,1]],true,true),line('Proposed Sharpening',B,[[0,1],[4,2],[8,3],[12,4],[16,5],[20,6],[25,7],[30,8],[373,1],[385,1]],false,true)],{max:8,xmax:385,suffix:'m',ticks:[[0,'09:00'],[30,'09:30'],[150,'11:30'],[210,'12:30'],[385,'15:25']]}],opening:[[line('Existing Ahead',O,[[0,8],[45,8]],true),line('Original proposal',B,[[0,1],[5,2],[10,3],[15,4],[20,5],[25,7],[30,8],[45,8]],false,true)],{max:8,xmax:45,suffix:'m',ticks:[[0,'09:00'],[15,'09:15'],[30,'09:30'],[45,'09:45']]}],amend:[[line('Existing',O,[[0,8],[60,8]],true),line('Proposed',B,[[0,8],[30,1],[34,2],[38,3],[42,4],[45,5],[60,5]],false,true)],{max:8,xmax:60,suffix:'m',marker:30,ticks:[[0,'12:30'],[15,'12:45'],[30,'13:00'],[45,'13:15'],[60,'13:30']]}],capComparison:[[line('Fixed allowance',N,[[10,8],[295,8]],true),...[3,10,25].map((r,i)=>line(r+'% cap',[R,O,B][i],[10,20,30,60,120,180,295].map(d=>[d,Math.min(8,Math.max(1,Math.ceil(d*r/100)))])))],{max:8,xmin:10,xmax:295,suffix:'m',ticks:[[10,'10m'],[60,'60m'],[120,'120m'],[180,'180m'],[295,'295m']]}],repeat:[[line('No further amendment',N,[[0,1],[25,8],[100,8]],true),line('Repeated Sharpening restart',B,[[0,1],[25,8],[37,8],[37,1],[50,5],[50,1],[63,4],[63,1],[85,6],[100,6]])],{max:8,suffix:'m',ticks:[[0,'Start'],[37,'Amend'],[50,'Amend'],[63,'Amend'],[100,'Trading time']]}],fixedBands:[[line('Upper Band',B,sample(t=>Math.min(100,curve(t)+5)),true),line('Reference VC',N,sample(curve)),line('Lower Band',O,sample(t=>Math.max(0,curve(t)-5)),true)],{xmax:295,ticks:[[0,'Start'],[295,'End']]}],shiftedBands:[[line('Upper Band',B,sample(t=>curve(t+20))),line('Reference VC',N,sample(curve)),line('Lower Band',O,sample(t=>curve(t-20)))],{xmax:295,ticks:[[0,'Start'],[295,'End']]}],corridor:[[line('2× guideline',B,[[0,2],[100,2]],true),line('Reference VC',N,[[0,1],[100,1]]),line('0.5× guideline',O,[[0,.5],[100,.5]],true)],{max:3,suffix:'×',ticks:[[0,'Start'],[100,'End']]}],conventional:[[line('Reference VC',N,generic,true),line('Conventional VWAP',B,pair([0,22,29,45,53,71,85,100]))],{ticks:[[0,'Start'],[100,'End']]}],arrival:[[line('Reference VC',N,generic,true),line('Arrival-oriented VWAP',G,pair([0,32,58,77,91,100,100,100]))],{ticks:[[0,'Start'],[100,'End']]}],desired:[[line('Upper — Control excessive Ahead',B,pair([0,27,40,54,68,81,92,100])),line('VC',N,generic,true),line('Lower — Prevent excessive Behind',O,pair([0,12,23,34,46,62,79,100]))],{ticks:[[0,'Start'],[100,'End']]}]};document.querySelectorAll('[data-chart]').forEach(el=>plot(el,...charts[el.dataset.chart]));
+function bar(el,label,v,max,color){el.insertAdjacentHTML('beforeend',`<div class="barlabel"><span>${label}</span><b>${v}%</b></div><div class="bartrack"><div class="bar" style="width:${v/max*100}%;background:${color}"></div></div>`)};[["Overall",38,35,"5 buckets","3 buckets"],["TOPIX Mid 400",34,38,"5 buckets","6 buckets"],["TOPIX Small 500",37.5,44,"5 buckets","7 buckets"],["Other stocks",26,37,"5 buckets","8 buckets"]].forEach(([n,a,b,al,bl])=>{$('crossBars').insertAdjacentHTML('beforeend',`<h4>${n} · ${b-a>0?'+':''}${(b-a).toFixed(1)} pp</h4>`);bar($('crossBars'),al,a,50,N);bar($('crossBars'),bl,b,50,B)});[['Before Jane Street',39],['After introduction',47],['November',49],['With Jump — expectation',55]].forEach(([l,v],i)=>bar($('crossGrowth'),l,v,60,i===3?G:B));bar($('shortBars'),'Existing Ahead exposure',41,100,R);bar($('shortBars'),'Proposed Ahead exposure',6.4,100,G);
+const tv=[.7,1.05,1.8,1.9,2,2.1,2.2,2.25,2.35,2.4,2.45,2.5,2.6,2.7,2.8,2.85,3,3.1,4.5,5.8];$('trimPlot').innerHTML='<svg viewBox="0 0 660 200">'+tv.map((v,i)=>`<rect x="${16+i*32}" y="${165-v*25}" width="23" height="${v*25}" rx="2" fill="${i<2||i>=18?R:B}"/>`).join('')+'<line x1="12" x2="650" y1="165" y2="165" stroke="#94a3b8"/><text x="40" y="185" font-size="12" fill="#dc5555" text-anchor="middle">2 low</text><text x="330" y="185" font-size="12" text-anchor="middle" fill="#3975b8">16 retained observations</text><text x="615" y="185" font-size="12" text-anchor="middle" fill="#dc5555">2 high</text></svg>';
+function take(){let a=+$('alpha').value,e=+$('exe').value,t=42+a*3; $('alphaOut').value=a.toFixed(2);$('exeOut').value=e.toFixed(1)+'%';$('targetOut').textContent=t.toFixed(2)+'%';$('catchOut').textContent=Math.round(Math.max(0,t-e)*1000).toLocaleString()+' shares';let x=n=>40+(n-38)*57;$('takePlot').innerHTML=`<svg viewBox="0 0 660 145"><rect x="40" y="60" width="570" height="18" rx="5" fill="#dce5ed"/><rect x="${x(42)}" y="60" width="171" height="18" fill="#b8d2e9"/><line x1="${x(42)}" x2="${x(42)}" y1="40" y2="91" stroke="${O}"/><line x1="${x(45)}" x2="${x(45)}" y1="40" y2="91" stroke="${N}"/><text x="${x(42)}" y="33" text-anchor="middle" font-size="12">Min 42%</text><text x="${x(45)}" y="33" text-anchor="middle" font-size="12">VC 45%</text><line x1="${x(t)}" x2="${x(t)}" y1="18" y2="95" stroke="${G}" stroke-width="3"/><text x="${x(t)}" y="12" font-size="12" text-anchor="middle" fill="${G}">Take target</text><circle cx="${x(e)}" cy="69" r="7" fill="${B}" stroke="white"/><text x="${x(e)}" y="113" text-anchor="middle" font-size="12" fill="${B}">Executed</text>${[38,40,42,44,46,48].map(n=>`<text x="${x(n)}" y="140" text-anchor="middle" font-size="11" fill="${N}">${n}%</text>`).join('')}</svg>`};['alpha','exe'].forEach(id=>$(id).addEventListener('input',take));take();
+function mix(){let d=+$('dur').value,r=+$('ratio').value,s=+$('stock').value,p=+$('period').value,cap=Math.min(s,Math.max(1,Math.ceil(d*r/100))),sharp=Math.min(.1*d,p),win=Math.min(d,Math.max(15,sharp*1.8)),end=d-12; $('durOut').value=d+' min';$('ratioOut').value=r+'%';$('stockOut').value=s+' min';$('capOut').textContent=cap+' min';$('sharpOut').textContent=sharp.toFixed(1)+' min';$('oldCap').textContent=Math.min(s,Math.max(1,Math.ceil(d*.03)))+' min';$('newCap').textContent=cap+' min';$('capFrac').textContent=(cap/d*100).toFixed(1)+'%';$('mixWarn').hidden=d>12;let f=t=>t>=end?1:Math.min(cap,1+Math.floor((cap-1)*Math.min(1,t/sharp)+1e-8));plot($('mixPlot'),[line('Fixed allowance if eligible',O,sample(t=>t>=end?1:s,win),true,true),line('Sharpened allowance',B,sample(f,win),false,true)],{max:10,xmax:win,suffix:'m',ticks:[0,.25,.5,.75,1].map(i=>[win*i,(win*i).toFixed(0)+'m'])})};['dur','ratio','stock','period'].forEach(id=>$(id).addEventListener('input',mix));mix();
+function bands(){let a=+$('ahead').value,b=+$('behind').value,o=+$('openSharp').value,p=+$('pct').value,t=+$('clock').value;let u=x=>curve(x+a*(o===0?1:Math.min(1,x/o))),l=x=>curve(x-b);$('aheadOut').value=a+' minutes';$('behindOut').value=b+' minutes';$('openOut').value=o+' minutes';$('pctOut').value='±'+p+'%';$('clockOut').value=t+' trading min';$('upperOut').textContent=u(t).toFixed(2)+'%';$('vcOut').textContent=curve(t).toFixed(2)+'%';$('lowerOut').textContent=l(t).toFixed(2)+'%';$('aheadPP').textContent=(u(t)-curve(t)).toFixed(2)+' pp';$('behindPP').textContent=(curve(t)-l(t)).toFixed(2)+' pp';let lines=[{...line('Upper',B,sample(u)),at:u(t)},{...line('VC',N,sample(curve)),at:curve(t)},{...line('Lower',O,sample(l)),at:l(t)}];if($('showPct').checked)lines.push(line('Fixed percentage upper','#94a3b8',sample(x=>Math.min(100,curve(x)+p)),true),line('Fixed percentage lower','#94a3b8',sample(x=>Math.max(0,curve(x)-p)),true));plot($('bandPlot'),lines,{xmax:295,marker:t,ticks:[0,60,120,180,240,295].map(n=>[n,n+'m'])})};['ahead','behind','openSharp','pct','showPct','clock'].forEach(id=>$(id).addEventListener('input',bands));bands();
+</script></body></html>
