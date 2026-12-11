@@ -1,0 +1,1008 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>US 23/5 Trading — JP Equity Market Microstructure Research</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f1f5f9;color:#233348;font:16px/1.85 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif}header{background:#10283f;color:white;padding:56px max(24px,calc((100vw - 1080px)/2));border-bottom:5px solid #0d9488}header h1{font-size:clamp(27px,4vw,43px);line-height:1.25;margin:12px 0;letter-spacing:-.02em}header p{color:#bbd1df;margin:0}header .eyebrow{font-size:12px;letter-spacing:.17em;color:#7dd3c7;text-transform:uppercase}.layout{max-width:1240px;margin:32px auto;display:grid;grid-template-columns:265px minmax(0,1fr);gap:26px;padding:0 22px}nav{position:sticky;top:18px;align-self:start;background:white;border:1px solid #dce5ed;border-radius:12px;padding:18px;max-height:90vh;overflow:auto}nav b{font-size:12px;letter-spacing:.12em;color:#64748b}nav a{display:block;text-decoration:none;color:#354b60;font-size:13px;line-height:1.5;padding:8px 0;border-bottom:1px solid #edf2f6}nav a:hover{color:#0d9488}main{background:white;border:1px solid #dce5ed;border-radius:14px;padding:36px 42px;min-width:0}main h1{font-size:25px;line-height:1.4;border-bottom:2px solid #cfe5e2;padding-bottom:12px;margin-top:56px;scroll-margin-top:20px;color:#10283f}main h1:first-child{margin-top:0}h2{font-size:19px;color:#176c67;margin:30px 0 12px}h3{font-size:16px;line-height:1.45;color:#15384c;margin:0 0 12px}p{margin:12px 0}strong{color:#15384c}table{border-collapse:collapse;width:100%;margin:18px 0 24px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}th{text-align:left;background:#183b50;color:white;font-weight:600}td,th{padding:10px 12px;border:1px solid #dce5ed}tbody tr:nth-child(even){background:#f4f8fa}figure{margin:22px 0;padding:20px;background:#f8fafc;border:1px solid #dbe5ec;border-radius:10px;break-inside:avoid}figure svg{width:100%;height:auto;display:block;font-family:inherit}figcaption,.muted{font-size:13px;color:#62758a}figcaption{margin-top:10px}.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:#475569}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}.equation{padding:20px 12px;background:#f0f7f7;border-left:4px solid #0d9488;font-family:Georgia,serif;font-size:clamp(15px,2vw,20px);text-align:center;overflow-wrap:anywhere;margin:20px 0}.flow{max-width:620px;margin:auto;text-align:center}.node{background:#fff;border:1px solid #d0dfe6;border-radius:8px;padding:14px}.node small{display:block;color:#64748b}.down{color:#0d9488;font-size:21px;line-height:1.4}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.duo figure{margin:0}.heat{font-size:12px;margin:0}.heat td,.heat th{padding:7px;text-align:center}.heat tbody th{background:#e8eff3;color:#334155;text-align:left}.phases figure{border-left:4px solid #0d9488}.phases ul{margin:5px 0}footer{max-width:1080px;margin:24px auto 50px;text-align:center;color:#64748b;font-size:13px}@media(max-width:850px){.layout{display:block;padding:0 12px;margin-top:15px}nav{position:static;max-height:none;margin-bottom:15px}main{padding:24px 18px}nav a{display:inline-block;margin-right:12px;border:0}main h1{font-size:22px}.duo{gap:8px}.duo figure{padding:12px}td,th{padding:8px;font-size:12px}}@media(max-width:480px){.duo{grid-template-columns:1fr}figure{padding:12px}.heat td,.heat th{font-size:10px;padding:4px}}@media print{body{background:white}header{background:white;color:#10283f;padding:20px 0}header p{color:#475569}.layout{display:block;max-width:none;margin:0;padding:0}nav{display:none}main{border:0;padding:0}h1,h2,h3{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}footer{display:none}}</style></head><body><header><div class="eyebrow">Equity Algo Research · Market Microstructure</div><h1>US 23/5 Trading — JP Equities</h1><p>Market Structure · Client Flow · Algo Execution | 2026-12-11</p></header><div class="layout"><nav><b>CONTENTS / 目录</b><a href="#s1">1. 首先理解这次 Market Structure Change</a><a href="#s2">2. Research Hypothesis：我认为最值得研究的八个假设</a><a href="#s3">3. Analysis 1 — Intraday Volume Curve Structural Change</a><a href="#s4">4. Analysis 2 — Cross-sectional Analysis</a><a href="#s5">5. Analysis 3 — 11:00 Event Study</a><a href="#s6">6. Analysis 4 — Lunch Break &amp; Afternoon Reopening</a><a href="#s7">7. Analysis 5 — Client Flow Behaviour</a><a href="#s8">8. Analysis 6 — Market Liquidity &amp; Trading Cost</a><a href="#s9">9. Analysis 7 — US-JP Cross-market Lead-Lag Relationship</a><a href="#s10">10. Analysis 8 — 对现有 Algo Performance 的影响</a><a href="#s11">11. 如何证明变化确实来自23/5？</a><a href="#s12">12. 我建议建立的数据结构</a><a href="#s13">13. 项目实施优先级</a><a href="#s14">14. 如果是我来负责这个 Research Project</a><a href="#s15">15. 我对这次市场变化的初步判断</a></nav><main><h1 id="s1">1. 首先理解这次 Market Structure Change</h1>
+<p>我查了一下 Nasdaq 和 NYSE 的官方公告，确认 Nasdaq 和 NYSE Arca 已于美国时间 <strong>2026年12月6日21:00</strong> 正式启动23/5 Trading，日本市场对应的第一个交易日是12月7日。美国正常交易时段以及官方开盘、收盘定价机制并没有改变。</p>
+<p>这里有一个非常重要的自然实验条件，就是美国夏令时与冬令时的区别。</p>
+<figure><h3>US Overnight Session vs. TSE Trading Session</h3><p class="muted">全部使用日本时间 JST</p><svg viewBox="0 0 720 205" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="90" y1="23" x2="90" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="90" y="17" text-anchor="middle" font-size="11" fill="#334155">9:00</text><line x1="155" y1="23" x2="155" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="155" y="17" text-anchor="middle" font-size="11" fill="#334155">10:00</text><line x1="220" y1="23" x2="220" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="220" y="17" text-anchor="middle" font-size="11" fill="#334155">11:00</text><line x1="285" y1="23" x2="285" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="285" y="17" text-anchor="middle" font-size="11" fill="#334155">12:00</text><line x1="350" y1="23" x2="350" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="350" y="17" text-anchor="middle" font-size="11" fill="#334155">13:00</text><line x1="415" y1="23" x2="415" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="415" y="17" text-anchor="middle" font-size="11" fill="#334155">14:00</text><line x1="480" y1="23" x2="480" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="480" y="17" text-anchor="middle" font-size="11" fill="#334155">15:00</text><line x1="545" y1="23" x2="545" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="545" y="17" text-anchor="middle" font-size="11" fill="#334155">16:00</text><line x1="610" y1="23" x2="610" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="610" y="17" text-anchor="middle" font-size="11" fill="#334155">17:00</text><line x1="675" y1="23" x2="675" y2="190" stroke="#cbd5e1" stroke-width="1.3" /><text x="675" y="17" text-anchor="middle" font-size="11" fill="#334155">18:00</text><text x="12" y="48" text-anchor="start" font-size="13" fill="#334155">TSE</text><rect x="90" y="55" width="162.5" height="29" rx="4" fill="#64748b" opacity="1"/><rect x="252.5" y="55" width="65" height="29" rx="4" fill="#64748b" opacity="0.12"/><rect x="317.5" y="55" width="195" height="29" rx="4" fill="#64748b" opacity="1"/><text x="171.25" y="74" text-anchor="middle" font-size="13" fill="white">AM</text><text x="285" y="74" text-anchor="middle" font-size="11" fill="#334155">Lunch</text><text x="415" y="74" text-anchor="middle" font-size="13" fill="white">PM</text><text x="12" y="102" text-anchor="start" font-size="12" fill="#334155">US — Winter</text><rect x="220" y="110" width="455" height="26" rx="4" fill="#0d9488" opacity="1"/><text x="447.5" y="128" text-anchor="middle" font-size="13" fill="white">11:00 – 18:00</text><text x="12" y="157" text-anchor="start" font-size="12" fill="#334155">US — Summer</text><rect x="155" y="165" width="455" height="26" rx="4" fill="#0d9488" opacity="1"/><text x="382.5" y="183" text-anchor="middle" font-size="13" fill="white">10:00 – 17:00</text></svg><figcaption>冬令时美国新交易时段在日本上午收盘前30分钟开始，夏令时则提前至90分钟。</figcaption></figure>
+<table>
+<thead>
+<tr>
+  <th>日本时间（冬令时）</th>
+  <th>研究重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>09:00–11:00</td>
+  <td>Baseline Period</td>
+</tr>
+<tr>
+  <td>11:00</td>
+  <td>US Overnight Session Open</td>
+</tr>
+<tr>
+  <td>11:00–11:30</td>
+  <td>美国开盘后的即时影响</td>
+</tr>
+<tr>
+  <td>11:30–12:30</td>
+  <td>TSE Lunch Break</td>
+</tr>
+<tr>
+  <td>12:30</td>
+  <td>TSE Reopening Auction</td>
+</tr>
+<tr>
+  <td>12:30–13:00</td>
+  <td>午休期间信息的集中消化</td>
+</tr>
+<tr>
+  <td>13:00–15:25</td>
+  <td>双市场同时交易</td>
+</tr>
+<tr>
+  <td>15:25–15:30</td>
+  <td>TSE Closing Auction</td>
+</tr>
+</tbody>
+</table>
+<p>但还有一个容易被忽略的地方：<strong>此前并非完全没有美国股票在亚洲时段交易。</strong> Blue Ocean ATS、Bruce ATS 等已经提供隔夜交易服务，美股指数期货也一直承担着亚洲时段的价格发现功能。</p>
+<p>所以这次真正需要研究的不是从「没有价格发现」到「有价格发现」，而是：</p>
+<ul>
+<li>美国个股价格发现是否变得更加有效？</li>
+<li>价格信号是否由 Index-level 进一步细化到 Stock-level？</li>
+<li>美国流动性的增加是否改变日本市场的日内结构？</li>
+<li>日本股票是否反过来影响美国股票的价格发现？</li>
+<li>客户是否因此改变交易行为？</li>
+</ul>
+<h1 id="s2">2. Research Hypothesis：我认为最值得研究的八个假设</h1>
+<table>
+<thead>
+<tr>
+  <th>ID</th>
+  <th>Research Hypothesis</th>
+  <th>优先级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>H1</td>
+  <td>日本市场 Intraday Volume Curve 发生变化</td>
+  <td>极高</td>
+</tr>
+<tr>
+  <td>H2</td>
+  <td>11:00、12:30 附近的成交量增加</td>
+  <td>极高</td>
+</tr>
+<tr>
+  <td>H3</td>
+  <td>午休后的 Reopening Gap 和波动率增加</td>
+  <td>极高</td>
+</tr>
+<tr>
+  <td>H4</td>
+  <td>美国相关性高的日本股票受到更明显影响</td>
+  <td>极高</td>
+</tr>
+<tr>
+  <td>H5</td>
+  <td>海外机构客户的 Order Arrival Pattern 改变</td>
+  <td>极高</td>
+</tr>
+<tr>
+  <td>H6</td>
+  <td>Spread、Market Depth、Adverse Selection 改变</td>
+  <td>高</td>
+</tr>
+<tr>
+  <td>H7</td>
+  <td>日本和美国股票形成双向 Lead-Lag Relationship</td>
+  <td>高</td>
+</tr>
+<tr>
+  <td>H8</td>
+  <td>现有 VWAP、IS、Target Close 的执行表现改变</td>
+  <td>极高</td>
+</tr>
+</tbody>
+</table>
+<p>这里面 H1、H2、H5，你利用现有数据应该就能很快开始做，而且不需要一开始就购买额外的美国市场数据。</p>
+<h1 id="s3">3. Analysis 1 — Intraday Volume Curve Structural Change</h1>
+<p>这是我建议你第一个做的分析，也是最容易直接转化为 Algo Improvement 的分析。</p>
+<h2>3.1 比较 Before / After Intraday Volume Profile</h2>
+<p>对于每个 Stock、每个 Trading Day、每一分钟计算：</p>
+<div class="equation">VolumeShare<sub>i,d,t</sub> = V<sub>i,d,t</sub> / ∑<sub>s</sub> V<sub>i,d,s</sub></div>
+<p>也就是每一分钟的成交量，占当日该股票总成交量的比例。</p>
+<p>然后分别计算：</p>
+<ul>
+<li>Pre-23/5 Average Volume Curve</li>
+<li>Post-23/5 Average Volume Curve</li>
+<li>Difference Volume Curve</li>
+<li>Cumulative Volume Curve Difference</li>
+</ul>
+<figure><h3>Potential Intraday Volume Profile Change</h3><svg viewBox="0 0 720 245" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="60" y1="198.0" x2="690" y2="198.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="202.0" text-anchor="end" font-size="11" fill="#334155">0</text><line x1="60" y1="153.5" x2="690" y2="153.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="157.5" text-anchor="end" font-size="11" fill="#334155">27</text><line x1="60" y1="109.0" x2="690" y2="109.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="113.0" text-anchor="end" font-size="11" fill="#334155">54</text><line x1="60" y1="64.5" x2="690" y2="64.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="68.5" text-anchor="end" font-size="11" fill="#334155">81</text><line x1="60" y1="20.0" x2="690" y2="20.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="24.0" text-anchor="end" font-size="11" fill="#334155">1.1e+02</text><text x="60.0" y="220" text-anchor="middle" font-size="11" fill="#334155">9:00</text><text x="138.75" y="220" text-anchor="middle" font-size="11" fill="#334155">10:00</text><text x="217.5" y="220" text-anchor="middle" font-size="11" fill="#334155">11:00</text><text x="296.25" y="220" text-anchor="middle" font-size="11" fill="#334155">11:30</text><text x="375.0" y="220" text-anchor="middle" font-size="11" fill="#334155">Lunch</text><text x="453.75" y="220" text-anchor="middle" font-size="11" fill="#334155">12:30</text><text x="532.5" y="220" text-anchor="middle" font-size="11" fill="#334155">13:00</text><text x="611.25" y="220" text-anchor="middle" font-size="11" fill="#334155">14:00</text><text x="690.0" y="220" text-anchor="middle" font-size="11" fill="#334155">15:30</text><polyline points="60.00,33.19 138.75,151.85 217.50,165.04 296.25,140.31" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="453.75,110.65 532.50,151.85 611.25,160.09 690.00,33.19" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="60.00,41.43 138.75,156.80 217.50,90.87 296.25,120.54" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="453.75,51.31 532.50,132.07 611.25,148.56 690.00,33.19" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="legend"><span><i style="background:#64748b"></i>Before 23/5</span><span><i style="background:#0d9488"></i>After 23/5</span></div><figcaption>假设示意图，并非实际市场数据。重点观察11:00之后、上午收盘前以及12:30重新开盘附近是否出现结构性增量。</figcaption></figure>
+<h2>3.2 不仅仅看 Volume Share</h2>
+<p>我会同时计算下面这些 Metrics：</p>
+<table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Absolute Trading Volume</td>
+  <td>实际成交股数是否增加</td>
+</tr>
+<tr>
+  <td>Trading Turnover</td>
+  <td>实际成交金额是否增加</td>
+</tr>
+<tr>
+  <td>Volume / ADV</td>
+  <td>排除股票规模差异</td>
+</tr>
+<tr>
+  <td>Intraday Volume Share</td>
+  <td>日内成交量是否重新分布</td>
+</tr>
+<tr>
+  <td>Cumulative Volume Share</td>
+  <td>VWAP Schedule 是否需要调整</td>
+</tr>
+<tr>
+  <td>Number of Trades</td>
+  <td>成交频率是否增加</td>
+</tr>
+<tr>
+  <td>Average Trade Size</td>
+  <td>订单是否更加碎片化</td>
+</tr>
+<tr>
+  <td>Afternoon / Morning Volume Ratio</td>
+  <td>流动性是否向下午转移</td>
+</tr>
+<tr>
+  <td>Close Auction Volume Share</td>
+  <td>引け成交比例是否受到影响</td>
+</tr>
+</tbody>
+</table>
+<p>尤其要注意：下午 Volume Share 增加，不代表下午绝对成交量一定增加，也可能只是上午成交量减少了。</p>
+<p>因此必须同时研究 <strong>Absolute Volume Change 和 Relative Volume Redistribution</strong>。</p>
+<h2>3.3 按时间 Bucket 进行分析</h2>
+<table>
+<thead>
+<tr>
+  <th>Bucket</th>
+  <th>Start</th>
+  <th>End</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Opening</td>
+  <td>09:00</td>
+  <td>09:05</td>
+</tr>
+<tr>
+  <td>Early Morning</td>
+  <td>09:05</td>
+  <td>10:00</td>
+</tr>
+<tr>
+  <td>Late Morning</td>
+  <td>10:00</td>
+  <td>10:55</td>
+</tr>
+<tr>
+  <td>Pre US Open</td>
+  <td>10:55</td>
+  <td>11:00</td>
+</tr>
+<tr>
+  <td>US Open</td>
+  <td>11:00</td>
+  <td>11:05</td>
+</tr>
+<tr>
+  <td>Post US Open</td>
+  <td>11:05</td>
+  <td>11:15</td>
+</tr>
+<tr>
+  <td>AM Close Period</td>
+  <td>11:15</td>
+  <td>11:30</td>
+</tr>
+<tr>
+  <td>PM Reopening</td>
+  <td>12:30</td>
+  <td>12:35</td>
+</tr>
+<tr>
+  <td>Early Afternoon</td>
+  <td>12:35</td>
+  <td>13:00</td>
+</tr>
+<tr>
+  <td>Late Afternoon</td>
+  <td>13:00</td>
+  <td>15:00</td>
+</tr>
+<tr>
+  <td>Pre Close</td>
+  <td>15:00</td>
+  <td>15:25</td>
+</tr>
+<tr>
+  <td>Closing Auction</td>
+  <td>15:25</td>
+  <td>15:30</td>
+</tr>
+</tbody>
+</table>
+<p>开盘、午间开盘及收盘 Auction 的成交量需要单独标记，不能简单作为普通的一分钟 Continuous Trading Volume 处理。</p>
+<h1 id="s4">4. Analysis 2 — Cross-sectional Analysis</h1>
+<p>我不建议你只看 TOPIX 全市场的平均结果，因为美国23/5对日本不同股票的影响很可能存在非常明显的 Heterogeneity。</p>
+<h2>4.1 按美国市场 Exposure 对股票分类</h2>
+<p><strong>Group A — High US Exposure</strong></p>
+<p>Advantest（6857）、Tokyo Electron（8035）、Disco（6146）、Lasertec（6920）、Fujikura（5803）、SoftBank Group（9984）</p>
+<p>半导体、AI Infrastructure、美国科技股相关股票。</p>
+<p><strong>Group B — Medium US Exposure</strong></p>
+<p>Toyota、Sony、Honda、Komatsu 等全球化企业。</p>
+<p>美国经济、汇率、海外需求相关。</p>
+<p><strong>Group C — Low US Exposure</strong></p>
+<p>部分铁路、食品、REIT、内需零售、国内服务业。</p>
+<p>作为潜在 Control Group，而非假定完全不受影响。</p>
+<p>上述只是初始分类，我更推荐使用 Quantitative Classification，而不是纯粹靠行业标签。</p>
+<p>例如用上线前6个月的历史数据，计算每只日本股票对以下资产的 Beta：</p>
+<ul>
+<li>Nasdaq 100</li>
+<li>Philadelphia Semiconductor Index（SOX）</li>
+<li>Nvidia</li>
+<li>S&amp;P 500</li>
+<li>USDJPY</li>
+<li>Nikkei Futures</li>
+</ul>
+<p>可以使用美国前一交易日 Return 对日本开盘 Gap 进行回归，同时控制日本市场 Beta、汇率变化等因素。</p>
+<p>然后按照 US Exposure 分成五组：</p>
+<figure><h3>Exposure Quintile Analysis</h3><svg viewBox="0 0 720 180" role="img" xmlns="http://www.w3.org/2000/svg"><text x="150" y="32" text-anchor="end" font-size="12" fill="#334155">Q5 — Highest</text><rect x="162" y="15" width="470.0" height="23" rx="4" fill="#0d9488" opacity="1"/><text x="648" y="32" text-anchor="start" font-size="12" fill="#334155">+5.2 pp</text><text x="150" y="66" text-anchor="end" font-size="12" fill="#334155">Q4</text><rect x="162" y="49" width="325.38461538461536" height="23" rx="4" fill="#0d9488" opacity="1"/><text x="648" y="66" text-anchor="start" font-size="12" fill="#334155">+3.6 pp</text><text x="150" y="100" text-anchor="end" font-size="12" fill="#334155">Q3</text><rect x="162" y="83" width="171.73076923076923" height="23" rx="4" fill="#0d9488" opacity="1"/><text x="648" y="100" text-anchor="start" font-size="12" fill="#334155">+1.9 pp</text><text x="150" y="134" text-anchor="end" font-size="12" fill="#334155">Q2</text><rect x="162" y="117" width="72.3076923076923" height="23" rx="4" fill="#0d9488" opacity="1"/><text x="648" y="134" text-anchor="start" font-size="12" fill="#334155">+0.8 pp</text><text x="150" y="168" text-anchor="end" font-size="12" fill="#334155">Q1 — Lowest</text><rect x="162" y="151" width="18.076923076923077" height="23" rx="4" fill="#0d9488" opacity="1"/><text x="648" y="168" text-anchor="start" font-size="12" fill="#334155">+0.2 pp</text></svg><figcaption>假设的下午成交量占比变化，仅用于展示分析方法</figcaption></figure>
+<p>如果结果显示美国 Exposure 越高，23/5开始后 Intraday Volume Profile 的变化越明显，那么你就有了比单纯全市场 Before / After 更有说服力的证据。</p>
+<p>除此之外，还可以按 Market Cap、ADV、Spread、Tick Size、Nikkei 225 Membership、Foreign Ownership Ratio 进行分组。</p>
+<h1 id="s5">5. Analysis 3 — 11:00 Event Study</h1>
+<p>我认为这个是整个研究中最有意思的 Market Microstructure Analysis 之一。</p>
+<p>因为美国 Overnight Session 在冬令时每天11:00开始，所以你可以把11:00看成一个 Daily Recurring Market Event。</p>
+<figure><h3>Event Study Window</h3><svg viewBox="0 0 720 165" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="45" width="320" height="55" rx="4" fill="#64748b" opacity="0.18"/><rect x="360" y="45" width="320" height="55" rx="4" fill="#0d9488" opacity="0.2"/><line x1="360" y1="22" x2="360" y2="117" stroke="#d97706" stroke-width="1.3" /><text x="360" y="16" text-anchor="middle" font-size="13" fill="#334155">US Session Open</text><text x="200" y="78" text-anchor="middle" font-size="13" fill="#334155">Pre-event</text><text x="520" y="78" text-anchor="middle" font-size="13" fill="#334155">Post-event</text><text x="40.0" y="125" text-anchor="middle" font-size="13" fill="#334155">−30</text><text x="146.66666666666669" y="125" text-anchor="middle" font-size="13" fill="#334155">−15</text><text x="253.33333333333334" y="125" text-anchor="middle" font-size="13" fill="#334155">−5</text><text x="360.0" y="125" text-anchor="middle" font-size="13" fill="#334155">0</text><text x="466.6666666666667" y="125" text-anchor="middle" font-size="13" fill="#334155">+5</text><text x="573.3333333333334" y="125" text-anchor="middle" font-size="13" fill="#334155">+15</text><text x="680.0" y="125" text-anchor="middle" font-size="13" fill="#334155">+30</text><text x="40" y="151" text-anchor="start" font-size="13" fill="#334155">10:30</text><text x="360" y="151" text-anchor="middle" font-size="13" fill="#334155">11:00</text><text x="680" y="151" text-anchor="end" font-size="13" fill="#334155">11:30</text></svg></figure>
+<p>对于每一分钟，你可以计算：</p>
+<table>
+<thead>
+<tr>
+  <th>Category</th>
+  <th>Metric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Volume</td>
+  <td>Abnormal Volume</td>
+</tr>
+<tr>
+  <td>Volatility</td>
+  <td>Absolute Return、Realized Volatility</td>
+</tr>
+<tr>
+  <td>Liquidity</td>
+  <td>Bid-Ask Spread、Market Depth</td>
+</tr>
+<tr>
+  <td>Order Flow</td>
+  <td>Signed Order Flow Imbalance</td>
+</tr>
+<tr>
+  <td>Trading Behaviour</td>
+  <td>Aggressive Trade Ratio</td>
+</tr>
+<tr>
+  <td>Internal Flow</td>
+  <td>New Parent Order Arrival</td>
+</tr>
+<tr>
+  <td>Algo Behaviour</td>
+  <td>Take Ratio、Posting Ratio</td>
+</tr>
+<tr>
+  <td>Dark Liquidity</td>
+  <td>Dark Fill Rate、Dark Volume Share</td>
+</tr>
+</tbody>
+</table>
+<h2>5.1 Abnormal Volume</h2>
+<p>不要直接比较10:59和11:01的成交量，因为本身存在 Intraday Seasonality。</p>
+<p>我建议定义：</p>
+<div class="equation">AV<sub>i,d,t</sub> = V<sub>i,d,t</sub> / E<sub>pre</sub>[V<sub>i,t</sub>]</div>
+<p>即实际成交量除以改革前同一股票、同一时间点的正常成交量。</p>
+<p>也可以用当日市场整体活跃度进一步调整。</p>
+<p>然后画出11:00前后 Average Abnormal Volume。</p>
+<figure><h3>US Open — Abnormal Volume</h3><svg viewBox="0 0 720 245" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="60" y1="198.0" x2="690" y2="198.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="202.0" text-anchor="end" font-size="11" fill="#334155">0.8x</text><line x1="60" y1="153.5" x2="690" y2="153.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="157.5" text-anchor="end" font-size="11" fill="#334155">1.1x</text><line x1="60" y1="109.00000000000001" x2="690" y2="109.00000000000001" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="113.00000000000001" text-anchor="end" font-size="11" fill="#334155">1.4x</text><line x1="60" y1="64.5" x2="690" y2="64.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="68.5" text-anchor="end" font-size="11" fill="#334155">1.7x</text><line x1="60" y1="20.0" x2="690" y2="20.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="24.0" text-anchor="end" font-size="11" fill="#334155">2x</text><text x="60.0" y="220" text-anchor="middle" font-size="11" fill="#334155">−30</text><text x="138.75" y="220" text-anchor="middle" font-size="11" fill="#334155">−20</text><text x="217.5" y="220" text-anchor="middle" font-size="11" fill="#334155">−10</text><text x="296.25" y="220" text-anchor="middle" font-size="11" fill="#334155">−5</text><text x="375.0" y="220" text-anchor="middle" font-size="11" fill="#334155">0</text><text x="453.75" y="220" text-anchor="middle" font-size="11" fill="#334155">+5</text><text x="532.5" y="220" text-anchor="middle" font-size="11" fill="#334155">+10</text><text x="611.25" y="220" text-anchor="middle" font-size="11" fill="#334155">+15</text><text x="690.0" y="220" text-anchor="middle" font-size="11" fill="#334155">+30</text><polyline points="60.00,171.30 138.75,166.85 217.50,162.40 296.25,150.53 375.00,49.67 453.75,77.85 532.50,106.03 611.25,132.73 690.00,153.50" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="60.00,166.85 138.75,169.82 217.50,165.37 296.25,166.85 375.00,156.47 453.75,152.02 532.50,160.92 611.25,162.40 690.00,165.37" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="legend"><span><i style="background:#64748b"></i>High US Exposure</span><span><i style="background:#0d9488"></i>Low US Exposure</span></div><figcaption>模拟可能的 Event Study 结果</figcaption></figure>
+<p>如果这个现象真的存在，那么未来可能需要把 US Session Open 当成 VWAP Volume Prediction 的一个独立 Event Feature。</p>
+<p>更重要的是，到了2027年美国夏令时切换以后，US Open 会变成日本时间10:00。如果原本11:00的异常成交量随之转移到10:00，这将成为非常有价值的进一步验证。</p>
+<h1 id="s6">6. Analysis 4 — Lunch Break &amp; Afternoon Reopening</h1>
+<p>截图中提到的 Lunch Break Trap，我认为很值得研究，但并不应该预设午间 Gap 一定会增加。</p>
+<p>因为美国市场的价格发现可能提前释放信息，也可能在午休期间产生新的价格冲击，两种机制有可能同时存在。</p>
+<figure><h3>Lunch Break Price Discovery Mechanism</h3><svg viewBox="0 0 720 245" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="60" y1="198.0" x2="690" y2="198.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="202.0" text-anchor="end" font-size="11" fill="#334155">0</text><line x1="60" y1="153.5" x2="690" y2="153.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="157.5" text-anchor="end" font-size="11" fill="#334155">24</text><line x1="60" y1="108.99999999999999" x2="690" y2="108.99999999999999" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="112.99999999999999" text-anchor="end" font-size="11" fill="#334155">49</text><line x1="60" y1="64.5" x2="690" y2="64.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="68.5" text-anchor="end" font-size="11" fill="#334155">73</text><line x1="60" y1="19.99999999999997" x2="690" y2="19.99999999999997" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="23.99999999999997" text-anchor="end" font-size="11" fill="#334155">97</text><text x="60.0" y="220" text-anchor="middle" font-size="11" fill="#334155">11:00</text><text x="138.75" y="220" text-anchor="middle" font-size="11" fill="#334155">11:15</text><text x="217.5" y="220" text-anchor="middle" font-size="11" fill="#334155">11:30</text><text x="296.25" y="220" text-anchor="middle" font-size="11" fill="#334155">11:45</text><text x="375.0" y="220" text-anchor="middle" font-size="11" fill="#334155">12:00</text><text x="453.75" y="220" text-anchor="middle" font-size="11" fill="#334155">12:15</text><text x="532.5" y="220" text-anchor="middle" font-size="11" fill="#334155">12:30</text><text x="611.25" y="220" text-anchor="middle" font-size="11" fill="#334155">12:45</text><text x="690.0" y="220" text-anchor="middle" font-size="11" fill="#334155">13:00</text><polyline points="60.00,161.37 138.75,152.22 217.50,143.06" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="532.50,78.97 611.25,88.12 690.00,60.65" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="60.00,133.91 138.75,124.75 217.50,117.42 296.25,106.44 375.00,73.47 453.75,49.67 532.50,55.16 611.25,40.51 690.00,33.19" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="legend"><span><i style="background:#64748b"></i>JP Stock Price</span><span><i style="background:#0d9488"></i>US Stock Price</span></div><figcaption>机制示意，并非真实价格数据。</figcaption></figure>
+<h2>6.1 计算 Afternoon Reopening Gap</h2>
+<div class="equation">Gap<sub>PM</sub> = ln(P<sub>12:30</sub> / P<sub>AMClose</sub>)</div>
+<p>然后研究：</p>
+<table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>Research Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Absolute PM Gap</td>
+  <td>午间跳空是否扩大？</td>
+</tr>
+<tr>
+  <td>PM Gap Standard Deviation</td>
+  <td>午间跳空是否变得不稳定？</td>
+</tr>
+<tr>
+  <td>95th / 99th Percentile</td>
+  <td>Tail Risk 是否增加？</td>
+</tr>
+<tr>
+  <td>PM Auction Volume</td>
+  <td>午间开盘撮合量是否增加？</td>
+</tr>
+<tr>
+  <td>First 5min Volatility</td>
+  <td>开盘后是否更容易出现剧烈波动？</td>
+</tr>
+<tr>
+  <td>Gap Reversal</td>
+  <td>跳空是有效定价还是过度反应？</td>
+</tr>
+<tr>
+  <td>AM Close Imbalance</td>
+  <td>客户是否提前交易以规避午间风险？</td>
+</tr>
+</tbody>
+</table>
+<p>还可以把日本股票的 Daily Price Movement 拆成不同部分，研究 Variance Contribution 的变化。</p>
+<figure><h3>Daily Price Movement Decomposition</h3><div class="flow"><div class="node">Previous Close → Morning Open</div><div class="down">↓</div><div class="node">Morning Continuous Trading</div><div class="down">↓</div><div class="node"><b>Morning Close → Afternoon Open</b><small>Lunch Break Price Discovery</small></div><div class="down">↓</div><div class="node">Afternoon Continuous Trading</div><div class="down">↓</div><div class="node">Closing Auction</div></div></figure>
+<p>这能回答一个非常核心的问题：</p>
+<p><strong>23/5是否改变了日本股票价格发现发生的时间，而不仅仅是改变了波动率的大小？</strong></p>
+<h1 id="s7">7. Analysis 5 — Client Flow Behaviour</h1>
+<p>这一部分是你们作为券商相比一般 Academic Researcher 最有优势的地方。</p>
+<p>外部研究人员可能只能看到 Market Trading Volume，但是你能够观察到客户什么时候产生交易需求、什么时候把订单发给 Algo，以及 Algo 最终什么时候执行。</p>
+<p>这实际上是三个不同的过程。</p>
+<figure><h3>Client Flow Behaviour</h3><div class="flow"><div class="node"><b>Investment Decision / Parent Order Arrival</b><small>客户什么时候决定交易并提交订单？</small></div><div class="down">↓</div><div class="node"><b>Execution Instruction</b><small>VWAP / IS / POV / Target Close / DMA</small></div><div class="down">↓</div><div class="node"><b>Child Order &amp; Actual Execution</b><small>最终在什么时间、什么 Venue 以什么方式成交？</small></div></div></figure>
+<p>如果下午实际成交量增加，你需要区分究竟是客户改变了行为，还是 Algo 因为市场流动性变化而改变了执行时间。</p>
+<h2>7.1 Parent Order Arrival Analysis</h2>
+<p>我会计算：</p>
+<table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>观察目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>New Parent Order Count</td>
+  <td>客户交易决策时间</td>
+</tr>
+<tr>
+  <td>New Parent Order Notional</td>
+  <td>新进入的交易需求</td>
+</tr>
+<tr>
+  <td>Buy / Sell Imbalance</td>
+  <td>交易方向</td>
+</tr>
+<tr>
+  <td>Order Size / ADV</td>
+  <td>订单规模</td>
+</tr>
+<tr>
+  <td>Order Amend Rate</td>
+  <td>客户是否更频繁修改订单</td>
+</tr>
+<tr>
+  <td>Order Cancel Rate</td>
+  <td>客户是否更频繁撤回交易需求</td>
+</tr>
+<tr>
+  <td>Execution Horizon</td>
+  <td>是否倾向更短执行周期</td>
+</tr>
+<tr>
+  <td>Urgency Distribution</td>
+  <td>是否倾向更激进交易</td>
+</tr>
+<tr>
+  <td>Algo Selection</td>
+  <td>客户是否改变策略选择</td>
+</tr>
+</tbody>
+</table>
+<p>特别关注以下几个时间：</p>
+<ul>
+<li>10:55–11:15：是否有新的订单集中进入？</li>
+<li>11:15–11:30：客户是否在午休前加速交易？</li>
+<li>11:30–12:30：午休期间是否有大量新订单或 Amend？</li>
+<li>12:30–13:00：是否有更多短时间执行订单？</li>
+<li>15:00以后：是否产生来自美国隔夜价格变化的新需求？</li>
+</ul>
+<h2>7.2 Client Segmentation</h2>
+<figure><h3>Client Behaviour Heatmap</h3><table class="heat"><thead><tr><th></th><th>AM</th><th>11:00</th><th>Lunch</th><th>PM Open</th><th>Late PM</th></tr></thead><tbody><tr><th>US Hedge Funds</th><td style="background:rgba(13,148,136,0.12571428571428572);color:#1e293b">+2%</td><td style="background:rgba(13,148,136,0.49142857142857144);color:#1e293b">+18%</td><td style="background:rgba(13,148,136,0.6514285714285715);color:white">+25%</td><td style="background:rgba(13,148,136,0.5599999999999999);color:white">+21%</td><td style="background:rgba(13,148,136,0.3542857142857143);color:#1e293b">+12%</td></tr><tr><th>EU Institutions</th><td style="background:rgba(13,148,136,0.10285714285714286);color:#1e293b">+1%</td><td style="background:rgba(13,148,136,0.21714285714285714);color:#1e293b">+6%</td><td style="background:rgba(13,148,136,0.3542857142857143);color:#1e293b">+12%</td><td style="background:rgba(13,148,136,0.30857142857142855);color:#1e293b">+10%</td><td style="background:rgba(13,148,136,0.4228571428571429);color:#1e293b">+15%</td></tr><tr><th>Asia Hedge Funds</th><td style="background:rgba(13,148,136,0.14857142857142858);color:#1e293b">+3%</td><td style="background:rgba(13,148,136,0.6285714285714286);color:white">+24%</td><td style="background:rgba(13,148,136,0.5142857142857142);color:white">+19%</td><td style="background:rgba(13,148,136,0.6742857142857143);color:white">+26%</td><td style="background:rgba(13,148,136,0.26285714285714284);color:#1e293b">+8%</td></tr><tr><th>JP Asset Managers</th><td style="background:rgba(196,123,66,0.12571428571428572);color:#1e293b">-2%</td><td style="background:rgba(13,148,136,0.12571428571428572);color:#1e293b">+2%</td><td style="background:rgba(13,148,136,0.19428571428571428);color:#1e293b">+5%</td><td style="background:rgba(13,148,136,0.17142857142857143);color:#1e293b">+4%</td><td style="background:rgba(13,148,136,0.10285714285714286);color:#1e293b">+1%</td></tr><tr><th>JP Domestic Brokers</th><td style="background:rgba(13,148,136,0.08);color:#1e293b">+0%</td><td style="background:rgba(13,148,136,0.26285714285714284);color:#1e293b">+8%</td><td style="background:rgba(13,148,136,0.30857142857142855);color:#1e293b">+10%</td><td style="background:rgba(13,148,136,0.24000000000000005);color:#1e293b">+7%</td><td style="background:rgba(13,148,136,0.14857142857142858);color:#1e293b">+3%</td></tr></tbody></table><figcaption>示意数据：不同客户群的 Parent Order Arrival Notional 变化</figcaption></figure>
+<p>可以按以下维度做 Segmentation：Client Region、Client Type、Algo Type、High-touch / Low-touch、Order Size、Urgency、Basket / Single Stock。</p>
+<p>特别是海外 Hedge Fund 和 Global Institutional Client，我认为应该优先观察。</p>
+<p>但必须做 <strong>Same Client Panel Analysis</strong>，也就是对比相同客户在 Before / After 的行为。否则新客户加入或某个客户交易量突然增加，都可能导致错误的结论。</p>
+<h1 id="s8">8. Analysis 6 — Market Liquidity &amp; Trading Cost</h1>
+<p>成交量增加并不一定意味着流动性改善。</p>
+<p>如果新增的成交量主要是信息驱动型 Aggressive Flow，那么可能出现成交量增加，但是交易成本也同时增加的情况。</p>
+<div class="duo"><figure><h3>Scenario A</h3><b>Liquidity Improvement</b><p>Trading Volume ↑<br>Market Depth ↑<br>Spread ↓<br>Market Impact ↓</p><figcaption>新增流动性供给占主导</figcaption></figure><figure><h3>Scenario B</h3><b>Toxic Flow Increase</b><p>Trading Volume ↑<br>Market Depth ↓<br>Spread ↑<br>Market Impact ↑</p><figcaption>信息驱动型交易需求占主导</figcaption></figure></div>
+<h2>8.1 Market Quality Metrics</h2>
+<p>如果你们有 Quote Data 或 Order Book Data，我会研究：</p>
+<table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>Importance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Time-weighted Quoted Spread</td>
+  <td>基础流动性成本</td>
+</tr>
+<tr>
+  <td>Effective Spread</td>
+  <td>实际交易成本</td>
+</tr>
+<tr>
+  <td>Best Bid / Offer Depth</td>
+  <td>最优价格上的流动性</td>
+</tr>
+<tr>
+  <td>Depth within 5 / 10 bps</td>
+  <td>一定价格冲击范围内的可用流动性</td>
+</tr>
+<tr>
+  <td>Order Book Imbalance</td>
+  <td>短期买卖压力</td>
+</tr>
+<tr>
+  <td>Realized Spread</td>
+  <td>流动性提供者收益</td>
+</tr>
+<tr>
+  <td>Price Impact</td>
+  <td>信息驱动型价格变化</td>
+</tr>
+<tr>
+  <td>Liquidity Resilience</td>
+  <td>大额成交后盘口恢复速度</td>
+</tr>
+</tbody>
+</table>
+<h2>8.2 使用内部 Trading Data 计算 Markout</h2>
+<p>对于每一笔实际成交：</p>
+<div class="equation">Markout<sub>h</sub> = Side × (Mid<sub>t+h</sub> − P<sub>exec</sub>) / P<sub>exec</sub> × 10<sup>4</sup></div>
+<p>其中：</p>
+<ul>
+<li>Buy：Side = +1</li>
+<li>Sell：Side = −1</li>
+<li>P_exec：实际成交价格</li>
+<li>Mid_(t+h)：成交之后的 Mid Price</li>
+</ul>
+<p>计算1秒、5秒、30秒、1分钟、5分钟的 Markout。</p>
+<p>如果市场行情只有一分钟粒度，则先计算1、5、15分钟，不要用一分钟数据伪造秒级分析。</p>
+<figure><h3>Passive Execution Markout</h3><svg viewBox="0 0 720 245" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="60" y1="198.0" x2="690" y2="198.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="202.0" text-anchor="end" font-size="11" fill="#334155">-2 bps</text><line x1="60" y1="153.5" x2="690" y2="153.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="157.5" text-anchor="end" font-size="11" fill="#334155">-1.4 bps</text><line x1="60" y1="109.0" x2="690" y2="109.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="113.0" text-anchor="end" font-size="11" fill="#334155">-0.75 bps</text><line x1="60" y1="64.5" x2="690" y2="64.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="68.5" text-anchor="end" font-size="11" fill="#334155">-0.12 bps</text><line x1="60" y1="20.0" x2="690" y2="20.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="24.0" text-anchor="end" font-size="11" fill="#334155">0.5 bps</text><text x="60.0" y="220" text-anchor="middle" font-size="11" fill="#334155">1s</text><text x="217.5" y="220" text-anchor="middle" font-size="11" fill="#334155">5s</text><text x="375.0" y="220" text-anchor="middle" font-size="11" fill="#334155">30s</text><text x="532.5" y="220" text-anchor="middle" font-size="11" fill="#334155">1m</text><text x="690.0" y="220" text-anchor="middle" font-size="11" fill="#334155">5m</text><polyline points="60.00,34.24 217.50,48.48 375.00,62.72 532.50,69.84 690.00,76.96" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="60.00,41.36 217.50,84.08 375.00,119.68 532.50,148.16 690.00,183.76" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="legend"><span><i style="background:#64748b"></i>Pre 23/5</span><span><i style="background:#0d9488"></i>Post 23/5</span></div><figcaption>假设示意：11:00之后 Passive Posting 的 Adverse Selection 增加</figcaption></figure>
+<p>假如你发现23/5开始后，11:00附近的 Passive Fill 出现明显更差的 Markout，但 Aggressive Fill 的后续价格走势反而改善，那么这可能说明：</p>
+<p>在这个新的时间窗口，<strong>价格方向预测以及 Passive / Aggressive Execution Decision 的重要性提高了。</strong></p>
+<p>对于 Dark Pool 也可以做同样分析，比较 Dark Fill 的成交概率、Price Improvement、Markout 和实际可用流动性。</p>
+<h1 id="s9">9. Analysis 7 — US-JP Cross-market Lead-Lag Relationship</h1>
+<p>这一部分如果你能拿到美国股票的一分钟价格和成交量，就可以做得非常深入。</p>
+<p>我认为这是整个项目最有潜力成为新 Alpha Feature 的地方。</p>
+<h2>9.1 构建 Cross-market Stock Mapping</h2>
+<table>
+<thead>
+<tr>
+  <th>US Stock / Asset</th>
+  <th>JP Stock / Sector</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Nvidia</td>
+  <td>Advantest、Disco、Tokyo Electron</td>
+</tr>
+<tr>
+  <td>AMD</td>
+  <td>Semiconductor Equipment</td>
+</tr>
+<tr>
+  <td>Broadcom</td>
+  <td>AI Infrastructure、Semiconductor</td>
+</tr>
+<tr>
+  <td>Micron</td>
+  <td>Memory-related Stocks</td>
+</tr>
+<tr>
+  <td>Corning</td>
+  <td>Fujikura、Furukawa Electric</td>
+</tr>
+<tr>
+  <td>Applied Materials</td>
+  <td>Tokyo Electron</td>
+</tr>
+<tr>
+  <td>Tesla</td>
+  <td>EV-related Stocks</td>
+</tr>
+<tr>
+  <td>Nasdaq 100 Futures</td>
+  <td>Japanese Growth Stocks</td>
+</tr>
+<tr>
+  <td>S&amp;P 500 Futures</td>
+  <td>Broad Japanese Equities</td>
+</tr>
+</tbody>
+</table>
+<p>这里的 Mapping 是研究候选关系，并不意味着存在确定的因果关系。</p>
+<h2>9.2 Lead-Lag Correlation</h2>
+<p>计算美国股票在时间 t 的 Return 与日本股票未来不同时间跨度 Return 的相关性。</p>
+<div class="equation">ρ(k) = Corr(r<sup>US</sup><sub>t</sub>, r<sup>JP</sup><sub>t+k</sub>)</div>
+<p>例如 Nvidia 当前一分钟价格上涨，Advantest 是同步上涨，还是1分钟、3分钟、5分钟之后才上涨？</p>
+<figure><h3>Cross-market Lead-Lag Correlation</h3><svg viewBox="0 0 720 235" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="60" y="159.5" width="35" height="10.5" rx="4" fill="#64748b" opacity="0.65"/><text x="77" y="190" text-anchor="middle" font-size="11" fill="#334155">-5</text><rect x="115" y="156.0" width="35" height="14.0" rx="4" fill="#64748b" opacity="0.65"/><text x="132" y="190" text-anchor="middle" font-size="11" fill="#334155">-4</text><rect x="170" y="149.0" width="35" height="21.0" rx="4" fill="#64748b" opacity="0.65"/><text x="187" y="190" text-anchor="middle" font-size="11" fill="#334155">-3</text><rect x="225" y="142.0" width="35" height="28.0" rx="4" fill="#64748b" opacity="0.65"/><text x="242" y="190" text-anchor="middle" font-size="11" fill="#334155">-2</text><rect x="280" y="124.5" width="35" height="45.5" rx="4" fill="#64748b" opacity="0.65"/><text x="297" y="190" text-anchor="middle" font-size="11" fill="#334155">-1</text><rect x="335" y="86.0" width="35" height="84.0" rx="4" fill="#64748b" opacity="0.65"/><text x="352" y="190" text-anchor="middle" font-size="11" fill="#334155">0</text><rect x="390" y="37.0" width="35" height="133.0" rx="4" fill="#0d9488" opacity="1"/><text x="407" y="190" text-anchor="middle" font-size="11" fill="#334155">+1</text><rect x="445" y="68.5" width="35" height="101.5" rx="4" fill="#64748b" opacity="0.65"/><text x="462" y="190" text-anchor="middle" font-size="11" fill="#334155">+2</text><rect x="500" y="103.5" width="35" height="66.5" rx="4" fill="#64748b" opacity="0.65"/><text x="517" y="190" text-anchor="middle" font-size="11" fill="#334155">+3</text><rect x="555" y="128.0" width="35" height="42.0" rx="4" fill="#64748b" opacity="0.65"/><text x="572" y="190" text-anchor="middle" font-size="11" fill="#334155">+4</text><rect x="610" y="145.5" width="35" height="24.500000000000004" rx="4" fill="#64748b" opacity="0.65"/><text x="627" y="190" text-anchor="middle" font-size="11" fill="#334155">+5</text><text x="360" y="220" text-anchor="middle" font-size="13" fill="#334155">Lag (minutes)</text><text x="407" y="22" text-anchor="middle" font-size="13" fill="#334155">Peak at +1 min</text></svg><figcaption>假设示意，正 Lag 表示美国股票领先日本股票</figcaption></figure>
+<p>但是不能仅仅看 Correlation，因为 Nvidia 和 Advantest 可能只是同时受到 Nasdaq Futures 的影响。</p>
+<p>所以更有意义的是做 Multivariate Regression：</p>
+<div class="equation">r<sup>JP</sup><sub>t+h</sub> = α + β<sub>1</sub>r<sup>USStock</sup><sub>t</sub> + β<sub>2</sub>r<sup>NasdaqFuture</sup><sub>t</sub><br>+ β<sub>3</sub>r<sup>USDJPY</sup><sub>t</sub> + β<sub>4</sub>OFI<sup>JP</sup><sub>t</sub> + ε<sub>t</sub></div>
+<p>真正需要观察的是：</p>
+<p><strong>在已经知道 Nasdaq Futures、USDJPY 以及日本本地 Order Flow 的前提下，美国个股隔夜交易价格是否仍然提供 Incremental Predictive Power。</strong></p>
+<p>如果有，那么它就很适合加入你们现有的5分钟、30分钟以及 Close Direction Prediction Model。</p>
+<p>需要特别注意美国隔夜成交稀疏造成的 Stale Price、Bid-Ask Bounce、Non-synchronous Trading。尽量用可靠的 Mid Quote，并附带 Quote Age、Spread、Volume 等质量指标。</p>
+<h1 id="s10">10. Analysis 8 — 对现有 Algo Performance 的影响</h1>
+<p>结合你们目前在做的 VWAP Execution Logic、Volume Curve、Take / Posting / Mix Ahead 等方面的改善，我觉得这次市场变化可以直接连接到现有的 Algo Development Roadmap。</p>
+<h2>10.1 VWAP Volume Curve Prediction Error</h2>
+<p>假设现有的 Historical Volume Curve 是基于过去若干交易日计算出来的，那么23/5可能导致它在一段时间内存在 Systematic Bias。</p>
+<figure><h3>Cumulative Volume Curve Drift</h3><svg viewBox="0 0 720 245" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="60" y1="198.0" x2="690" y2="198.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="202.0" text-anchor="end" font-size="11" fill="#334155">0%</text><line x1="60" y1="153.5" x2="690" y2="153.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="157.5" text-anchor="end" font-size="11" fill="#334155">25%</text><line x1="60" y1="109.0" x2="690" y2="109.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="113.0" text-anchor="end" font-size="11" fill="#334155">50%</text><line x1="60" y1="64.5" x2="690" y2="64.5" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="68.5" text-anchor="end" font-size="11" fill="#334155">75%</text><line x1="60" y1="20.0" x2="690" y2="20.0" stroke="#cbd5e1" stroke-width="1.3" /><text x="52" y="24.0" text-anchor="end" font-size="11" fill="#334155">1e+02%</text><text x="60.0" y="220" text-anchor="middle" font-size="11" fill="#334155">09:00</text><text x="138.75" y="220" text-anchor="middle" font-size="11" fill="#334155">10:00</text><text x="217.5" y="220" text-anchor="middle" font-size="11" fill="#334155">11:00</text><text x="296.25" y="220" text-anchor="middle" font-size="11" fill="#334155">11:30</text><text x="375.0" y="220" text-anchor="middle" font-size="11" fill="#334155">12:30</text><text x="453.75" y="220" text-anchor="middle" font-size="11" fill="#334155">13:00</text><text x="532.5" y="220" text-anchor="middle" font-size="11" fill="#334155">14:00</text><text x="611.25" y="220" text-anchor="middle" font-size="11" fill="#334155">15:00</text><text x="690.0" y="220" text-anchor="middle" font-size="11" fill="#334155">15:30</text><polyline points="60.00,189.10 138.75,153.50 217.50,126.80 296.25,107.22 375.00,100.10 453.75,84.08 532.50,60.94 611.25,37.80 690.00,20.00" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><polyline points="60.00,189.10 138.75,160.62 217.50,137.48 296.25,117.90 375.00,103.66 453.75,82.30 532.50,55.60 611.25,36.02 690.00,20.00" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="legend"><span><i style="background:#64748b"></i>Old Historical VC</span><span><i style="background:#0d9488"></i>New Actual VC</span></div><figcaption>假设示意：实际成交量进度低于旧 Volume Curve，随后逐步追赶</figcaption></figure>
+<p>假设市场发生如图所示的变化，那么现有 VWAP Algo 可能在上午按照偏高的 Expected Volume 进行执行。</p>
+<p>这可能导致：</p>
+<ul>
+<li>Actual Market Participation 高于预期；</li>
+<li>上午 Take 数量增加；</li>
+<li>Mandatory Minimum Band 触发过早；</li>
+<li>上午 Market Impact 增加；</li>
+<li>下午真正的流动性出现时，订单已经执行得比较多。</li>
+</ul>
+<p>你可以直接计算：</p>
+<div class="equation">VCError<sub>i,d,t</sub> = ActualVC<sub>i,d,t</sub> − PredictedVC<sub>i,d,t</sub></div>
+<p>然后研究 Before / After 的 Mean Error、MAE、RMSE、Tail Error，以及不同时间段的系统性偏差。</p>
+<h2>10.2 Algo-specific Research</h2>
+<table>
+<thead>
+<tr>
+  <th>Algo</th>
+  <th>重点分析</th>
+  <th>Potential Improvement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>VWAP</td>
+  <td>Volume Curve Error</td>
+  <td>Dynamic Volume Curve</td>
+</tr>
+<tr>
+  <td>IS</td>
+  <td>Intraday Volatility、Alpha Decay</td>
+  <td>Dynamic Urgency</td>
+</tr>
+<tr>
+  <td>POV</td>
+  <td>Participation Spike</td>
+  <td>Adaptive Participation Cap</td>
+</tr>
+<tr>
+  <td>Target Close</td>
+  <td>Closing Volume Prediction</td>
+  <td>Close Volume Model</td>
+</tr>
+<tr>
+  <td>Dark Algo</td>
+  <td>Dark Fill Rate、Markout</td>
+  <td>Dynamic Dark Allocation</td>
+</tr>
+<tr>
+  <td>SOR</td>
+  <td>Venue Fill Quality</td>
+  <td>Venue Selection Model</td>
+</tr>
+<tr>
+  <td>Passive Posting</td>
+  <td>Adverse Selection</td>
+  <td>Dynamic Posting Decision</td>
+</tr>
+<tr>
+  <td>Aggressive Take</td>
+  <td>Impact、Opportunity Cost</td>
+  <td>Dynamic Take Threshold</td>
+</tr>
+</tbody>
+</table>
+<h2>10.3 TCA Before / After</h2>
+<p>我建议不要只做平均 Slippage 比较，而是控制：</p>
+<table>
+<thead>
+<tr>
+  <th>Control Variable</th>
+  <th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Order Size / ADV</td>
+  <td>大订单的天然 Impact 更高</td>
+</tr>
+<tr>
+  <td>Market Volatility</td>
+  <td>不同市场环境影响成本</td>
+</tr>
+<tr>
+  <td>Client</td>
+  <td>不同客户的交易行为</td>
+</tr>
+<tr>
+  <td>Stock</td>
+  <td>不同股票流动性</td>
+</tr>
+<tr>
+  <td>Execution Horizon</td>
+  <td>不同执行时间长度</td>
+</tr>
+<tr>
+  <td>Participation Rate</td>
+  <td>不同执行速度</td>
+</tr>
+<tr>
+  <td>Side</td>
+  <td>买卖方向及市场趋势</td>
+</tr>
+<tr>
+  <td>Algo Version</td>
+  <td>排除 Algo Release 的影响</td>
+</tr>
+</tbody>
+</table>
+<p>最终你希望回答：在相同客户、股票、订单规模及可比市场条件下，23/5是否导致 VWAP Slippage、Implementation Shortfall、Take Cost、Dark Fill Quality 发生变化。</p>
+<h1 id="s11">11. 如何证明变化确实来自23/5？</h1>
+<p>这是整个研究最关键的 Statistical Design。</p>
+<p>如果简单比较12月7日之前和之后的结果，很难证明变化是由23/5引起的。</p>
+<p>因为12月份本身可能存在年末交易、机构 Rebalancing、指数调整、SQ、圣诞节流动性变化，以及 AI 股票行情变化。</p>
+<h2>11.1 Difference-in-Differences</h2>
+<p>我建议使用 High US Exposure Stocks 作为 Treatment Group，Low US Exposure Stocks 作为 Control Group。</p>
+<figure><h3>Difference-in-Differences</h3><svg viewBox="0 0 720 220" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="80" y1="185" x2="650" y2="185" stroke="#cbd5e1" stroke-width="1.3" /><line x1="360" y1="20" x2="360" y2="185" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4"/><line x1="130" y1="120" x2="585" y2="40" stroke="#0d9488" stroke-width="1.3" /><line x1="130" y1="150" x2="585" y2="120" stroke="#64748b" stroke-width="1.3" /><line x1="130" y1="120" x2="585" y2="90" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="5 4"/><line x1="600" y1="40" x2="600" y2="90" stroke="#d97706" stroke-width="1.3" /><text x="613" y="67" text-anchor="start" font-size="13" fill="#334155">DiD</text><text x="360" y="15" text-anchor="middle" font-size="13" fill="#334155">Dec 7</text><text x="130" y="205" text-anchor="middle" font-size="13" fill="#334155">Before</text><text x="585" y="205" text-anchor="middle" font-size="13" fill="#334155">After</text></svg><div class="legend"><span><i style="background:#64748b"></i>Low US Exposure</span><span><i style="background:#0d9488"></i>High US Exposure</span></div><figcaption>假设示意：剔除两个组共同经历的市场变化</figcaption></figure>
+<div class="equation">Y<sub>i,d</sub> = α<sub>i</sub> + δ<sub>d</sub> + β(Post<sub>d</sub> × USExposure<sub>i</sub>) + γX<sub>i,d</sub> + ε<sub>i,d</sub></div>
+<p>其中：</p>
+<table>
+<thead>
+<tr>
+  <th>Variable</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Y</td>
+  <td>Volume Share、Volatility、Spread、Gap 等</td>
+</tr>
+<tr>
+  <td>Post</td>
+  <td>12月7日之后</td>
+</tr>
+<tr>
+  <td>USExposure</td>
+  <td>改革前估算的美国市场相关性</td>
+</tr>
+<tr>
+  <td>Stock Fixed Effect</td>
+  <td>控制股票固有差异</td>
+</tr>
+<tr>
+  <td>Date Fixed Effect</td>
+  <td>控制每日共同市场变化</td>
+</tr>
+<tr>
+  <td>β</td>
+  <td>美国 Exposure 对改革后变化的差异化影响</td>
+</tr>
+</tbody>
+</table>
+<p>需要先检查 Pre-trend 是否合理，并控制行业、规模、Tick Size 制度变化等因素。</p>
+<h2>11.2 Triple Difference</h2>
+<p>实际上你还可以做得更加深入，因为你有一分钟级别的数据。</p>
+<p>同时利用三个维度：</p>
+<ol>
+<li>Before / After 23/5</li>
+<li>High / Low US Exposure</li>
+<li>Before / After US Overnight Open</li>
+</ol>
+<p>核心变量是：</p>
+<div class="equation">Post × USExposure × Overlap</div>
+<p>其中 Overlap 表示日本市场与美国新交易时段重叠的时间区间。</p>
+<p>通过这种方法，可以进一步减少日本股票日内成交规律和整体市场环境变化带来的干扰。回归中应加入相应的低阶交互项和 Stock、Date、Time-of-day Fixed Effects。</p>
+<p>不过 DiD 和 Triple Difference 也不能自动证明因果关系，仍然需要检验平行趋势、共同冲击和同期制度变化。</p>
+<p>另外，不能因为有几百万条一分钟数据，就认为 Statistical Significance 很高。真正独立的市场事件和交易日数量目前非常有限，应使用适当的 Clustered Standard Errors，并在样本扩大后再进行正式推断。</p>
+<h1 id="s12">12. 我建议建立的数据结构</h1>
+<p>不需要一开始就把项目做得太复杂。我建议先构建三个 Research Datasets。</p>
+<h2>Dataset A — Stock Minute Market Data</h2>
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>TradeDate</td>
+  <td>Trading Date</td>
+</tr>
+<tr>
+  <td>StockCode</td>
+  <td>JP Stock Code</td>
+</tr>
+<tr>
+  <td>Minute</td>
+  <td>JST Minute</td>
+</tr>
+<tr>
+  <td>Open / High / Low / Close</td>
+  <td>Minute OHLC</td>
+</tr>
+<tr>
+  <td>Volume</td>
+  <td>Minute Trading Volume</td>
+</tr>
+<tr>
+  <td>Turnover</td>
+  <td>Minute Trading Value</td>
+</tr>
+<tr>
+  <td>NumTrades</td>
+  <td>Number of Trades</td>
+</tr>
+<tr>
+  <td>SpreadBps</td>
+  <td>Average Quoted Spread</td>
+</tr>
+<tr>
+  <td>Depth</td>
+  <td>Market Depth</td>
+</tr>
+<tr>
+  <td>ADV20</td>
+  <td>Historical ADV</td>
+</tr>
+<tr>
+  <td>MarketCap</td>
+  <td>Market Capitalization</td>
+</tr>
+<tr>
+  <td>USExposure</td>
+  <td>Pre-estimated US Exposure</td>
+</tr>
+<tr>
+  <td>Session</td>
+  <td>AM / PM / Auction</td>
+</tr>
+<tr>
+  <td>Post235</td>
+  <td>Reform Indicator</td>
+</tr>
+<tr>
+  <td>USMarketOverlap</td>
+  <td>Overlap Indicator</td>
+</tr>
+</tbody>
+</table>
+<h2>Dataset B — Internal Parent Order Data</h2>
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ParentOrderID</td>
+  <td>Order Identifier</td>
+</tr>
+<tr>
+  <td>ClientID</td>
+  <td>Anonymized Client</td>
+</tr>
+<tr>
+  <td>ClientRegion</td>
+  <td>Client Region</td>
+</tr>
+<tr>
+  <td>ClientType</td>
+  <td>Client Category</td>
+</tr>
+<tr>
+  <td>ArrivalTime</td>
+  <td>Order Arrival Timestamp</td>
+</tr>
+<tr>
+  <td>StockCode</td>
+  <td>Stock</td>
+</tr>
+<tr>
+  <td>Side</td>
+  <td>Buy / Sell</td>
+</tr>
+<tr>
+  <td>OrderQty</td>
+  <td>Parent Order Quantity</td>
+</tr>
+<tr>
+  <td>OrderNotional</td>
+  <td>Parent Order Value</td>
+</tr>
+<tr>
+  <td>AlgoType</td>
+  <td>Execution Strategy</td>
+</tr>
+<tr>
+  <td>Urgency</td>
+  <td>Execution Urgency</td>
+</tr>
+<tr>
+  <td>StartTime / EndTime</td>
+  <td>Execution Horizon</td>
+</tr>
+<tr>
+  <td>Amend / Cancel</td>
+  <td>Order Modification</td>
+</tr>
+</tbody>
+</table>
+<h2>Dataset C — Internal Execution Data</h2>
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ParentOrderID</td>
+  <td>Parent Order Link</td>
+</tr>
+<tr>
+  <td>ChildOrderID</td>
+  <td>Child Order Identifier</td>
+</tr>
+<tr>
+  <td>ExecutionTime</td>
+  <td>Fill Timestamp</td>
+</tr>
+<tr>
+  <td>ExecutionPrice</td>
+  <td>Fill Price</td>
+</tr>
+<tr>
+  <td>ExecutionQty</td>
+  <td>Fill Quantity</td>
+</tr>
+<tr>
+  <td>Venue</td>
+  <td>TSE / Dark / Other</td>
+</tr>
+<tr>
+  <td>PassiveAggressive</td>
+  <td>Maker / Taker Classification</td>
+</tr>
+<tr>
+  <td>MidAtExecution</td>
+  <td>Mid Price</td>
+</tr>
+<tr>
+  <td>SpreadBps</td>
+  <td>Spread at Execution</td>
+</tr>
+<tr>
+  <td>Markout</td>
+  <td>Post-trade Markout</td>
+</tr>
+<tr>
+  <td>ParticipationRate</td>
+  <td>Market Participation</td>
+</tr>
+<tr>
+  <td>ExpectedVC</td>
+  <td>Algo Predicted Volume Curve</td>
+</tr>
+</tbody>
+</table>
+<p>如果以后能获取 US Equity Minute Data，再加入 Dataset D。</p>
+<p>这样你们就可以通过 StockCode + TradeDate + Minute，以及 ParentOrderID 进行关联。</p>
+<p>上述字段是建议的数据设计，并不代表你们公司现有数据库已经包含所有字段。</p>
+<h1 id="s13">13. 项目实施优先级</h1>
+<p>今天是2026年12月11日，这次制度变化实际上只有12月7日至10日四个完整的日本交易日数据。因此现在非常适合建立 Monitoring Framework，但还不适合得出长期结构性变化的结论。</p>
+<div class="phases"><figure><h3>Phase 1 — Immediate Descriptive Analysis</h3><p class="muted">现在就可以使用现有数据开始</p><ul><li>Intraday Volume Curve</li><li>11:00 Event Study</li><li>PM Reopening Volume / Gap</li><li>US Exposure Group Comparison</li><li>Client Parent Order Arrival</li></ul></figure><figure><h3>Phase 2 — Microstructure & Client Analysis</h3><p class="muted">积累20–40个交易日后</p><ul><li>Liquidity & Spread</li><li>Markout & Adverse Selection</li><li>Client Segmentation</li><li>Difference-in-Differences</li><li>Algo TCA Analysis</li></ul></figure><figure><h3>Phase 3 — Prediction Model Development</h3><p class="muted">取得美国隔夜市场数据并积累足够样本后</p><ul><li>US-JP Lead-Lag Prediction</li><li>Cross-market Alpha Features</li><li>Dynamic Volume Curve</li><li>Adaptive Take / Posting</li><li>Dynamic Dark Allocation</li></ul></figure><figure><h3>Phase 4 — Natural Experiment Validation</h3><p class="muted">2027年3月美国夏令时切换</p><ul><li>11:00 → 10:00 Event Shift</li><li>Validate Structural Effects</li><li>Validate Model Robustness</li></ul></figure></div>
+<h1 id="s14">14. 如果是我来负责这个 Research Project</h1>
+<p>我会先要求 Research Team 做一个 Daily Research Dashboard，每天自动更新下面这六张图。</p>
+<div class="duo"><figure><h3>01. Volume Curve Difference</h3><svg viewBox="0 0 290 130" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M10 20 Q50 115 110 100 T190 85 T280 20" fill="none" stroke="#64748b" stroke-width="2.5"/><path d="M10 25 Q50 120 110 105 L135 55 L160 90 L185 35 Q235 110 280 25" fill="none" stroke="#0d9488" stroke-width="3"/></svg><figcaption>Before vs. After</figcaption></figure><figure><h3>02. US Open Event Study</h3><svg viewBox="0 0 290 130" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M10 100 L70 95 L130 90 L145 85 L160 90 L280 100" fill="none" stroke="#64748b" stroke-width="2.5"/><path d="M10 100 L70 95 L130 80 L145 15 L170 45 L200 80 L280 100" fill="none" stroke="#0d9488" stroke-width="3"/></svg><figcaption>11:00 Abnormal Volume</figcaption></figure><figure><h3>03. US Exposure Effect</h3><svg viewBox="0 0 290 130" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="105" width="32" height="15" rx="4" fill="#0d9488" opacity="0.4"/><rect x="74" y="92" width="32" height="28" rx="4" fill="#0d9488" opacity="0.52"/><rect x="128" y="72" width="32" height="48" rx="4" fill="#0d9488" opacity="0.64"/><rect x="182" y="45" width="32" height="75" rx="4" fill="#0d9488" opacity="0.76"/><rect x="236" y="20" width="32" height="100" rx="4" fill="#0d9488" opacity="0.88"/></svg><figcaption>Exposure Quintiles</figcaption></figure><figure><h3>04. PM Opening Gap</h3><svg viewBox="0 0 290 130" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M10 120 C90 120 105 10 145 10 S200 120 280 120" fill="none" stroke="#64748b" stroke-width="2.5"/><path d="M10 115 C70 100 100 50 145 50 S220 100 280 115" fill="none" stroke="#0d9488" stroke-width="3"/></svg><figcaption>Gap Distribution & Tail Risk</figcaption></figure><figure><h3>05. Client Flow Migration</h3><svg viewBox="0 0 290 130" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="5" width="45" height="25" rx="4" fill="#0d9488" opacity="0.16666666666666666"/><rect x="65" y="5" width="45" height="25" rx="4" fill="#0d9488" opacity="0.3333333333333333"/><rect x="120" y="5" width="45" height="25" rx="4" fill="#0d9488" opacity="0.8333333333333334"/><rect x="175" y="5" width="45" height="25" rx="4" fill="#0d9488" opacity="0.5"/><rect x="230" y="5" width="45" height="25" rx="4" fill="#0d9488" opacity="0.3333333333333333"/><rect x="10" y="36" width="45" height="25" rx="4" fill="#0d9488" opacity="0.16666666666666666"/><rect x="65" y="36" width="45" height="25" rx="4" fill="#0d9488" opacity="0.5"/><rect x="120" y="36" width="45" height="25" rx="4" fill="#0d9488" opacity="0.8333333333333334"/><rect x="175" y="36" width="45" height="25" rx="4" fill="#0d9488" opacity="0.6666666666666666"/><rect x="230" y="36" width="45" height="25" rx="4" fill="#0d9488" opacity="0.3333333333333333"/><rect x="10" y="67" width="45" height="25" rx="4" fill="#0d9488" opacity="0.3333333333333333"/><rect x="65" y="67" width="45" height="25" rx="4" fill="#0d9488" opacity="0.5"/><rect x="120" y="67" width="45" height="25" rx="4" fill="#0d9488" opacity="0.8333333333333334"/><rect x="175" y="67" width="45" height="25" rx="4" fill="#0d9488" opacity="0.6666666666666666"/><rect x="230" y="67" width="45" height="25" rx="4" fill="#0d9488" opacity="0.3333333333333333"/><rect x="10" y="98" width="45" height="25" rx="4" fill="#0d9488" opacity="0.16666666666666666"/><rect x="65" y="98" width="45" height="25" rx="4" fill="#0d9488" opacity="0.16666666666666666"/><rect x="120" y="98" width="45" height="25" rx="4" fill="#0d9488" opacity="0.3333333333333333"/><rect x="175" y="98" width="45" height="25" rx="4" fill="#0d9488" opacity="0.3333333333333333"/><rect x="230" y="98" width="45" height="25" rx="4" fill="#0d9488" opacity="0.16666666666666666"/></svg><figcaption>Client × Time Bucket</figcaption></figure><figure><h3>06. Algo Prediction Error</h3><svg viewBox="0 0 290 130" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M10 65 L280 65" fill="none" stroke="#64748b" stroke-width="2.5"/><path d="M10 65 L60 90 L105 115 L145 95 L180 60 L220 25 L280 40" fill="none" stroke="#0d9488" stroke-width="3"/></svg><figcaption>Volume Curve Forecast Bias</figcaption></figure></div>
+<p>以上六图均为建议的 Dashboard 设计示意。</p>
+<h1 id="s15">15. 我对这次市场变化的初步判断</h1>
+<p>在没有看到实际数据之前，我对几个潜在变化的预期如下：</p>
+<table>
+<thead>
+<tr>
+  <th>Potential Change</th>
+  <th>我的预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>日本全市场 ADV 大幅增加</td>
+  <td>不一定</td>
+</tr>
+<tr>
+  <td>日内成交量重新分布</td>
+  <td>比较有可能</td>
+</tr>
+<tr>
+  <td>AI / Semiconductor 股票日内结构变化</td>
+  <td>比较有可能</td>
+</tr>
+<tr>
+  <td>11:00附近形成新的 Volume Spike</td>
+  <td>值得重点验证</td>
+</tr>
+<tr>
+  <td>午间开盘 Gap 增加</td>
+  <td>有条件成立</td>
+</tr>
+<tr>
+  <td>海外机构客户交易时间改变</td>
+  <td>可能逐渐出现</td>
+</tr>
+<tr>
+  <td>Closing Auction Volume Share 下降</td>
+  <td>暂时没有足够依据</td>
+</tr>
+<tr>
+  <td>US Individual Stock Alpha 增强</td>
+  <td>非常值得研究</td>
+</tr>
+<tr>
+  <td>Passive Adverse Selection 改变</td>
+  <td>非常值得研究</td>
+</tr>
+<tr>
+  <td>VWAP Historical Curve 出现 Bias</td>
+  <td>需要立即监控</td>
+</tr>
+</tbody>
+</table>
+<p>我认为，<strong>这次变化最重要的未必是日本市场总成交量增加了多少，而是 Trading Volume、Information Flow 和 Price Discovery 在一天之内如何重新分布。</strong></p>
+<p>对于你们的 Equity Algo Team 来说，最终最有价值的可能是两个成果：</p>
+<p><strong>第一，建立一个能够适应美国市场交易时段变化的 Dynamic Intraday Volume Model。</strong></p>
+<p><strong>第二，建立一个利用美国个股实时交易信息的 Cross-market Short-term Alpha Model，并将其用于 Take、Posting 和 Dark Allocation 的动态决策。</strong></p>
+<p>考虑到你们已经在重新设计 VWAP 的 Minimum Band、Global Max、Mix Ahead 和 Posting / Taking 逻辑，我认为这个 Research Project 完全可以与现有的 Algo Architecture Improvement 并行推进，而不是作为一个独立的市场调查报告结束。</p>
+<p>现阶段我会先集中做 Volume Curve、11:00 Event Study、Lunch Gap 和 Client Parent Order Arrival 四个分析。它们对额外数据的依赖最小，也最容易利用你们已经拥有的数据迅速形成第一版研究结果。</p>
+</main></div><footer>Market Microstructure Research · 2026-12-11</footer></body></html>
