@@ -1,0 +1,1682 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beyond Vibe Coding — Study Notes</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#edf1f5;color:#253449;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}main{max-width:960px;margin:24px auto;padding:48px 64px;background:#fff;border:1px solid #dce3eb;border-radius:12px}h1,h2,h3{line-height:1.3;color:#173d63;scroll-margin-top:20px}h1{font-size:30px;margin:35px 0 22px}h1:first-child{font-size:38px;margin-top:0}h2{font-size:23px;margin:30px 0 14px}h3{font-size:18px;margin:24px 0 10px}p{margin:12px 0}a{color:#245d98}hr{border:0;border-top:1px solid #d6dfe8;margin:38px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:18px 0;overflow-wrap:anywhere}th,td{padding:10px 12px;border:1px solid #dce3eb;text-align:left;vertical-align:top}th{background:#e8f0f8;color:#173d63}tr:nth-child(even){background:#f7f9fb}pre{background:#17283b;color:#f0f5fa;padding:18px;border-radius:8px;overflow:auto;line-height:1.55;font-size:13px}code{font-family:ui-monospace,Consolas,monospace}.diagram{border:1px solid #d9e2eb;border-radius:10px;background:#fbfcfe;padding:20px;margin:20px 0;text-align:center;font-size:14px}.diagram svg{width:100%;max-width:500px;height:auto}.node{padding:9px 12px;background:#edf2f7;border:1px solid #dae3ee;border-radius:6px;margin:6px auto;max-width:440px}.accent{background:#e1edfa;border-color:#a9c6e4;color:#1c4e7e}.success{background:#e2f2eb;border-color:#a8d2bf}.columns{display:grid;gap:10px;align-items:stretch}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.five{grid-template-columns:repeat(5,minmax(0,1fr));font-size:12px}.columns .node{width:100%}.left{text-align:left}.ends{display:flex;justify-content:space-between;font-size:12px;margin:8px 0}.spectrum{height:12px;border-radius:6px;background:linear-gradient(90deg,#94a3b8,#5089ce,#194e8a);margin:14px 0}.diagram small{display:block;color:#637386;margin-top:10px}.step{border-left:3px solid #7ba3c9;padding:10px 15px;margin:8px 0;background:#f0f5fa}.big{font-size:30px}.blue{color:#3979bd}.amber{color:#986721}.red{color:#a83e3e}.green{color:#247a57}.bar,.track{display:flex;background:#e1e8ef;height:18px;border-radius:5px;overflow:hidden;margin:8px 0}.bar span,.track i{display:block;height:100%}.track i,.level{background:#3979bd}.level{height:6px;border-radius:5px;margin:12px 0 4px}.boundary{border:1px solid currentColor;border-radius:8px;padding:14px;margin:8px}.metric{display:grid;grid-template-columns:125px 1fr;align-items:center;gap:10px}.matrix>div{padding:16px;border-radius:4px}.equation{font-family:Georgia,serif;text-align:center;padding:16px;background:#f5f8fb;border-radius:5px;font-size:19px;overflow-wrap:anywhere}.toc{background:#f1f5f9;padding:12px 16px;border-radius:8px;margin:20px 0}.toc a{display:block;text-decoration:none;font-size:14px;margin:5px 0}.toc summary{cursor:pointer;font-weight:bold}.calculator label{display:block;margin-top:12px}.calculator input[type=range]{width:100%;accent-color:#3979bd}.calculator output{float:right;font-weight:bold}.calculator button{background:white;border:1px solid #b8c8da;color:#254e78;padding:7px 12px;border-radius:5px;cursor:pointer;margin:6px 4px}.calculator .check{display:flex;gap:8px;align-items:start;margin:5px 0}.flash{min-height:130px;display:grid;place-items:center;background:white;border:1px solid #d9e2eb;border-radius:6px;padding:20px;font-size:18px;cursor:pointer}.legend{font-size:12px;color:#637386}.stat{font-size:26px;font-weight:bold;color:#245d98}@media(max-width:650px){main{margin:0;padding:24px 18px;border:0;border-radius:0}h1:first-child{font-size:30px}h1{font-size:25px}table{font-size:12px}td,th{padding:7px}.diagram{padding:12px}.five{font-size:10px}.boundary{padding:8px;margin:5px}.metric{grid-template-columns:90px 1fr}}@media print{body{background:white}main{margin:0;padding:0;border:0;max-width:none}.diagram,table,pre{break-inside:avoid}h1,h2,h3{break-after:avoid}.toc{display:none}}</style></head><body><main><h1 id="part-0">Beyond Vibe Coding: From Coder to AI-Era Developer</h1>
+<h2>Comprehensive Study Notes — AI-Assisted Software Engineering</h2><details class="toc"><summary>Contents</summary><a href="#part-1">Part I — The Fundamental Shift in Software Engineering</a><a href="#part-2">Part II — Prompt Engineering and Context Engineering</a><a href="#part-3">Part III — The 70% Problem</a><a href="#part-4">Part IV — Professional AI-Assisted Development Workflows</a><a href="#part-5">Part V — Understanding, Reviewing and Owning AI-Generated Code</a><a href="#part-6">Part VI — AI-Assisted Prototyping and Application Development</a><a href="#part-7">Part VII — Testing and Verification</a><a href="#part-8">Part VIII — Security, Maintainability and Reliability</a><a href="#part-9">Part IX — Autonomous Coding Agents</a><a href="#part-10">Part X — AI-Native Engineering Management</a><a href="#part-11">Part XI — Ethical and Professional Responsibility</a><a href="#part-12">Part XII — Practical Application to Electronic Trading Development</a><a href="#part-13">Part XIII — A Recommended AI-Native SDLC</a><a href="#part-14">Part XIV — Critical Analysis of the Book</a><a href="#part-15">Part XV — Long-Term Learning and Knowledge Retention</a><a href="#part-16">Final Summary</a></details>
+<p><strong>Author:</strong> Addy Osmani</p>
+<p><strong>Publisher:</strong> O'Reilly Media</p>
+<p><strong>Published:</strong> August 2025</p>
+<p><strong>Length:</strong> Approximately 254 pages</p>
+<p><strong>Subject:</strong> AI-assisted development, software engineering, coding agents, engineering productivity and software quality.</p>
+<p><a href="https://www.oreilly.com/library/view/beyond-vibe-coding/9798341634749/">Original book</a></p>
+<p>The central message of this book is that AI is fundamentally changing how software is developed, but generating code and engineering reliable software remain two very different activities. Developers must evolve from primarily writing code to specifying intent, designing systems, directing AI, verifying implementations and taking responsibility for engineering outcomes.</p>
+<p>These study notes combine the book's publicly accessible material with supplementary engineering explanations, practical frameworks and examples. I have not verified the complete book text page by page, so this is a thematic learning guide rather than a verbatim or exhaustive chapter-by-chapter reproduction.</p>
+<p>I will particularly emphasize applications to professional engineering teams, large existing codebases, agentic coding workflows and mission-critical systems such as electronic trading platforms.</p>
+<hr/>
+<h1 id="part-1">Part I — The Fundamental Shift in Software Engineering</h1>
+<h2>1. From writing code to engineering with AI</h2>
+<p>Traditional software development requires developers to translate business requirements into technical designs and subsequently into programming languages.</p>
+<p>AI introduces a new abstraction layer between human intent and implementation.</p>
+<div class="diagram"><b>Traditional software development</b><div class="node">Business requirements</div>↓<div class="node">Human technical design</div>↓<div class="node">Human writes implementation</div>↓<div class="node">Testing and deployment</div><hr/><b>AI-assisted software engineering</b><div class="node">Human intent and requirements</div>↓<div class="node">Context, architecture and constraints</div>↓<div class="node accent">AI implementation ↔ Human guidance</div>↓<div class="node">Independent verification</div>↓<div class="node">Controlled deployment</div></div>
+<p>The important change is not simply that coding becomes faster. The distribution of engineering effort changes.</p>
+<table>
+<thead>
+<tr>
+<th>Traditional emphasis</th>
+<th>AI-era emphasis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Writing code</td>
+<td>Defining intent</td>
+</tr>
+<tr>
+<td>Remembering syntax</td>
+<td>Providing context</td>
+</tr>
+<tr>
+<td>Manual implementation</td>
+<td>Directing implementation</td>
+</tr>
+<tr>
+<td>Searching documentation</td>
+<td>Evaluating generated solutions</td>
+</tr>
+<tr>
+<td>Individual coding speed</td>
+<td>End-to-end delivery speed</td>
+</tr>
+<tr>
+<td>Producing code</td>
+<td>Verifying behavior</td>
+</tr>
+<tr>
+<td>Implementation expertise</td>
+<td>System-level judgment</td>
+</tr>
+</tbody>
+</table>
+<p>As implementation becomes cheaper, other engineering activities become relatively more valuable.</p>
+<p>These include understanding business requirements, identifying hidden constraints, designing maintainable architecture, defining correctness and managing operational risk.</p>
+<p><strong>The engineer's responsibility does not disappear. It moves to a higher level of abstraction.</strong></p>
+<h2>2. Vibe coding versus AI-assisted engineering</h2>
+<p>The book distinguishes conversational, exploratory coding from more structured AI-assisted development.</p>
+<p>Vibe coding typically means describing what you want in natural language, accepting generated implementations, observing the results and repeatedly asking AI to modify them.</p>
+<p>This can be highly effective when developing prototypes, experimenting with an idea or creating disposable applications.</p>
+<p>However, professional software engineering requires stronger guarantees.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Vibe coding</th>
+<th>AI-assisted engineering</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary objective</td>
+<td>Make something work</td>
+<td>Deliver reliable software</td>
+</tr>
+<tr>
+<td>Requirements</td>
+<td>Informal</td>
+<td>Explicit</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>Emerges during coding</td>
+<td>Deliberately designed</td>
+</tr>
+<tr>
+<td>AI autonomy</td>
+<td>Broad</td>
+<td>Risk-dependent</td>
+</tr>
+<tr>
+<td>Code understanding</td>
+<td>Potentially limited</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>Often reactive</td>
+<td>Planned and systematic</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Secondary</td>
+<td>Fundamental</td>
+</tr>
+<tr>
+<td>Maintainability</td>
+<td>Optional</td>
+<td>Essential</td>
+</tr>
+<tr>
+<td>Accountability</td>
+<td>Informal</td>
+<td>Clearly assigned</td>
+</tr>
+<tr>
+<td>Production suitability</td>
+<td>Limited</td>
+<td>High when properly controlled</td>
+</tr>
+</tbody>
+</table>
+<h3>2.1 The AI coding spectrum</h3>
+<p>It is useful to view AI adoption as a spectrum rather than a binary choice.</p>
+<div class="diagram"><div class="spectrum"></div><div class="columns five"><span>Manual coding</span><span>AI auto-completion</span><span>AI pair programming</span><span>Coding agents</span><span>Autonomous workflows</span></div><div class="ends"><span>Less AI autonomy</span><span>More AI autonomy</span></div><small>Engineering discipline is a separate dimension. Highly autonomous agents still require appropriate verification and governance.</small></div>
+<p>Different tasks require different levels of autonomy.</p>
+<p>For example, generating a utility function can be delegated extensively. Modifying an order-management state machine should involve explicit specifications, architectural review and comprehensive testing.</p>
+<p>The objective is not to maximize AI autonomy. It is to maximize useful, trustworthy engineering output.</p>
+<hr>
+<h1 id="part-2">Part II — Prompt Engineering and Context Engineering</h1>
+<h2>3. The art of communicating with AI</h2>
+<p>The quality of AI-generated software depends heavily on how well the problem is communicated.</p>
+<p>A developer who cannot clearly explain a technical requirement will also struggle to guide a coding agent.</p>
+<p>A good prompt is not necessarily a long prompt. It is one that reduces ambiguity and provides the information needed to make appropriate implementation decisions.</p>
+<h3>3.1 The anatomy of an effective prompt</h3>
+<p>A practical engineering prompt should contain seven elements.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Objective</td>
+<td>What needs to be achieved?</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>How does the existing system work?</td>
+</tr>
+<tr>
+<td>Requirements</td>
+<td>What behavior is expected?</td>
+</tr>
+<tr>
+<td>Constraints</td>
+<td>What must not be violated?</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Which components may be modified?</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>How do we determine correctness?</td>
+</tr>
+<tr>
+<td>Deliverables</td>
+<td>What should the AI produce?</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Poor prompt versus professional prompt</h3>
+<p><strong>Poor prompt:</strong></p>
+<pre><code class="language-text">Improve the VWAP algorithm and make it more efficient.
+</code></pre>
+<p>The problem is that almost everything is ambiguous.</p>
+<p>What does efficiency mean? Execution performance? CPU usage? Market impact? Code maintainability? What existing behavior must be preserved?</p>
+<p>An AI agent might produce technically reasonable code that solves the wrong problem.</p>
+<p><strong>Professional prompt:</strong></p>
+<pre><code class="language-text">Objective:
+Investigate whether the existing VWAP execution
+logic can be simplified by introducing a unified
+execution budget.
+
+Context:
+The existing system manages aggressive execution,
+lit posting, and dark liquidity independently.
+
+Requirements:
+- Preserve existing customer order constraints.
+- Preserve mandatory minimum execution behavior.
+- Prevent aggregate outstanding orders from
+  exceeding the permitted execution budget.
+- Maintain compatibility with order amendments.
+
+Constraints:
+- Do not modify production code yet.
+- Do not introduce new external dependencies.
+- Preserve existing exchange-specific behavior.
+
+Deliverables:
+1. Current architecture analysis.
+2. Relevant classes and functions.
+3. Existing execution invariants.
+4. Proposed architecture alternatives.
+5. Potential regression risks.
+6. Recommended implementation and test plan.
+
+Support findings with references to the codebase.
+Clearly distinguish facts from assumptions.
+</code></pre>
+<p>This prompt transforms the AI from a general code generator into a technical investigation assistant.</p>
+<p>It also separates investigation from implementation, preventing premature changes.</p>
+<h2>4. Major prompting techniques</h2>
+<p>The book covers several established prompting approaches. The following examples illustrate how they can be applied in software engineering.</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Description</th>
+<th>Engineering application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-shot</td>
+<td>Request a task directly</td>
+<td>Generate a simple utility</td>
+</tr>
+<tr>
+<td>One-shot</td>
+<td>Provide one example</td>
+<td>Follow an existing coding pattern</td>
+</tr>
+<tr>
+<td>Few-shot</td>
+<td>Provide several examples</td>
+<td>Implement consistent business rules</td>
+</tr>
+<tr>
+<td>Role prompting</td>
+<td>Establish an analytical perspective</td>
+<td>Architecture or security review</td>
+</tr>
+<tr>
+<td>Contextual prompting</td>
+<td>Supply relevant system information</td>
+<td>Legacy code modification</td>
+</tr>
+<tr>
+<td>Metaprompting</td>
+<td>Ask AI to improve the task instructions</td>
+<td>Specification refinement</td>
+</tr>
+<tr>
+<td>Task decomposition</td>
+<td>Divide a complex problem into stages</td>
+<td>Multi-module development</td>
+</tr>
+<tr>
+<td>Self-consistency</td>
+<td>Compare multiple candidate solutions</td>
+<td>Architecture evaluation</td>
+</tr>
+<tr>
+<td>Reason-and-act</td>
+<td>Alternate analysis with tool actions</td>
+<td>Repository investigation</td>
+</tr>
+</tbody>
+</table>
+<h3>4.1 Few-shot prompting</h3>
+<p>Instead of describing all your coding conventions verbally, provide the agent with representative implementations.</p>
+<pre><code class="language-text">Review the following existing components:
+
+- OrderStateManager
+- ExecutionBudgetManager
+- ChildOrderTracker
+
+Use their established naming conventions,
+error-handling patterns, and dependency
+management approaches.
+
+Do not introduce a new architectural pattern
+unless you explain why the existing patterns
+are insufficient.
+</code></pre>
+<p>Examples are particularly valuable when organizational conventions differ from general industry conventions.</p>
+<h3>4.2 Task decomposition</h3>
+<p>Large tasks should be separated into smaller, verifiable tasks.</p>
+<p>For example, instead of asking an AI to redesign an entire execution algorithm:</p>
+<div class="diagram left"><ol><li>Investigate current behavior and dependencies.</li><li>Identify business rules and invariants.</li><li>Propose competing architectures.</li><li>Define target behavior and acceptance criteria.</li><li>Design regression tests.</li><li>Implement one isolated component.</li><li>Validate and integrate incrementally.</li></ol></div>
+<p>Smaller tasks reduce cognitive complexity for both AI and humans. They also reduce the cost of rejecting incorrect implementations.</p>
+<h3>4.3 Iterative refinement</h3>
+<p>AI-assisted development works best as a controlled feedback loop.</p>
+<div class="equation">Specify → Generate → Evaluate → Refine</div>
+<p>The important distinction is that refinement should be driven by evidence.</p>
+<p>Good feedback:</p>
+<pre><code class="language-text">The implementation fails when a cancellation
+acknowledgment arrives after an order amendment.
+
+The expected behavior is defined in test case 12.
+
+Investigate the state transition responsible for
+the failure before proposing a fix.
+</code></pre>
+<p>Poor feedback:</p>
+<pre><code class="language-text">It doesn't work. Try again.
+</code></pre>
+<p>Repeatedly asking AI to fix a problem without providing additional information can create cycles of increasingly complicated patches.</p>
+<h2>5. Context engineering</h2>
+<p>Context engineering is a broader discipline than prompt engineering.</p>
+<p>Prompt engineering focuses on how instructions are expressed. Context engineering focuses on which information, tools, constraints and historical decisions are made available to the model.</p>
+<p>This is a particularly important supplementary concept for modern coding agents.</p>
+<div class="diagram"><div class="columns two"><div class="node">Business requirements</div><div class="node">Architecture documents</div><div class="node">Relevant source code</div><div class="node">Coding standards</div><div class="node">Tests and constraints</div><div class="node">Previous decisions</div></div>↓<div class="node accent">AI coding agent<br/>Task-specific context</div><small>Context engineering supplies the information needed for the agent to make appropriate decisions.</small></div>
+<h3>5.1 Why context is particularly important in existing systems</h3>
+<p>A large codebase contains many requirements that are not obvious from individual source files:</p>
+<ul>
+<li>Historical architectural decisions and compromises.</li>
+<li>Dependencies between components.</li>
+<li>Business-specific terminology.</li>
+<li>Operational constraints and performance requirements.</li>
+<li>Undocumented edge cases and compatibility expectations.</li>
+<li>Regulatory requirements and internal risk controls.</li>
+</ul>
+<p>An AI may understand the programming language perfectly while misunderstanding the system.</p>
+<p>This explains why an agent can be excellent at building a new application but unreliable when modifying an established production system.</p>
+<h3>5.2 Repository-level context</h3>
+<p>A useful supplementary practice is to maintain persistent engineering instructions inside the repository.</p>
+<pre><code class="language-text">project/
+├── AGENTS.md
+├── README.md
+├── docs/
+│   ├── architecture.md
+│   ├── business-rules.md
+│   ├── invariants.md
+│   ├── testing-guide.md
+│   └── decisions/
+├── specs/
+├── plans/
+├── src/
+└── tests/
+</code></pre>
+<p>Different coding agents may use different instruction-file conventions, but the underlying principle is the same.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AGENTS.md</td>
+<td>General instructions and agent boundaries</td>
+</tr>
+<tr>
+<td>architecture.md</td>
+<td>System structure and dependencies</td>
+</tr>
+<tr>
+<td>business-rules.md</td>
+<td>Domain-specific behavior</td>
+</tr>
+<tr>
+<td>invariants.md</td>
+<td>Conditions that must always hold</td>
+</tr>
+<tr>
+<td>testing-guide.md</td>
+<td>Test commands and quality requirements</td>
+</tr>
+<tr>
+<td>decisions/</td>
+<td>Architectural decision records</td>
+</tr>
+<tr>
+<td>specs/</td>
+<td>Approved feature specifications</td>
+</tr>
+<tr>
+<td>plans/</td>
+<td>Implementation and validation plans</td>
+</tr>
+</tbody>
+</table>
+<p>Persistent documentation prevents developers from repeatedly explaining the same system to AI.</p>
+<p>However, documentation must remain accurate. Outdated context can be more dangerous than missing context because the AI may treat obsolete information as authoritative.</p>
+<hr/>
+<h1 id="part-3">Part III — The 70% Problem</h1>
+<h2>6. Why AI can build something quickly but struggle to finish it</h2>
+<p>One of the book's most important concepts is the <strong>70% problem</strong>, which Osmani also discusses extensively in his original essays.</p>
+<p>The argument is that AI can rapidly produce a substantial portion of a software implementation, but the remaining work may require disproportionate human effort.</p>
+<p>The 70% figure should be understood as an illustrative observation, not a universally measured productivity ratio.</p>
+<div class="diagram"><b>The 70% problem</b><div class="columns two"><div><strong class="big blue">70%</strong><br/>Initial implementation</div><div><strong class="big amber">30%</strong><br/>Production readiness</div></div><div class="bar"><span style="width:70%;background:#3979bd"></span><span style="width:30%;background:#c88c32"></span></div><div class="columns two left"><div><b>Relatively easy to generate</b><p>Scaffolding, standard functions, boilerplate, basic features, common APIs</p></div><div><b>Difficult to complete reliably</b><p>Edge cases, architecture, integration, security, performance and operational behavior</p></div></div><small>Conceptual illustration, not an empirical estimate of development effort.</small></div>
+<h3>6.1 What causes the 70% problem?</h3>
+<p><strong>Local correctness versus global correctness</strong></p>
+<p>AI can generate a function that is internally correct while breaking assumptions elsewhere in the system.</p>
+<p>For example, a function that calculates available order quantity may be mathematically correct but fail to account for pending cancellation messages.</p>
+<p><strong>The happy-path problem</strong></p>
+<p>Generated code often handles normal scenarios more effectively than rare combinations of events.</p>
+<p>Production systems, however, must handle failures, unexpected sequences, partial updates and exceptional states.</p>
+<p><strong>The missing specification problem</strong></p>
+<p>AI cannot reliably infer requirements that have never been documented or communicated.</p>
+<p><strong>The accumulation problem</strong></p>
+<p>Each new modification may introduce another abstraction, dependency or conditional branch. Even if each individual change appears reasonable, the complete system can become increasingly difficult to maintain.</p>
+<h3>6.2 The nonlinear cost of completion</h3>
+<div class="diagram"><svg aria-label="Cumulative effort versus production readiness" role="img" viewbox="0 0 340 230"><path d="M42 15 V185 H325" fill="none" stroke="#8291a5"></path><rect fill="#D89B43" height="165" opacity=".08" width="83" x="237" y="20"></rect><path d="M42 185 C105 182 170 169 217 144 C261 119 296 68 320 20" fill="none" stroke="#3979BD" stroke-width="3"></path><line stroke="#D89B43" stroke-dasharray="5 4" x1="237" x2="237" y1="20" y2="185"></line><g fill="currentColor" font-size="10"><text text-anchor="middle" x="42" y="200">0%</text><text text-anchor="middle" x="181" y="200">50%</text><text text-anchor="middle" x="237" y="200">70%</text><text text-anchor="middle" x="320" y="200">100%</text><text text-anchor="middle" x="182" y="222">Production readiness</text><text text-anchor="middle" transform="translate(13 100) rotate(-90)">Cumulative effort</text><text fill="#3979BD" x="112" y="142">Rapid progress</text><text text-anchor="middle" x="271" y="13">Last mile</text></g></svg><small>Illustrative model: early implementation may be cheap while integration, verification and final production readiness become increasingly expensive.</small></div>
+<p>This creates a dangerous psychological effect: developers may believe a project is almost finished when they have only demonstrated its basic functionality.</p>
+<p>A working demonstration is not equivalent to production readiness.</p>
+<h2>7. Maximizing the human contribution</h2>
+<p>When AI reduces the cost of implementation, human effort should concentrate on work that requires judgment, domain expertise and accountability.</p>
+<table>
+<thead>
+<tr>
+<th>AI contribution</th>
+<th>Human contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generate implementation alternatives</td>
+<td>Select appropriate architecture</td>
+</tr>
+<tr>
+<td>Explain existing functions</td>
+<td>Validate system-level assumptions</td>
+</tr>
+<tr>
+<td>Generate tests</td>
+<td>Define what correctness means</td>
+</tr>
+<tr>
+<td>Suggest performance optimizations</td>
+<td>Determine acceptable trade-offs</td>
+</tr>
+<tr>
+<td>Identify possible bugs</td>
+<td>Assess business consequences</td>
+</tr>
+<tr>
+<td>Draft documentation</td>
+<td>Confirm actual system behavior</td>
+</tr>
+<tr>
+<td>Produce code rapidly</td>
+<td>Ensure long-term maintainability</td>
+</tr>
+</tbody>
+</table>
+<p>The human role is increasingly similar to a combination of architect, technical editor, reviewer and orchestrator.</p>
+<h3>7.1 Senior engineers</h3>
+<p>Senior engineers should focus on architecture, engineering standards, integration boundaries, complex technical decisions, mentorship and organizational improvement.</p>
+<p>AI increases the leverage of experienced engineers because their expertise can be applied across a larger amount of implementation work.</p>
+<p>However, senior engineers must avoid approving code that they have not adequately understood.</p>
+<h3>7.2 Mid-level engineers</h3>
+<p>Mid-level engineers should strengthen system integration skills, testing, debugging, performance analysis, operational knowledge and code review.</p>
+<p>Their value increasingly comes from understanding how individual components interact rather than simply implementing those components.</p>
+<h3>7.3 Junior engineers</h3>
+<p>Junior engineers face a different challenge.</p>
+<p>AI makes it possible to produce code without fully understanding programming fundamentals. This can accelerate short-term output while undermining long-term professional development.</p>
+<p>Junior engineers should deliberately practice:</p>
+<ul>
+<li>Reading and explaining source code.</li>
+<li>Debugging problems without immediately relying on AI.</li>
+<li>Understanding data structures and algorithms.</li>
+<li>Designing test cases independently.</li>
+<li>Evaluating alternative implementations.</li>
+<li>Explaining why a solution works.</li>
+</ul>
+<p>The danger is not that junior developers use AI. It is that they use AI to bypass the learning process.</p>
+<hr/>
+<h1 id="part-4">Part IV — Professional AI-Assisted Development Workflows</h1>
+<h2>8. Plan before implementing</h2>
+<p>One of the strongest recurring recommendations in Osmani's work is to retain traditional engineering discipline while taking advantage of AI-generated implementation. His supplementary workflow articles emphasize specifications, incremental work, testing and version control.</p>
+<p>A practical synthesis is the following six-stage workflow.</p>
+<div class="diagram left"><div class="step"><b>01 — Research</b><br/>Understand the existing code and behavior.</div><div class="step"><b>02 — Specify</b><br/>Define requirements, constraints and correctness.</div><div class="step"><b>03 — Plan</b><br/>Identify changes, dependencies and risks.</div><div class="step"><b>04 — Implement</b><br/>Generate small, reviewable code changes.</div><div class="step"><b>05 — Verify</b><br/>Test behavior independently.</div><div class="step"><b>06 — Integrate</b><br/>Review, deploy, monitor and maintain.</div></div>
+<p>The six stages need not be equally heavyweight. A simple bug fix may require only a short investigation and specification, while a major architectural change may require detailed documentation and explicit approval.</p>
+<h3>8.1 Stage 1: Research</h3>
+<p>Before changing a system, the AI should understand its current behavior.</p>
+<p>Expected outputs:</p>
+<table>
+<thead>
+<tr>
+<th>Research artifact</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Component map</td>
+<td>Identify relevant modules</td>
+</tr>
+<tr>
+<td>Execution flow</td>
+<td>Understand runtime behavior</td>
+</tr>
+<tr>
+<td>Dependency map</td>
+<td>Determine affected components</td>
+</tr>
+<tr>
+<td>Existing tests</td>
+<td>Understand validated behavior</td>
+</tr>
+<tr>
+<td>Known constraints</td>
+<td>Prevent unintended changes</td>
+</tr>
+<tr>
+<td>Open questions</td>
+<td>Expose missing information</td>
+</tr>
+</tbody>
+</table>
+<p>A research agent should ideally begin with read-only repository access.</p>
+<h3>8.2 Stage 2: Specification</h3>
+<p>The specification defines what the implementation must achieve, not merely how to implement it.</p>
+<p>A professional specification should address the following questions.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What problem are we solving?</td>
+<td>Independent budgets cause inconsistent exposure management</td>
+</tr>
+<tr>
+<td>What behavior must change?</td>
+<td>Allocation should respect a shared global budget</td>
+</tr>
+<tr>
+<td>What behavior must remain unchanged?</td>
+<td>Mandatory minimum execution</td>
+</tr>
+<tr>
+<td>What are the invariants?</td>
+<td>No budget overshoot</td>
+</tr>
+<tr>
+<td>What is out of scope?</td>
+<td>Exchange connectivity redesign</td>
+</tr>
+<tr>
+<td>What defines success?</td>
+<td>Regression tests and scenario validation</td>
+</tr>
+</tbody>
+</table>
+<h3>8.3 Stage 3: Planning</h3>
+<p>The agent should propose a plan before modifying production code.</p>
+<p>A useful plan identifies the classes to be modified, reasons for each change, anticipated dependencies, implementation ordering, validation strategy and rollback approach.</p>
+<p>The human reviewer should ask whether there is a simpler implementation that achieves the same result.</p>
+<h3>8.4 Stage 4: Implementation</h3>
+<p>Implementation should proceed through coherent, reviewable changes.</p>
+<p>For example:</p>
+<pre><code class="language-text">Commit 1: Add characterization tests
+Commit 2: Introduce budget abstraction
+Commit 3: Integrate existing execution logic
+Commit 4: Add pending-order accounting
+Commit 5: Add amendment compatibility
+Commit 6: Remove obsolete implementation
+</code></pre>
+<p>Separating changes makes debugging, reviewing and reverting easier.</p>
+<h3>8.5 Stage 5: Verification</h3>
+<p>Verification must establish that the implementation meets the original specification.</p>
+<p>It must not simply confirm that the generated code compiles or that the AI-generated tests pass.</p>
+<h3>8.6 Stage 6: Integration</h3>
+<p>The completed implementation must be reviewed as part of the larger system.</p>
+<p>Integration includes operational observability, backward compatibility, deployment controls, documentation and monitoring.</p>
+<h2>9. Spec-driven development</h2>
+<p>Spec-driven development is a natural extension of the book's philosophy.</p>
+<p>Rather than allowing a coding agent to improvise requirements as it writes code, the team establishes a stable specification that serves as the authoritative reference.</p>
+<p>Osmani develops this idea further in his post-book article about writing specifications for AI agents.</p>
+<div class="diagram"><div class="node">Business requirement — WHY</div>↓<div class="node accent">spec.md — WHAT</div>↓<div class="node">plan.md — HOW</div>↓<div class="node">tasks.md — EXECUTION</div>↓<div class="node">Code + tests — EVIDENCE</div></div>
+<p>The specification, implementation plan and test criteria become persistent assets.</p>
+<p>They can be reused by different AI agents, reviewed by engineers, attached to Jira tickets and retained as engineering knowledge.</p>
+<h3>9.1 Example specification template</h3>
+<pre><code class="language-markdown"># Feature Specification
+
+## 1. Background
+Why is this change necessary?
+
+## 2. Objective
+What outcome should be achieved?
+
+## 3. Current Behavior
+How does the existing system work?
+
+## 4. Target Behavior
+How should it behave after the change?
+
+## 5. Functional Requirements
+
+## 6. Non-Functional Requirements
+
+## 7. Invariants
+
+## 8. Edge Cases
+
+## 9. Constraints and Non-Goals
+
+## 10. Acceptance Criteria
+
+## 11. Compatibility Requirements
+
+## 12. Open Questions
+</code></pre>
+<p>One particularly important rule is that the agent must identify missing requirements rather than silently inventing them.</p>
+<hr/>
+<h1 id="part-5">Part V — Understanding, Reviewing and Owning AI-Generated Code</h1>
+<h2>10. Code generation is not code ownership</h2>
+<p>The book explicitly dedicates a chapter to understanding and improving generated implementations.</p>
+<p>The fundamental engineering responsibility is to understand the code sufficiently to maintain, debug and defend its behavior.</p>
+<p>If an AI generates a function and the developer cannot explain why it is correct, the implementation has not been adequately verified.</p>
+<h3>10.1 The majority problem</h3>
+<p>LLMs learn common patterns from large quantities of existing code.</p>
+<p>Consequently, the model may favor a conventional implementation that is statistically familiar rather than the implementation most appropriate for a specific system.</p>
+<p>For example, an AI might suggest introducing:</p>
+<ul>
+<li>A new service abstraction.</li>
+<li>An additional asynchronous queue.</li>
+<li>An external caching library.</li>
+<li>A generic design pattern.</li>
+<li>An additional configuration parameter.</li>
+</ul>
+<p>These might be sensible in many projects but inappropriate in a latency-sensitive trading platform.</p>
+<p>The model's familiarity with a solution does not establish that it is optimal for your application.</p>
+<h3>10.2 Common problems in AI-generated code</h3>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overengineering</td>
+<td>Excessive complexity</td>
+</tr>
+<tr>
+<td>Duplicate logic</td>
+<td>Inconsistent future modifications</td>
+</tr>
+<tr>
+<td>Hidden assumptions</td>
+<td>Incorrect behavior in unusual scenarios</td>
+</tr>
+<tr>
+<td>Invented APIs</td>
+<td>Compilation or runtime failure</td>
+</tr>
+<tr>
+<td>Unnecessary dependencies</td>
+<td>Security and maintenance risk</td>
+</tr>
+<tr>
+<td>Weak error handling</td>
+<td>Operational instability</td>
+</tr>
+<tr>
+<td>Large functions</td>
+<td>Difficult review and debugging</td>
+</tr>
+<tr>
+<td>Excessive comments</td>
+<td>False appearance of clarity</td>
+</tr>
+<tr>
+<td>Inconsistent abstractions</td>
+<td>Architectural degradation</td>
+</tr>
+<tr>
+<td>Broad modifications</td>
+<td>Increased regression risk</td>
+</tr>
+</tbody>
+</table>
+<h3>10.3 Review at multiple levels</h3>
+<p>A professional review should examine more than coding style.</p>
+<div class="diagram left"><div class="level" style="width:55%"></div><b>Level 1 — Syntax</b><br/>Does it compile and follow language rules?<div class="level" style="width:65%"></div><b>Level 2 — Logic</b><br/>Are calculations and conditions correct?<div class="level" style="width:76%"></div><b>Level 3 — Domain</b><br/>Does it satisfy the business requirements?<div class="level" style="width:88%"></div><b>Level 4 — Architecture</b><br/>Does it fit the surrounding system?<div class="level" style="width:100%"></div><b>Level 5 — Operations</b><br/>Will it behave reliably in production?</div>
+<p>An implementation can pass the first two levels and still be unacceptable.</p>
+<h3>10.4 AI-assisted code review</h3>
+<p>AI can assist with reviewing source code, but it should not be treated as the sole authority.</p>
+<p>A useful review prompt is:</p>
+<pre><code class="language-text">Act as an independent technical reviewer.
+
+Review the proposed changes against the approved
+specification and the original system behavior.
+
+Prioritize:
+
+1. Functional correctness
+2. Business rule violations
+3. Concurrency and state transitions
+4. Hidden regressions
+5. Performance implications
+6. Maintainability
+7. Missing test scenarios
+
+For each finding, provide:
+
+- Severity
+- File and function
+- Failure scenario
+- Expected versus actual behavior
+- Supporting evidence
+- Recommended correction
+
+Do not modify the implementation.
+Do not report stylistic issues as critical bugs.
+</code></pre>
+<p>The purpose of independent review is to challenge the assumptions made during implementation.</p>
+<p>Using a separate AI session or a different model can improve diversity of analysis, although it does not guarantee genuine independence or correctness.</p>
+<h2>11. Debugging AI-generated software</h2>
+<p>A common mistake is to repeatedly ask AI to repair failures without understanding their root cause.</p>
+<div class="diagram columns two"><div><b class="red">Uncontrolled debugging</b><div class="node">Observe failure</div>↓<div class="node">Ask AI to fix it</div>↓<div class="node">Introduce another patch</div>↓<div class="node">Observe another failure</div>↻<small>Increasing complexity</small></div><div><b class="green">Systematic debugging</b><div class="node">Reproduce failure</div>↓<div class="node">Identify root cause</div>↓<div class="node">Create failing test</div>↓<div class="node">Implement minimal fix</div>✓<small>Controlled correction</small></div></div>
+<p>The correct approach is evidence-driven debugging.</p>
+<p>The AI should first reproduce the problem, inspect the relevant state and execution paths, establish a plausible root cause, and then test that hypothesis.</p>
+<p>Only after the cause is understood should the implementation be modified.</p>
+<hr/>
+<h1 id="part-6">Part VI — AI-Assisted Prototyping and Application Development</h1>
+<h2>12. Rapid prototyping</h2>
+<p>AI is particularly effective when the objective is to explore an idea quickly.</p>
+<p>The cost of creating an initial implementation becomes sufficiently low that teams can test several competing ideas instead of committing immediately to one design.</p>
+<p>For example, AI can generate different dashboard interfaces, simulation tools, data visualization approaches, internal reporting systems or proof-of-concept APIs.</p>
+<h3>12.1 Prototype versus production</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Prototype</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Objective</td>
+<td>Validate an idea</td>
+<td>Deliver a service</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>Flexible</td>
+<td>Deliberate</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Sample or synthetic</td>
+<td>Governed and validated</td>
+</tr>
+<tr>
+<td>Error handling</td>
+<td>Basic</td>
+<td>Comprehensive</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Approximate</td>
+<td>Measured</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Isolated environment</td>
+<td>Explicit controls</td>
+</tr>
+<tr>
+<td>Maintainability</td>
+<td>Limited</td>
+<td>Long-term</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>Exploratory</td>
+<td>Systematic</td>
+</tr>
+</tbody>
+</table>
+<p>The principal danger is allowing a successful prototype to become production software without redesigning the parts that were intentionally simplified.</p>
+<h3>12.2 The prototype-to-production transition</h3>
+<div class="diagram"><div class="node">Rapid AI-generated prototype</div>↓<div class="node">Validate business value</div>↓<div class="node accent">Engineering assessment<br/>Architecture · security · scalability · maintainability</div><div class="columns two"><div>↓<br/>Reusable foundation<div class="node">Refactor and harden</div></div><div>↓<br/>Unsuitable foundation<div class="node">Redesign and rebuild</div></div></div></div>
+<p>AI makes it relatively inexpensive to create prototypes. This also makes it more reasonable to discard their implementations when they are architecturally unsuitable.</p>
+<h2>13. Building applications with AI</h2>
+<p>The book includes practical application development, covering frontend, backend, database and integration concerns.</p>
+<p>The transferable lesson is that AI should work within explicitly defined component boundaries.</p>
+<div class="diagram"><div class="node"><b>Frontend</b><br/>UI, user state, validation</div>↓<div class="node"><b>API / Service layer</b><br/>Contracts, authorization, business logic</div>↓<div class="node"><b>Database / Infrastructure</b><br/>Schema, transactions, persistence</div><div class="node success">Cross-layer integration testing</div></div>
+<p>Before generating multiple components, define the interfaces between them.</p>
+<p>For web applications, this includes API schemas, authentication requirements, error responses and database consistency guarantees.</p>
+<p>For trading systems, it includes message contracts, order-state transitions, event sequencing, quantity accounting and exchange-specific rules.</p>
+<p>Without explicit contracts, different agents may independently generate components that are individually reasonable but incompatible.</p>
+<hr/>
+<h1 id="part-7">Part VII — Testing and Verification</h1>
+<h2>14. Testing becomes more important when implementation becomes cheaper</h2>
+<p>AI can generate thousands of lines of code quickly.</p>
+<p>Human verification capacity does not necessarily increase at the same rate.</p>
+<p>This creates a new bottleneck: the organization can generate changes faster than it can establish their correctness.</p>
+<p>The solution is not simply to generate more tests. It is to construct a reliable verification system.</p>
+<h2>15. The testing hierarchy</h2>
+<div class="diagram"><svg viewbox="0 0 340 250"><polygon fill="#255989" points="170,8 220,65 120,65"></polygon><polygon fill="#3979AD" points="116,70 224,70 269,123 71,123"></polygon><polygon fill="#5996C1" points="67,128 273,128 319,182 21,182"></polygon><g fill="white" font-size="12" text-anchor="middle"><text x="170" y="48">E2E</text><text x="170" y="99">Integration tests</text><text x="170" y="159">Unit tests</text></g><rect fill="#24846c" fill-opacity=".15" height="34" rx="5" stroke="#24846c" width="298" x="21" y="191"></rect><g fill="currentColor" text-anchor="middle"><text font-size="10.5" x="170" y="205">Cross-cutting verification</text><text font-size="9" x="170" y="218">Properties · regression · security · performance</text><text font-size="10" x="170" y="245">A layered testing strategy</text></g></svg></div>
+<table>
+<thead>
+<tr>
+<th>Test type</th>
+<th>What it verifies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit tests</td>
+<td>Individual functions and classes</td>
+</tr>
+<tr>
+<td>Integration tests</td>
+<td>Interaction between components</td>
+</tr>
+<tr>
+<td>End-to-end tests</td>
+<td>Complete workflows</td>
+</tr>
+<tr>
+<td>Regression tests</td>
+<td>Preservation of existing behavior</td>
+</tr>
+<tr>
+<td>Property-based tests</td>
+<td>General mathematical or logical properties</td>
+</tr>
+<tr>
+<td>Performance tests</td>
+<td>Latency, throughput and resource consumption</td>
+</tr>
+<tr>
+<td>Security tests</td>
+<td>Resistance to misuse and unauthorized access</td>
+</tr>
+<tr>
+<td>Simulation tests</td>
+<td>Behavior under realistic event sequences</td>
+</tr>
+</tbody>
+</table>
+<h3>15.1 The danger of AI-generated tests</h3>
+<p>If the same AI generates both the implementation and the tests, it may encode the same incorrect assumption in both.</p>
+<p>For example:</p>
+<pre><code class="language-text">Incorrect assumption:
+Pending orders do not consume execution budget.
+
+Generated implementation:
+Excludes pending orders.
+
+Generated tests:
+Expect pending orders to be excluded.
+
+Test result:
+PASS.
+</code></pre>
+<p>The tests are internally consistent but the system is incorrect.</p>
+<p>This is why acceptance criteria should be derived from business requirements and system invariants, not merely reverse-engineered from generated code.</p>
+<h2>16. Test-driven development with AI</h2>
+<p>Test-driven development becomes especially useful in agentic workflows.</p>
+<div class="diagram"><div class="columns three"><div class="node red">RED<br/>Failing test</div><div class="node green">GREEN<br/>Minimal fix</div><div class="node blue">REFACTOR<br/>Improve code</div></div>↻ Repeat</div>
+<p>The human establishes expected behavior. The agent implements code to satisfy it. Tests provide immediate, objective feedback.</p>
+<p>This creates a much stronger development loop than repeatedly asking the AI whether its own implementation is correct.</p>
+<h2>17. Invariant-driven development</h2>
+<p>This is a supplementary technique that is particularly valuable for financial systems.</p>
+<p>An invariant is a condition that must remain true regardless of the sequence of system events.</p>
+<p>For example, suppose an order has a maximum permitted execution quantity.</p>
+<p>Define:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q<sub>executed</sub></td>
+<td>Already executed quantity</td>
+</tr>
+<tr>
+<td>Q<sub>live</sub></td>
+<td>Quantity in active child orders</td>
+</tr>
+<tr>
+<td>Q<sub>pending</sub></td>
+<td>Additional unacknowledged exposure</td>
+</tr>
+<tr>
+<td>Q<sub>max</sub></td>
+<td>Maximum permitted exposure</td>
+</tr>
+</tbody>
+</table>
+<p>Provided these categories are defined without double-counting, the intended invariant is:</p>
+<div class="equation">Q<sub>executed</sub> + Q<sub>live</sub> + Q<sub>pending</sub> ≤ Q<sub>max</sub></div>
+<p>The available capacity is therefore:</p>
+<div class="equation">Q<sub>available</sub> = max(0, Q<sub>max</sub> − Q<sub>executed</sub> − Q<sub>live</sub> − Q<sub>pending</sub>)</div>
+<p>Rather than asking AI to implement a vague order-quantity function, we define a property that its implementation must preserve.</p>
+<h3>Interactive example: execution budget</h3>
+<div class="diagram calculator left" id="budget"><b>Execution budget</b><p>Available capacity: 2,000 shares. Invariant satisfied. Budget utilized: 80%.</p><p>Maximum budget: 10,000; Executed quantity: 4,000; Live orders: 3,000; Pending exposure: 1,000.</p></div>
+<p>Real trading systems require additional rules for budget reductions, asynchronous exchange responses, order amendments and cancellation races. A maximum budget reduction may temporarily make the invariant infeasible, so the specification must distinguish prevention from remediation.</p>
+<p>The broader lesson is that <strong>mathematical and logical properties give agents an objective definition of correctness.</strong></p>
+<hr/>
+<h1 id="part-8">Part VIII — Security, Maintainability and Reliability</h1>
+<h2>18. Security risks in AI-generated software</h2>
+<p>AI-generated code can contain the same vulnerabilities as human-written code, including insecure authentication, incorrect authorization, dependency problems and unsafe data handling.</p>
+<p>However, AI increases the volume and speed at which these vulnerabilities can be introduced.</p>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Example</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authentication</td>
+<td>Weak session validation</td>
+<td>Standard security libraries</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Missing permission checks</td>
+<td>Explicit access-control tests</td>
+</tr>
+<tr>
+<td>Data leakage</td>
+<td>Sensitive information in logs</td>
+<td>Data classification and filtering</td>
+</tr>
+<tr>
+<td>Dependency risk</td>
+<td>Unverified package introduction</td>
+<td>Dependency scanning and allowlists</td>
+</tr>
+<tr>
+<td>Input validation</td>
+<td>Trusting malformed inputs</td>
+<td>Schema and boundary validation</td>
+</tr>
+<tr>
+<td>Secret exposure</td>
+<td>Credentials included in code</td>
+<td>Secret management and scanning</td>
+</tr>
+<tr>
+<td>Excessive permissions</td>
+<td>Agent receives production access</td>
+<td>Least-privilege controls</td>
+</tr>
+<tr>
+<td>Prompt injection</td>
+<td>Repository text manipulates an agent</td>
+<td>Untrusted-content handling</td>
+</tr>
+</tbody>
+</table>
+<h3>18.1 Least privilege for coding agents</h3>
+<p>A coding agent should receive only the permissions necessary to perform its assigned task.</p>
+<p>For enterprise environments, repository access, shell execution, network access, deployment permissions and sensitive-data access should be controlled independently.</p>
+<div class="diagram"><div class="boundary red">Production environment — restricted<div class="boundary amber">Approved development environment<div class="boundary blue">Isolated agent workspace<div class="node accent">Coding agent</div></div></div></div><small>Production privileges should not be inherited automatically from development permissions.</small></div>
+<p>Agents should operate in isolated workspaces wherever practical, with controlled access to approved tools.</p>
+<h2>19. Maintainability and technical debt</h2>
+<p>AI can increase software development speed while simultaneously increasing technical debt.</p>
+<p>This happens when implementation throughput rises but architectural coordination, refactoring and review remain unchanged.</p>
+<p>A conceptual model is:</p>
+<div class="equation">D<sub>t+1</sub> = D<sub>t</sub> + D<sub>introduced</sub> − D<sub>removed</sub></div>
+<p>Where D<sub>t</sub> represents accumulated technical debt.</p>
+<p>If AI increases the rate of debt introduction without increasing debt removal, the system becomes progressively harder to maintain.</p>
+<h3>19.1 Maintainability review criteria</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Key question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simplicity</td>
+<td>Is this the simplest sufficient solution?</td>
+</tr>
+<tr>
+<td>Cohesion</td>
+<td>Does each component have a coherent responsibility?</td>
+</tr>
+<tr>
+<td>Coupling</td>
+<td>Are unnecessary dependencies introduced?</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>Does it follow established project patterns?</td>
+</tr>
+<tr>
+<td>Testability</td>
+<td>Can behavior be tested independently?</td>
+</tr>
+<tr>
+<td>Understandability</td>
+<td>Can another engineer understand it easily?</td>
+</tr>
+<tr>
+<td>Modifiability</td>
+<td>Can future requirements be accommodated?</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>Can failures be diagnosed in production?</td>
+</tr>
+</tbody>
+</table>
+<p>An important engineering principle is that the ability to generate abstractions cheaply does not make those abstractions valuable.</p>
+<p>Sometimes the best AI-assisted refactoring removes code rather than adds it.</p>
+<h2>20. Performance optimization</h2>
+<p>AI can identify possible optimizations, but performance decisions must ultimately be supported by measurement.</p>
+<p>The recommended workflow is:</p>
+<div class="equation">Measure → Identify bottleneck → Optimize → Measure again</div>
+<p>Without measurements, an agent may optimize a component that contributes little to overall performance.</p>
+<p>A useful principle is Amdahl's law:</p>
+<div class="equation">S = 1 / ((1 − p) + p/s)</div>
+<p>Where p is the proportion of execution time affected by an optimization and s is its local speedup.</p>
+<div class="diagram calculator left" id="amdahl"><b>Performance optimization calculator</b><p>Runtime affected: 20%; Component speedup: 5×; Overall system speedup: 1.19×.</p></div>
+<p>In electronic trading systems, performance optimization also needs to consider tail latency, memory allocation, synchronization costs and event-processing delays.</p>
+<h2>21. Reliable deployment</h2>
+<p>AI-assisted implementation does not eliminate traditional deployment practices.</p>
+<p>A production-ready release should have automated quality gates, documented changes, rollback procedures, appropriate operational monitoring and human approval when the risk warrants it.</p>
+<p>For mission-critical systems, useful supplementary approaches include feature flags, historical event replay, shadow execution, staged rollout and parallel comparison with the existing implementation.</p>
+<hr/>
+<h1 id="part-9">Part IX — Autonomous Coding Agents</h1>
+<h2>22. From copilots to autonomous agents</h2>
+<p>The book examines the transition from AI assistants that respond to individual developer requests toward agents capable of carrying out broader development tasks.</p>
+<p>An autonomous coding agent typically combines several capabilities.</p>
+<div class="diagram"><div class="columns three"><div class="node">Planning</div><div class="node">Repository search</div><div class="node">File editing</div></div>↕<div class="node accent">Coding agent<br/>Observe → Act → Verify</div>↕<div class="columns three"><div class="node">Shell execution</div><div class="node">Testing</div><div class="node">Version control</div></div></div>
+<p>Unlike conventional autocomplete, an agent can investigate multiple files, execute commands, examine errors and perform iterative modifications.</p>
+<h3>22.1 The agent loop</h3>
+<p>A simplified agent loop is:</p>
+<pre><code class="language-python">while not task_complete:
+    observe_current_state()
+    identify_next_action()
+    execute_approved_action()
+    inspect_result()
+    verify_against_requirements()
+
+    if blocked_or_out_of_scope():
+        request_human_input()
+        break
+</code></pre>
+<p>The fundamental difference is the feedback mechanism.</p>
+<p>Instead of generating a single response, the agent repeatedly observes changes in its environment and adjusts its actions.</p>
+<h3>22.2 The limitations of autonomy</h3>
+<p>Autonomous operation introduces additional failure modes.</p>
+<table>
+<thead>
+<tr>
+<th>Failure mode</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal drift</td>
+<td>The agent gradually moves away from the objective</td>
+</tr>
+<tr>
+<td>Scope expansion</td>
+<td>It modifies unrelated components</td>
+</tr>
+<tr>
+<td>Endless iteration</td>
+<td>It repeatedly attempts ineffective fixes</td>
+</tr>
+<tr>
+<td>Context degradation</td>
+<td>Earlier requirements become less influential</td>
+</tr>
+<tr>
+<td>Incorrect completion</td>
+<td>It reports success without sufficient evidence</td>
+</tr>
+<tr>
+<td>Excessive resource use</td>
+<td>Long-running operations consume time and tokens</td>
+</tr>
+<tr>
+<td>Conflicting changes</td>
+<td>Parallel agents modify dependent code</td>
+</tr>
+<tr>
+<td>Unsafe actions</td>
+<td>The agent executes unintended commands</td>
+</tr>
+</tbody>
+</table>
+<p>A mature agent workflow needs boundaries, stopping conditions and escalation rules.</p>
+<h2>23. Multi-agent development</h2>
+<p>One useful development model assigns different responsibilities to different AI agents.</p>
+<div class="diagram"><div class="node accent">Human tech lead<br/>Objective and approval</div>↓<div class="node">Research / planning agent<br/>Approved specification</div>↓<div class="columns three"><div class="node">Coding agent<br/>Implementation</div><div class="node">Testing agent<br/>Test design</div><div class="node">Review agent<br/>Risk analysis</div></div>↓<div class="node success">Automated quality gates</div>↓<div class="node accent">Human approval</div></div>
+<p>This architecture is a supplementary implementation framework, not a prescribed diagram reproduced from the book.</p>
+<p>The primary advantage is specialization and separation of responsibilities.</p>
+<p>The implementation agent focuses on creating the solution. The testing agent focuses on identifying failure scenarios. The reviewing agent challenges architecture and business assumptions.</p>
+<p>However, multi-agent systems also introduce coordination costs.</p>
+<h3>23.1 When multiple agents are useful</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Suitable approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple bug fix</td>
+<td>Single agent</td>
+</tr>
+<tr>
+<td>Isolated feature</td>
+<td>Single agent with verification</td>
+</tr>
+<tr>
+<td>Complex architectural design</td>
+<td>Multiple analytical perspectives</td>
+</tr>
+<tr>
+<td>Large independent modules</td>
+<td>Parallel agents</td>
+</tr>
+<tr>
+<td>Critical business logic</td>
+<td>Separate implementation and verification</td>
+</tr>
+<tr>
+<td>Highly coupled changes</td>
+<td>Coordinated, often sequential development</td>
+</tr>
+</tbody>
+</table>
+<p>More agents do not automatically produce better results.</p>
+<p>For complex shared codebases, poorly coordinated parallel agents can create substantial merge conflicts and architectural inconsistency.</p>
+<h3>23.2 Git worktrees and isolation</h3>
+<p>A practical approach is to assign separate branches or worktrees to independent tasks.</p>
+<pre><code class="language-text">Main repository
+│
+├── worktree/research
+├── worktree/feature-A
+├── worktree/feature-B
+└── worktree/regression-tests
+</code></pre>
+<p>Each agent can operate in an isolated workspace.</p>
+<p>Integration should occur only after the corresponding changes pass their required quality gates.</p>
+<hr/>
+<h1 id="part-10">Part X — AI-Native Engineering Management</h1>
+<h2>24. The new bottleneck is verification</h2>
+<p>Traditional engineering teams are often constrained by implementation capacity.</p>
+<p>As AI adoption increases, the constraint may shift toward specification quality, architectural decisions, testing and code review.</p>
+<div class="diagram left"><b>Traditional development capacity</b><div class="metric">Specification<div class="track"><i style="width:65%"></i></div></div><div class="metric">Implementation<div class="track"><i style="width:35%;background:#d79b40"></i></div></div><div class="metric">Verification<div class="track"><i style="width:65%"></i></div></div><div class="metric">Deployment<div class="track"><i style="width:80%"></i></div></div><small>Implementation is the illustrative bottleneck.</small><hr/><b>AI-accelerated development capacity</b><div class="metric">Specification<div class="track"><i style="width:65%"></i></div></div><div class="metric">Implementation<div class="track"><i style="width:95%"></i></div></div><div class="metric">Verification<div class="track"><i style="width:40%;background:#d79b40"></i></div></div><div class="metric">Deployment<div class="track"><i style="width:80%"></i></div></div><small>Verification becomes the illustrative bottleneck. Bar lengths are conceptual, not measured industry data.</small></div>
+<p>This can be understood using a simplified Theory of Constraints model.</p>
+<div class="equation">T<sub>system</sub> ≈ min(C<sub>spec</sub>, C<sub>dev</sub>, C<sub>review</sub>, C<sub>test</sub>, C<sub>release</sub>)</div>
+<p>Where each capacity is expressed in comparable units of completed work per period.</p>
+<p>Increasing coding capacity alone does not necessarily increase total software delivery throughput.</p>
+<p>If implementation becomes five times faster but review capacity remains unchanged, the organization may simply accumulate a larger queue of unreviewed changes.</p>
+<h2>25. Measuring real AI productivity</h2>
+<p>A common management mistake is to measure AI adoption through lines of code generated, number of AI prompts or percentages of AI-written code.</p>
+<p>These are activity metrics, not necessarily outcome metrics.</p>
+<p>A useful productivity framework measures complete delivery.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Recommended metric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delivery</td>
+<td>Lead time from approved requirement to release</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>Completed valuable work per period</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>Time waiting for review</td>
+</tr>
+<tr>
+<td>Quality</td>
+<td>Escaped defects and regression rate</td>
+</tr>
+<tr>
+<td>Stability</td>
+<td>Change failure rate</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Time to restore service</td>
+</tr>
+<tr>
+<td>Maintainability</td>
+<td>Rework and complexity trends</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Human effort plus AI and infrastructure costs</td>
+</tr>
+</tbody>
+</table>
+<h3>25.1 End-to-end productivity calculator</h3>
+<div class="diagram calculator left" id="productivity"><b>AI development productivity model</b><p>Before AI: 40.0 h; After AI: 33.0 h; Net time reduction: 17.5%.</p><p>Original coding time: 16 h; Other engineering work: 24 h; AI coding acceleration: 4×; Additional review and rework: 5 h.</p></div>
+<p>With the default assumptions, AI makes coding four times faster, yet the total effort decreases from 40 hours to 33 hours—a reduction of only 17.5%.</p>
+<p>This demonstrates why coding acceleration and engineering productivity must be measured separately.</p>
+<h2>26. Organizing engineering teams around AI</h2>
+<p>Engineering leaders should provide an environment in which developers can safely leverage AI.</p>
+<p>The organization needs shared standards, approved tooling, repository documentation, automated testing, clear ownership and appropriately delegated review authority.</p>
+<p>A practical allocation of responsibilities is:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product owner / business specialist</td>
+<td>Define business objectives</td>
+</tr>
+<tr>
+<td>Technical lead</td>
+<td>Architecture and technical constraints</td>
+</tr>
+<tr>
+<td>Developer</td>
+<td>Direct AI and own implementation</td>
+</tr>
+<tr>
+<td>Primary reviewer</td>
+<td>Verify correctness and integration</td>
+</tr>
+<tr>
+<td>Domain reviewer</td>
+<td>Review specialized business behavior</td>
+</tr>
+<tr>
+<td>Coding agent</td>
+<td>Research and implementation</td>
+</tr>
+<tr>
+<td>Verification agent</td>
+<td>Test generation and failure analysis</td>
+</tr>
+<tr>
+<td>CI/CD pipeline</td>
+<td>Enforce objective quality gates</td>
+</tr>
+</tbody>
+</table>
+<p>The key organizational change is to avoid using senior engineers as the mandatory reviewers of every generated line of code.</p>
+<p>Instead, teams should distribute responsibility while strengthening automated verification and shared engineering standards.</p>
+<hr>
+<h1 id="part-11">Part XI — Ethical and Professional Responsibility</h1>
+<h2>27. Responsible use of AI-generated code</h2>
+<p>The book also considers intellectual property, transparency, fairness and responsible AI usage.</p>
+<p>In an enterprise context, these topics translate into practical governance requirements.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Governance consideration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intellectual property</td>
+<td>Review licensing and provenance concerns</td>
+</tr>
+<tr>
+<td>Confidentiality</td>
+<td>Restrict disclosure of proprietary information</td>
+</tr>
+<tr>
+<td>Transparency</td>
+<td>Follow organizational AI-use disclosure policies</td>
+</tr>
+<tr>
+<td>Accountability</td>
+<td>Assign human ownership of production changes</td>
+</tr>
+<tr>
+<td>Data privacy</td>
+<td>Minimize unnecessary sensitive-data exposure</td>
+</tr>
+<tr>
+<td>Fairness</td>
+<td>Test relevant systems for discriminatory behavior</td>
+</tr>
+<tr>
+<td>Auditability</td>
+<td>Preserve requirements, decisions and approval evidence</td>
+</tr>
+</tbody>
+</table>
+<p>AI should not become a way to bypass existing organizational controls.</p>
+<p>This is particularly important in financial institutions, where confidentiality, operational stability and regulatory obligations may be more important than maximizing development speed.</p>
+<h2>28. The risk of cognitive dependency</h2>
+<p>Heavy reliance on AI may weaken engineering skills if developers no longer practice reasoning, debugging and architectural design independently.</p>
+<p>There is a difference between delegating implementation and delegating understanding.</p>
+<p>A developer who understands a problem and uses AI to implement the solution is leveraging expertise.</p>
+<p>A developer who does not understand the problem and accepts whatever AI generates is transferring responsibility without establishing control.</p>
+<p>Organizations should encourage developers to explain their implementations, participate in reviews and develop domain expertise.</p>
+<hr/>
+<h1 id="part-12">Part XII — Practical Application to Electronic Trading Development</h1>
+<p>The following section is my supplementary application of the book's ideas to an enterprise equity algorithm development team. It is not a case study from the original book.</p>
+<h2>29. Risk-based classification of AI development tasks</h2>
+<p>Not every engineering task requires the same level of supervision.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Risk</th>
+<th>Appropriate AI autonomy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Documentation</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Test data generation</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Log analysis</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Internal research tools</td>
+<td>Low–medium</td>
+<td>High within isolated environments</td>
+</tr>
+<tr>
+<td>Utility functions</td>
+<td>Medium</td>
+<td>Moderate–high</td>
+</tr>
+<tr>
+<td>Standard bug fixes</td>
+<td>Medium</td>
+<td>Moderate</td>
+</tr>
+<tr>
+<td>Algorithm parameter changes</td>
+<td>Medium–high</td>
+<td>Controlled</td>
+</tr>
+<tr>
+<td>Execution logic redesign</td>
+<td>High</td>
+<td>Human-approved specification</td>
+</tr>
+<tr>
+<td>Order-state management</td>
+<td>High</td>
+<td>Independent verification</td>
+</tr>
+<tr>
+<td>Exchange connectivity</td>
+<td>Very high</td>
+<td>Strictly controlled</td>
+</tr>
+<tr>
+<td>Risk-control logic</td>
+<td>Very high</td>
+<td>Rigorous review and validation</td>
+</tr>
+</tbody>
+</table>
+<div class="diagram"><small>Business risk ↑</small><div class="columns two matrix"><div style="background:#f9f0df"><b>Human-led</b><br/>Risk controls<br/>Exchange logic<br/>State management</div><div style="background:#fae9e9"><b>Strict verification</b><br/>Large refactors<br/>Complex algorithms<br/>Core architecture</div><div style="background:#e5f3ec"><b>Delegate freely</b><br/>Documentation<br/>Log analysis</div><div style="background:#e7effa"><b>Agent-assisted</b><br/>Internal tools<br/>Simulation utilities<br/>Test generation</div></div><div class="ends"><span>Low</span><span>High</span></div>Potential AI leverage →<small>Illustrative risk-versus-leverage matrix for engineering task delegation.</small></div>
+<h2>30. Example: AI-assisted VWAP architecture redesign</h2>
+<p>Consider a project to unify aggressive execution, lit posting and dark liquidity management.</p>
+<h3>Step 1 — Existing architecture investigation</h3>
+<p>Ask the coding agent to identify the current execution flows, quantity calculations, order lifecycle, outstanding exposure, volume curve dependencies and order amendment behavior.</p>
+<p>No implementation changes are permitted during this phase.</p>
+<h3>Step 2 — Define the architectural problem</h3>
+<div class="diagram"><b>Illustrative existing architecture</b><div class="node">VWAP parent order</div>↓<div class="columns three"><div class="node">Take<br/>Local rules<br/>↓<br/>Local budget</div><div class="node">Lit posting<br/>Local rules<br/>↓<br/>Local budget</div><div class="node">Dark / Mix<br/>Local rules<br/>↓<br/>Local budget</div></div>↓<div class="node">Aggregate order exposure</div><small>Potential problem: independent calculations make aggregate behavior difficult to reason about.</small><hr/><b>Candidate unified architecture</b><div class="node">VWAP parent order</div>↓<div class="node accent">Unified budget manager<br/>Global limit · Outstanding exposure · Pending exposure</div>↓<div class="columns three"><div class="node">Take<br/>Allocated budget</div><div class="node">Lit posting<br/>Allocated budget</div><div class="node">Dark / Mix<br/>Allocated budget</div></div>↓<div class="node">Controlled aggregate exposure</div></div>
+<p>The agent should evaluate whether this architecture actually reduces complexity, rather than assume that centralization is automatically preferable.</p>
+<h3>Step 3 — Define acceptance criteria</h3>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution below mandatory minimum</td>
+<td>Trigger appropriate catch-up behavior</td>
+</tr>
+<tr>
+<td>Exposure near global maximum</td>
+<td>Restrict new child orders</td>
+</tr>
+<tr>
+<td>Pending cancellation</td>
+<td>Retain exposure until release is established</td>
+</tr>
+<tr>
+<td>Partial fill</td>
+<td>Update executed and outstanding quantities consistently</td>
+</tr>
+<tr>
+<td>Order amendment</td>
+<td>Recalculate budget according to approved rules</td>
+</tr>
+<tr>
+<td>Sudden volume increase</td>
+<td>Adapt without uncontrolled exposure</td>
+</tr>
+<tr>
+<td>Dark order fill</td>
+<td>Update remaining capacity</td>
+</tr>
+<tr>
+<td>Exchange rejection</td>
+<td>Reconcile reserved exposure correctly</td>
+</tr>
+</tbody>
+</table>
+<h3>Step 4 — Compare architecture alternatives</h3>
+<p>Before implementing the unified budget, ask the AI to evaluate multiple approaches.</p>
+<table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Advantage</th>
+<th>Potential problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maintain separate budgets</td>
+<td>Minimal architectural change</td>
+<td>Continued coordination complexity</td>
+</tr>
+<tr>
+<td>Shared global budget</td>
+<td>Explicit aggregate control</td>
+<td>Centralized dependency</td>
+</tr>
+<tr>
+<td>Dynamic volume buckets</td>
+<td>Flexible allocation model</td>
+<td>Bucket lifecycle complexity</td>
+</tr>
+<tr>
+<td>Hybrid budget architecture</td>
+<td>Incremental migration</td>
+<td>Potential duplication during transition</td>
+</tr>
+</tbody>
+</table>
+<p>The technical lead then selects the architecture based on verified system requirements, migration risk and maintainability.</p>
+<h3>Step 5 — Implement and validate incrementally</h3>
+<p>The first implementation should ideally preserve current externally observable behavior.</p>
+<p>Subsequent modifications can introduce new allocation policies after the underlying accounting mechanism has been independently validated.</p>
+<p>Historical replay and simulation are valuable because a normal unit test may not reproduce complex sequences of fills, cancellations and amendments.</p>
+<hr>
+<h1 id="part-13">Part XIII — A Recommended AI-Native SDLC</h1>
+<h2>31. Complete development lifecycle</h2>
+<p>Based on the book's main ideas and the additional engineering frameworks above, I would recommend the following lifecycle for an established development team.</p>
+<div class="diagram left"><div class="step"><b>Jira ticket / business request</b><br/>Human defines the business problem</div><div class="step"><b>AI investigation</b><br/>Repository research, existing behavior, dependencies</div><div class="step"><b>Technical specification</b><br/>Human and AI clarify target behavior</div><div class="step"><b>Design and implementation plan</b><br/>Technical owner reviews architecture and risks</div><div class="step"><b>Test design</b><br/>Define independent acceptance criteria</div><div class="step"><b>Agent-assisted implementation</b><br/>Small, isolated, reviewable changes</div><div class="step"><b>Automated verification</b><br/>CI, regression, security and performance checks</div><div class="step"><b>Pull request review</b><br/>Human ownership and specialized review</div><div class="step"><b>Controlled release</b><br/>Deployment gates and rollback readiness</div><div class="step"><b>Production feedback</b><br/>Monitoring, learning and documentation</div></div>
+<p>Not every stage requires a meeting or a separate approval.</p>
+<p>Many stages can be handled asynchronously through Jira, repository documentation, automated pipelines and pull-request comments.</p>
+<p>This is how AI can improve engineering throughput without necessarily increasing meeting frequency.</p>
+<h2>32. Definition of Done for AI-generated changes</h2>
+<div class="diagram calculator left" id="checklist"><b>Engineering readiness checklist</b><h3>Requirements and design</h3><label class="check"><input type="checkbox"/>Approved requirements are explicit</label><label class="check"><input type="checkbox"/>Business constraints and invariants are defined</label><label class="check"><input type="checkbox"/>Architecture is appropriate for the task</label><h3>Implementation</h3><label class="check"><input type="checkbox"/>Developer understands the generated code</label><label class="check"><input type="checkbox"/>Changes are limited to the intended scope</label><label class="check"><input type="checkbox"/>No unnecessary dependencies or abstractions</label><h3>Verification</h3><label class="check"><input type="checkbox"/>Independent acceptance criteria are satisfied</label><label class="check"><input type="checkbox"/>Unit and integration tests pass</label><label class="check"><input type="checkbox"/>Relevant edge cases and regression scenarios pass</label><label class="check"><input type="checkbox"/>Security and performance risks are evaluated</label><h3>Integration and operations</h3><label class="check"><input type="checkbox"/>Code review is complete</label><label class="check"><input type="checkbox"/>Operational monitoring is adequate</label><label class="check"><input type="checkbox"/>Documentation is updated</label><label class="check"><input type="checkbox"/>Rollback approach is understood</label></div>
+<p>This checklist can be incorporated into the team's pull-request template or adapted according to task risk.</p>
+<hr/>
+<h1 id="part-14">Part XIV — Critical Analysis of the Book</h1>
+<h2>33. The strengths of Beyond Vibe Coding</h2>
+<p>The book's main strength is that it treats AI development as a software engineering problem rather than simply a prompting problem.</p>
+<p>It connects AI adoption with established principles of architecture, debugging, testing, maintainability, security and professional responsibility.</p>
+<p>This makes its central ideas more durable than instructions focused on individual AI products.</p>
+<p>Specific tools and models will change. The need to define correctness, control complexity and understand software behavior will remain.</p>
+<h2>34. Limitations and unresolved questions</h2>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Critical assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The 70% problem</td>
+<td>Useful conceptual model, but not a universal quantitative law</td>
+</tr>
+<tr>
+<td>Rapidly changing tools</td>
+<td>Product-specific guidance can become outdated</td>
+</tr>
+<tr>
+<td>Human review</td>
+<td>Reviewing every generated line may become a scalability bottleneck</td>
+</tr>
+<tr>
+<td>AI-generated tests</td>
+<td>Passing tests cannot establish correctness if specifications are wrong</td>
+</tr>
+<tr>
+<td>Multi-agent collaboration</td>
+<td>Additional agents introduce coordination and integration overhead</td>
+</tr>
+<tr>
+<td>Enterprise governance</td>
+<td>Specific institutions need additional security and compliance controls</td>
+</tr>
+<tr>
+<td>Legacy systems</td>
+<td>Implicit business behavior remains difficult to communicate</td>
+</tr>
+<tr>
+<td>Productivity</td>
+<td>Improvements must be measured at the complete delivery level</td>
+</tr>
+</tbody>
+</table>
+<p>The book was published in August 2025. Since then, Osmani has continued to explore these issues, including a later discussion of an 80% problem in agentic coding and the growing verification bottleneck.</p>
+<p>The exact percentage is less important than the persistence of the last-mile problem: increasingly capable models can generate more sophisticated implementations without necessarily eliminating the need for engineering judgment.</p>
+<h2>35. The evolution from vibe coding to AI-native engineering</h2>
+<p>A useful conceptual maturity model is:</p>
+<div class="diagram left"><b>Level 1 — AI-assisted coding</b><div class="track"><i style="width:20%"></i></div><p>Individual developers use autocomplete and chat.</p><b>Level 2 — Structured AI workflows</b><div class="track"><i style="width:40%"></i></div><p>Teams use clear prompts, context and incremental implementation.</p><b>Level 3 — Spec-driven engineering</b><div class="track"><i style="width:60%"></i></div><p>Specifications, plans and acceptance criteria guide agents.</p><b>Level 4 — Agentic engineering</b><div class="track"><i style="width:80%"></i></div><p>Agents execute bounded tasks with automated feedback.</p><b>Level 5 — AI-native SDLC</b><div class="track"><i style="width:100%"></i></div><p>The complete lifecycle is designed for controlled human-AI collaboration.</p></div>
+<p>This is my proposed maturity model rather than a formal model presented in the book.</p>
+<p>For an established engineering organization, moving from Level 2 to Level 3 may provide more reliable immediate value than attempting to jump directly to fully autonomous Level 5 workflows.</p>
+<p>Specifications, context quality and verification infrastructure are prerequisites for effective autonomy.</p>
+<hr/>
+<h1 id="part-15">Part XV — Long-Term Learning and Knowledge Retention</h1>
+<h2>36. Essential concepts to remember</h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Core lesson</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vibe coding</td>
+<td>Effective for exploration, insufficient by itself for production</td>
+</tr>
+<tr>
+<td>Intent-driven development</td>
+<td>Describe objectives, not only implementation steps</td>
+</tr>
+<tr>
+<td>Context engineering</td>
+<td>Give AI the relevant system knowledge</td>
+</tr>
+<tr>
+<td>The 70% problem</td>
+<td>Initial implementation is not production readiness</td>
+</tr>
+<tr>
+<td>Spec-driven development</td>
+<td>Establish correctness before coding</td>
+</tr>
+<tr>
+<td>Human ownership</td>
+<td>Engineers remain responsible for generated code</td>
+</tr>
+<tr>
+<td>Independent verification</td>
+<td>Test against requirements, not AI assumptions</td>
+</tr>
+<tr>
+<td>Incremental implementation</td>
+<td>Small changes reduce risk and review complexity</td>
+</tr>
+<tr>
+<td>Agent isolation</td>
+<td>Control permissions and concurrent modifications</td>
+</tr>
+<tr>
+<td>Technical debt</td>
+<td>Generation speed can accelerate complexity</td>
+</tr>
+<tr>
+<td>Verification bottleneck</td>
+<td>Engineering throughput is limited by quality assurance capacity</td>
+</tr>
+<tr>
+<td>AI-native SDLC</td>
+<td>Redesign the workflow, not just the coding step</td>
+</tr>
+</tbody>
+</table>
+<h2>37. Study flashcards</h2>
+<div class="diagram calculator" id="flashcards"><details><summary>What is the fundamental difference between vibe coding and AI-assisted engineering?</summary><p>Vibe coding prioritizes rapid exploratory implementation. AI-assisted engineering prioritizes reliable outcomes through explicit requirements, architecture, verification and ownership.</p></details><details><summary>What is the 70% problem?</summary><p>AI may generate much of an initial implementation rapidly, while the remaining integration, edge cases and production-readiness work require disproportionate effort.</p></details><details><summary>Why is context engineering important?</summary><p>The agent must understand relevant business rules, architectural conventions, code dependencies and constraints to generate appropriate implementations.</p></details><details><summary>Why should specifications precede implementation?</summary><p>They establish expected behavior and acceptance criteria before the agent makes implementation decisions.</p></details><details><summary>Why can AI-generated tests be misleading?</summary><p>The tests and implementation may share the same incorrect assumptions.</p></details><details><summary>What is an invariant?</summary><p>A mathematical or logical condition that must remain true across relevant system states and events.</p></details><details><summary>Why does more AI-generated code not necessarily increase productivity?</summary><p>Specification, review, testing, integration or deployment may become the limiting bottleneck.</p></details><details><summary>What is the advantage of small commits?</summary><p>They improve reviewability, debugging, traceability, incremental validation and rollback.</p></details><details><summary>When should autonomous agents be used cautiously?</summary><p>When requirements are ambiguous, components are tightly coupled, or mistakes have serious security, financial or operational consequences.</p></details><details><summary>What becomes more valuable in the AI era?</summary><p>Domain expertise, architecture, system design, debugging, verification, communication and engineering judgment.</p></details></div>
+<h2>38. Recommended four-week study and implementation plan</h2>
+<table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Learning objective</th>
+<th>Practical exercise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Week 1</td>
+<td>Prompt and context engineering</td>
+<td>Create repository-level agent instructions</td>
+</tr>
+<tr>
+<td>Week 2</td>
+<td>Specification and planning</td>
+<td>Convert an existing Jira ticket into an approved specification</td>
+</tr>
+<tr>
+<td>Week 3</td>
+<td>Testing and verification</td>
+<td>Use independent agents for implementation and test design</td>
+</tr>
+<tr>
+<td>Week 4</td>
+<td>Agentic development management</td>
+<td>Measure end-to-end productivity and identify bottlenecks</td>
+</tr>
+</tbody>
+</table>
+<p>The purpose of the study plan is not merely to learn prompting techniques. It is to convert the book's concepts into an operational engineering methodology.</p>
+<h2>39. Supplementary reading</h2>
+<p>The following articles by Addy Osmani are particularly useful for studying the underlying methodology. Some were published after the book and should be treated as supplementary material.</p>
+<p><strong><a href="https://addyo.substack.com/p/the-70-problem-hard-truths-about">The 70% Problem: Hard Truths About AI-Assisted Coding</a></strong></p>
+<p>Understanding why initial code generation is easier than delivering complete, reliable software.</p>
+<p><strong><a href="https://addyo.substack.com/p/beyond-the-70-maximizing-the-human">Beyond the 70%: Maximizing the Human 30%</a></strong></p>
+<p>Understanding how engineering experience and domain knowledge complement AI.</p>
+<p><strong><a href="https://addyo.substack.com/p/my-llm-coding-workflow-going-into">My LLM Coding Workflow Going Into 2026</a></strong></p>
+<p>A practical workflow for incorporating AI into professional software development.</p>
+<p><strong><a href="https://addyo.substack.com/p/how-to-write-a-good-spec-for-ai-agents">How to Write a Good Spec for AI Agents</a></strong></p>
+<p>How to structure specifications and persistent requirements for agentic development.</p>
+<p><strong><a href="https://addyo.substack.com/p/the-80-problem-in-agentic-coding">The 80% Problem in Agentic Coding</a></strong></p>
+<p>A later examination of autonomous agents and the remaining verification challenges.</p>
+<hr/>
+<h1 id="part-16">Final Summary</h1>
+<h2>40. The most important takeaway</h2>
+<p>The central lesson of <em>Beyond Vibe Coding</em> is that AI makes implementation easier, but software engineering remains the discipline of managing complexity, establishing correctness and delivering reliable systems.</p>
+<p>For your electronic trading algorithm development team, I would prioritize five initiatives:</p>
+<ol>
+<li><strong>Repository-level context engineering:</strong> Document architecture, business rules, coding conventions and critical invariants so agents can investigate the codebase reliably.</li>
+<li><strong>Spec-driven development:</strong> Establish a lightweight specification and implementation-plan process for complex Jira tickets.</li>
+<li><strong>Independent verification:</strong> Separate implementation from test design and technical review, particularly for execution and risk-management logic.</li>
+<li><strong>Risk-based agent autonomy:</strong> Delegate low-risk tasks extensively while retaining stricter human controls for mission-critical changes.</li>
+<li><strong>End-to-end productivity measurement:</strong> Evaluate lead time, review capacity, rework and production quality rather than the amount of code AI generates.</li>
+</ol>
+<p>These initiatives fit particularly well with your work on VWAP architecture simplification, existing codebase investigation, pull-request reviewer distribution and agent-assisted development.</p>
+<p>The ultimate objective should not be to build a team that uses AI to write as much code as possible. It should be to build a team that uses AI to deliver <strong>simpler, more reliable and more maintainable software with less human effort.</strong></p>
+<p>That is the fundamental difference between vibe coding and AI-native software engineering.</p>
+</hr></hr></hr></main><script>const $=id=>document.getElementById(id);function sliders(id,defs,render,heading){const el=$(id);el.innerHTML=`<b>${heading}</b><div class="results"></div>`+defs.map(([n,v,min,max,step,u])=>`<label>${n}<output>${v}${u}</output><input type="range" min="${min}" max="${max}" step="${step}" value="${v}"></label>`).join('');const inputs=[...el.querySelectorAll('input')];function update(){let vals=inputs.map((x,i)=>{x.previousElementSibling.value=x.value+defs[i][5];return +x.value});el.querySelector('.results').innerHTML=render(...vals)}inputs.forEach(x=>x.addEventListener('input',update));update();return {el,inputs,update}}
+function bar(v,c,max){return '<div class="bar">'+v.map((x,i)=>`<span style="width:${x/max*100}%;background:${c[i]}"></span>`).join('')+'</div>'}const colors=['#3979bd','#389782','#d79b40','#cbd5e1'];const b=sliders('budget',[['Maximum budget',10000,1000,20000,500,''],['Executed quantity',4000,0,15000,500,''],['Live orders',3000,0,10000,500,''],['Pending exposure',1000,0,5000,500,'']],(m,e,l,p)=>{let used=e+l+p,f=Math.max(0,m-used);return `<div class="columns two"><div>Available capacity<div class="stat">${f.toLocaleString()}</div>shares</div><div>${used>m?'Budget exceeded':'Invariant satisfied'}<div class="stat">${(used/m*100).toFixed(1)}%</div>Budget utilized</div></div>${bar([e,l,p,f],colors,Math.max(m,used))}<div class="legend">Executed · Live · Pending · Available</div><small>${used>m?'Exposure exceeds the current budget by '+(used-m).toLocaleString()+' shares. The system must apply its defined remediation policy.':'The combined exposure remains within the permitted budget.'}</small>`},'Execution budget');let reset=document.createElement('button');reset.textContent='Reset example';reset.onclick=()=>{b.inputs.forEach((x,i)=>x.value=[10000,4000,3000,1000][i]);b.update()};b.el.append(reset);
+sliders('amdahl',[['Runtime affected',20,1,99,1,'%'],['Component speedup',5,1,20,1,'×']],(p,s)=>`<small>Amdahl's law illustrates why optimizing the correct component matters.</small><div class="columns two"><div>Local improvement<div class="stat">${s}×</div></div><div>Overall system speedup<div class="stat">${(1/(1-p/100+p/100/s)).toFixed(2)}×</div></div></div>Before optimization${bar([100-p,p],['#8795a7','#3979bd'],100)}After optimization${bar([100-p,p/s],['#8795a7','#3979bd'],100)}<small>Even a dramatic improvement in a small component may produce only a modest improvement in total system performance.</small>`,'Performance optimization calculator');
+sliders('productivity',[['Original coding time',16,1,60,1,' h'],['Other engineering work',24,0,60,1,' h'],['AI coding acceleration',4,1,10,.5,'×'],['Additional review and rework',5,0,40,1,' h']],(c,o,a,r)=>{let before=c+o,after=c/a+o+r,m=Math.max(before,after);return `<div class="columns two"><div>Before AI<div class="stat">${before.toFixed(1)} h</div></div><div>After AI<div class="stat">${after.toFixed(1)} h</div></div></div>Net time reduction <b>${((1-after/before)*100).toFixed(1)}%</b><br>Original workflow${bar([c,o,0],['#3979bd','#9ba8b7','#d79b40'],m)}AI-assisted workflow${bar([c/a,o,r],['#3979bd','#9ba8b7','#d79b40'],m)}<div class="legend">Coding · Other engineering work · Additional review</div><small>This is an illustrative effort model. It excludes concurrency, queueing effects, monetary costs and changes in delivered quality.</small>`},'AI development productivity model');
+const groups=[['Requirements and design',['Approved requirements are explicit','Business constraints and invariants are defined','Architecture is appropriate for the task']],['Implementation',['Developer understands the generated code','Changes are limited to the intended scope','No unnecessary dependencies or abstractions']],['Verification',['Independent acceptance criteria are satisfied','Unit and integration tests pass','Relevant edge cases and regression scenarios pass','Security and performance risks are evaluated']],['Integration and operations',['Code review is complete','Operational monitoring is adequate','Documentation is updated','Rollback approach is understood']]];const cl=$('checklist');cl.innerHTML='<b>Engineering readiness checklist</b> <span id="count"></span><div class="track"><i id="progress"></i></div>'+groups.map(([name,items])=>`<h3>${name}</h3>`+items.map(x=>`<label class="check"><input type="checkbox">${x}</label>`).join('')).join('')+'<button id="copycheck">Copy checklist</button><button id="resetcheck">Reset</button>';const checks=[...cl.querySelectorAll('input')];function updatecheck(){let n=checks.filter(x=>x.checked).length;$('count').textContent=n+'/'+checks.length;$('progress').style.width=n/checks.length*100+'%'}checks.forEach(x=>x.onchange=updatecheck);updatecheck();$('resetcheck').onclick=()=>{checks.forEach(x=>x.checked=false);updatecheck()};$('copycheck').onclick=async()=>{let i=0;let text=groups.map(([n,it])=>n+'\n'+it.map(x=>'- ['+(checks[i++].checked?'x':' ')+'] '+x).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(text)}catch{let t=document.createElement('textarea');t.value=text;cl.append(t);t.select();document.execCommand('copy');t.remove()}};
+const cards=[['What is the fundamental difference between vibe coding and AI-assisted engineering?','Vibe coding prioritizes rapid exploratory implementation. AI-assisted engineering prioritizes reliable outcomes through explicit requirements, architecture, verification and ownership.'],['What is the 70% problem?','AI may generate much of an initial implementation rapidly, while the remaining integration, edge cases and production-readiness work require disproportionate effort.'],['Why is context engineering important?','The agent must understand relevant business rules, architectural conventions, code dependencies and constraints to generate appropriate implementations.'],['Why should specifications precede implementation?','They establish expected behavior and acceptance criteria before the agent makes implementation decisions.'],['Why can AI-generated tests be misleading?','The tests and implementation may share the same incorrect assumptions.'],['What is an invariant?','A mathematical or logical condition that must remain true across relevant system states and events.'],['Why does more AI-generated code not necessarily increase productivity?','Specification, review, testing, integration or deployment may become the limiting bottleneck.'],['What is the advantage of small commits?','They improve reviewability, debugging, traceability, incremental validation and rollback.'],['When should autonomous agents be used cautiously?','When requirements are ambiguous, components are tightly coupled, or mistakes have serious security, financial or operational consequences.'],['What becomes more valuable in the AI era?','Domain expertise, architecture, system design, debugging, verification, communication and engineering judgment.']];let fi=0,rev=false;function flash(){ $('flashcards').innerHTML=`<small>Flashcard ${fi+1} of ${cards.length} — ${rev?'Answer':'Question'}</small><div class="track"><i style="width:${(fi+1)/cards.length*100}%"></i></div><div class="flash" id="flashface">${cards[fi][rev?1:0]}</div><small>Tap to ${rev?'see question':'reveal answer'}</small><button id="prev" ${fi===0?'disabled':''}>Previous</button><button id="flip">Flip</button><button id="next">${fi===cards.length-1?'Restart':'Next'}</button>`; $('flashface').onclick=$('flip').onclick=()=>{rev=!rev;flash()};$('prev').onclick=()=>{fi=Math.max(0,fi-1);rev=false;flash()};$('next').onclick=()=>{fi=(fi+1)%cards.length;rev=false;flash()}}flash();</script></body></html>
