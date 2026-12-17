@@ -1,0 +1,1649 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VWAP自動リスケジュール仕様検討 — Reset / No-Reset・I Would 詳細技術ノート</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:#243244;background:#f4f7fa}main{max-width:1040px;margin:auto;background:white;padding:45px 55px 70px}h1{font-size:clamp(25px,4vw,38px);line-height:1.35;color:#172e50;margin:0 0 28px}h2{font-size:24px;color:#173b65;margin-top:40px;line-height:1.45;scroll-margin-top:20px}h3{font-size:18px;margin-top:28px;color:#24496c;line-height:1.5}p{margin:12px 0}strong{color:#16385c}hr{border:0;border-top:1px solid #d7e0ea;margin:38px 0}nav{background:#f4f7fa;border:1px solid #d9e4ee;border-radius:9px;padding:12px 22px;margin:24px 0}nav h2{font-size:19px;margin:0}nav ol{columns:2;margin:6px 0;padding-left:25px}nav li{break-inside:avoid;margin:4px 0}a{color:#225e9b;text-decoration:none}a:hover{text-decoration:underline}table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px}thead{background:#eaf1f8}th,td{border:1px solid #d5dfea;padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#f8fafc}blockquote{border-left:4px solid #4282b9;background:#f1f6fb;padding:10px 18px;margin:16px 0}figure,.panel{border:1px solid #d6e0e9;border-radius:8px;padding:18px;margin:20px 0;background:#fff}figcaption{font-weight:700;color:#173b65;margin-bottom:8px}figcaption:empty{display:none}figure svg{display:block;width:100%;max-width:680px;margin:10px auto;overflow:visible}small,sup{color:#586b80;font-size:.86em}figure small{display:block}math[display=block]{display:block;margin:18px auto;overflow-x:auto}.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;justify-content:center}.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}.flow{text-align:center;max-width:700px;margin:auto}.node{border:1px solid #c7d9e8;background:#f5f8fc;border-radius:6px;padding:10px 15px}.arrow{color:#5c7d99;font-weight:bold}.compare{display:flex;gap:12px;flex-wrap:wrap;text-align:center}.compare>div{flex:1;min-width:105px;border:1px solid #d7e3ef;border-radius:6px;background:#f7fafd;padding:12px}.book{display:grid;grid-template-columns:50px 1fr 74px;gap:10px;align-items:center}.book b,.stack b{display:block;height:16px;border-radius:3px}.stack{display:flex;background:#e5e7eb;height:22px;border-radius:4px;overflow:hidden}.stack b{height:22px;border-radius:0}label{display:block}input[type=range]{width:100%;accent-color:#2563eb}output{float:right;font-weight:bold}progress{width:100%;accent-color:#0d9488}.task{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #e3e9f0;padding:10px 0}.task input{margin-top:7px;accent-color:#0d9488}.task:has(input:checked) span{opacity:.6;text-decoration:line-through}@media(max-width:650px){main{padding:22px 17px}nav ol{columns:1}table{display:block;overflow-x:auto}th,td{min-width:90px;padding:8px}figure{padding:12px}}@media print{body{background:white}main{padding:0;max-width:none}figure,table{break-inside:avoid}h2,h3{break-after:avoid}nav ol{columns:2}}</style></head><body><main><h1>VWAP自動リスケジュール仕様検討 — Reset / No-Reset・I Would 詳細技術ノート</h1><nav aria-label="目次"><h2>目次</h2><ol><li><a href="#executive-summary">Executive Summary</a></li><li><a href="#reset-no-resetの基本概念">Reset / No-Resetの基本概念</a></li><li><a href="#i-would-現行仕様と設計上の問題">I Would —
+現行仕様と設計上の問題</a></li><li><a href="#i-would-reset-cooldownの追加">I Would Reset —
+Cooldownの追加</a></li><li><a href="#i-would-order-execution-logic">I Would — Order Execution
+Logic</a></li><li><a href="#i-wouldと通常postingのbudget-competition">I
+Wouldと通常PostingのBudget Competition</a></li><li><a href="#reset-no-reset判定の基本方針">Reset /
+No-Reset判定の基本方針</a></li><li><a href="#quantity-amend">Quantity Amend</a></li><li><a href="#limit-price-amend-max-volume-amend">Limit Price Amend / Max
+Volume Amend</a></li><li><a href="#limit-away-reschedule">Limit Away Reschedule</a></li><li><a href="#passive-vwap">Passive VWAP</a></li><li><a href="#fls-bls-vc切替時のreschedule">FLS / BLS /
+VC切替時のReschedule</a></li><li><a href="#stop-trail系機能">Stop / Trail系機能</a></li><li><a href="#manual-execution-pause-resume">Manual Execution / Pause
+&amp; Resume</a></li><li><a href="#delayed-open-auction-participation">Delayed Open / Auction
+Participation</a></li><li><a href="#その他の自動機能およびlegacy機能">その他の自動機能およびLegacy機能</a></li><li><a href="#consolidated-reset-policy-matrix">Consolidated Reset Policy
+Matrix</a></li><li><a href="#required-data-analysis">Required Data Analysis</a></li><li><a href="#additional-experiments-技術的な追加提案">Additional
+Experiments — 技術的な追加提案</a></li><li><a href="#release-plan-action-items">Release Plan &amp; Action
+Items</a></li><li><a href="#technical-assessment-全体設計に関する考察">Technical
+Assessment — 全体設計に関する考察</a></li><li><a href="#final-conclusion">Final Conclusion</a></li></ol></nav><p><strong>テーマ：VWAP Auto Reschedule / Reset &amp; No-Reset / I Would
+Execution</strong></p>
+<p>本資料は、自動リスケジュール仕様に関する技術検討会議の内容を、現行仕様、変更予定の仕様、設計上の課題、判断基準、未決事項および今後の対応に分けて整理したものである。</p>
+<p>会議中の議論と決定事項を区別し、今後の仕様確定および実装時に参照できる技術メモとして構成する。</p>
+<p>※文字起こし上の「I Wood」「アイウッド」は <strong>I
+Would</strong>、「ミクサーヘッド」は <strong>Mix
+Ahead</strong>、「記憶」は <strong>No-Reset</strong>
+として整理する。一部の機能名・数値については、正式仕様の確認が必要である。</p>
+<hr>
+<h2 id="executive-summary">1. Executive Summary</h2>
+<p>今回の会議では、VWAPにおけるリスケジュール発生時に、既存の執行進捗を維持するか、実際の約定数量を起点としてスケジュールを再構築するかについて、機能別の検討を行った。</p>
+<p>主要な論点は以下のとおり。</p>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>論点</th>
+<th>検討結果・方向性</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I Wouldによる大幅Ahead</td>
+<td>現行および変更予定のReset条件では、約定機会を十分に活用できない可能性がある</td>
+</tr>
+<tr class="even">
+<td>I WouldのReset閾値</td>
+<td>Mix Ahead分を考慮した閾値への変更を検討中</td>
+</tr>
+<tr class="odd">
+<td>Resetまでの待機時間</td>
+<td>3分間の待機を追加する案。ただし定量的根拠はない</td>
+</tr>
+<tr class="even">
+<td>大幅Behind</td>
+<td>過度なCatch-upおよびMarket Impactを防ぐため、原則Resetの方向</td>
+</tr>
+<tr class="odd">
+<td>小幅Ahead / Behind</td>
+<td>原則No-Reset</td>
+</tr>
+<tr class="even">
+<td>Quantity Amend</td>
+<td>Amend前後の数量比率分布を分析して閾値を決定する</td>
+</tr>
+<tr class="odd">
+<td>Limit / Max Volume Amend</td>
+<td>Amend時点のBehind幅に基づく判定を検討する</td>
+</tr>
+<tr class="even">
+<td>FLS / BLS切替</td>
+<td>小幅はNo-Reset、大幅はResetを基本方針として検討</td>
+</tr>
+<tr class="odd">
+<td>Stop / Trail系</td>
+<td>スケジュールを無視する執行のため、原則Reset</td>
+</tr>
+<tr class="even">
+<td>Manual Execution / Pause &amp; Resume</td>
+<td>操作意図や進捗乖離に応じた扱いを追加検討</td>
+</tr>
+<tr class="odd">
+<td>Delayed Open</td>
+<td>取引不能時間帯の進捗を記憶しないResetが合理的</td>
+</tr>
+<tr class="even">
+<td>未使用・低頻度機能</td>
+<td>調査・改修工数を最小化し、廃止も検討</td>
+</tr>
+</tbody>
+</table>
+<p>今回の議論における最も重要な点は、ResetとNo-Resetを単なるスケジュール計算方式の違いとして扱うのではなく、以下の三つの観点から設計する必要があるということである。</p>
+<div class="panel">
+<p><strong>Execution Opportunity</strong></p>
+<p>顧客が意図した有利な価格での約定機会を最大限に活用する。</p>
+<p><strong>Market Impact Control</strong></p>
+<p>過去の未達進捗を一気に回復することで発生する過剰なMarket
+Impactを防止する。</p>
+<p><strong>Schedule Consistency</strong></p>
+<p>不必要なResetを抑制し、執行スケジュールの連続性と説明可能性を維持する。</p>
+</div>
+<hr>
+<h2 id="reset-no-resetの基本概念">2. Reset / No-Resetの基本概念</h2>
+<h3 id="定義">2.1 定義</h3>
+<table>
+<thead>
+<tr class="header">
+<th>項目</th>
+<th>Reset</th>
+<th>No-Reset</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>日本語</td>
+<td>進捗を忘れる</td>
+<td>進捗を記憶する</td>
+</tr>
+<tr class="even">
+<td>新しいカーブの起点</td>
+<td>実際の約定進捗</td>
+<td>変更前の予定進捗を引き継ぐ</td>
+</tr>
+<tr class="odd">
+<td>過去のAhead</td>
+<td>原則解消</td>
+<td>維持</td>
+</tr>
+<tr class="even">
+<td>過去のBehind</td>
+<td>原則解消</td>
+<td>維持</td>
+</tr>
+<tr class="odd">
+<td>Catch-up</td>
+<td>抑制される</td>
+<td>発生し得る</td>
+</tr>
+<tr class="even">
+<td>Schedule continuity</td>
+<td>低下する可能性</td>
+<td>維持される</td>
+</tr>
+<tr class="odd">
+<td>主なリスク</td>
+<td>不必要な再配分・機会損失</td>
+<td>過剰Catch-up・だんまり</td>
+</tr>
+</tbody>
+</table>
+<p>ここでいうResetは、実際の約定数量を消去することではない。過去の予定進捗に対するAhead
+/ Behindを新しいスケジュールに持ち越さないことを意味する。</p>
+<h3 id="スケジュール上の違い">2.2 スケジュール上の違い</h3>
+<figure><figcaption></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img"><path d="M35 25 V200 H325" fill="none" stroke="#64748b" stroke-width="1"  stroke-linejoin="round"/><text x="35" y="15" text-anchor="start" font-size="10" fill="#25344a">Progress</text><text x="325" y="224" text-anchor="end" font-size="10" fill="#25344a">Time</text><path d="M35 200 C90 151 123 127 178 108 S278 65 325 32" fill="none" stroke="#64748b" stroke-width="2.7" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M35 200 C81 169 111 164 178 159" fill="none" stroke="#0d9488" stroke-width="2.7"  stroke-linejoin="round"/><path d="M178 159 C223 126 280 62 325 32" fill="none" stroke="#2563eb" stroke-width="2.7"  stroke-linejoin="round"/><path d="M178 108 C219 79 276 52 325 32" fill="none" stroke="#ea580c" stroke-width="2.7"  stroke-linejoin="round"/><path d="M178 25 V200" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M169 112 H174 M172 112 V155 M169 155 H174" fill="none" stroke="#dc2626" stroke-width="1.5"  stroke-linejoin="round"/><text x="164" y="139" text-anchor="end" font-size="10" fill="#dc2626">Behind</text><text x="178" y="221" text-anchor="middle" font-size="10" fill="#25344a">Reschedule</text><text x="35" y="221" text-anchor="start" font-size="10" fill="#25344a">Start</text><text x="325" y="221" text-anchor="end" font-size="10" fill="#25344a">End</text><text x="28" y="204.0" text-anchor="end" font-size="9" fill="#64748b">0</text><text x="28" y="161.5" text-anchor="end" font-size="9" fill="#64748b">25</text><text x="28" y="119.0" text-anchor="end" font-size="9" fill="#64748b">50</text><text x="28" y="76.5" text-anchor="end" font-size="9" fill="#64748b">75</text><text x="28" y="34.0" text-anchor="end" font-size="9" fill="#64748b">100</text></svg><div class="legend"><span><i style="background:#64748b"></i>Original Curve</span><span><i style="background:#0d9488"></i>Actual Execution</span><span><i style="background:#2563eb"></i>Reset</span><span><i style="background:#ea580c"></i>No-Reset</span></div><small>概念図。実際のスケジュール形状・数値を再現したものではない。</small></figure>
+<p>No-Resetの場合、変更前に発生していたBehindが維持されるため、新しいスケジュールに対してもCatch-upが必要になる。</p>
+<p>Resetの場合、実際の約定進捗から残数量を再配分するため、過去のBehindに起因する急激なCatch-upを抑制できる。</p>
+<hr>
+<h2 id="i-would-現行仕様と設計上の問題">3. I Would —
+現行仕様と設計上の問題</h2>
+<h3 id="i-wouldの本来の目的">3.1 I Wouldの本来の目的</h3>
+<p>会議では、I
+Wouldの本来の顧客意図について、以下の考え方が提示された。</p>
+<blockquote>
+<p>顧客がI Would
+Priceを指定している場合、その価格またはそれより有利な価格であれば、可能な限り多く約定させたいという意思表示として扱うべきではないか。</p>
+</blockquote>
+<p>通常のVWAPは時間軸に沿った執行を重視するが、I
+Wouldでは価格条件を満たした際の約定機会に、より高い優先度を与えることが期待される。</p>
+<p>例えば、Buy Orderに対してI Would
+Priceが100円の場合、他の執行制約を満たす範囲で100円以下の流動性を積極的に取得する。</p>
+<p>ただし、この考え方が正式なProduct
+Requirementとして合意されているわけではなく、Coverageおよび関係者への確認が必要である。<sup>原文：254–292行</sup></p>
+<h3 id="現行のproduction仕様">3.2 現行のProduction仕様</h3>
+<p>現行仕様では、I
+Wouldによる約定を含めた累積約定数量が、現在のスケジュール上のMax
+Bandを超過した場合、Resetが発生する。</p>
+<p>Mix
+Aheadで許容されている追加執行分は、現行の判定閾値には含まれていない。</p>
+<p>概念的には以下のように表現できる。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\mathrm{executed}}(t)&gt;Q_{\mathrm{max}}(t)</annotation></semantics></math></p>
+<p>この条件をI Would約定によって満たした場合、Resetを実行する。</p>
+<h3 id="変更予定の仕様">3.3 変更予定の仕様</h3>
+<p>変更予定の仕様では、Mix Aheadで使用している将来時点のMax
+Bandを、大幅Aheadの判定基準として利用する。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi>Δ</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\mathrm{executed}}(t)&gt;Q_{\mathrm{max}}(t+\Delta t)</annotation></semantics></math></p>
+<p>ここで、</p>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>変数</th>
+<th>定義</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\mathrm{executed}}(t)</annotation></semantics></math></td>
+<td>I Would約定を含む累積約定数量</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\mathrm{max}}(t)</annotation></semantics></math></td>
+<td>現在時点のMax Band</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta t</annotation></semantics></math></td>
+<td>Mix Aheadで使用する先行時間</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi>Δ</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\mathrm{max}}(t+\Delta t)</annotation></semantics></math></td>
+<td>Mix Aheadを考慮した将来時点のMax Band</td>
+</tr>
+</tbody>
+</table>
+<p>会議では「3%＋Mix Ahead」という説明も使用されている。</p>
+<p>ただし、固定的な数量バッファを加算する実装なのか、将来時点のMax
+Bandを直接参照する実装なのかについては、正式仕様を確認する必要がある。</p>
+<figure><figcaption>I Would Reset閾値の変更イメージ</figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img"><path d="M35 25 V214 H325" fill="none" stroke="#64748b" stroke-width="1"  stroke-linejoin="round"/><text x="35" y="15" text-anchor="start" font-size="10" fill="#25344a">Progress</text><text x="325" y="238" text-anchor="end" font-size="10" fill="#25344a">Time</text><path d="M38 173 L326 80 L326 35 L38 128 Z" fill="#dbeafe"/><path d="M38 128 L326 35" fill="none" stroke="#2563eb" stroke-width="2.7"  stroke-linejoin="round"/><path d="M38 173 L326 80" fill="none" stroke="#0d9488" stroke-width="2.7"  stroke-linejoin="round"/><path d="M38 201 L326 108" fill="none" stroke="#64748b" stroke-width="2.7" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M38 210 H70 V188 H100 V164 H133 V130 H168 V101 H189 V79" fill="none" stroke="#ea580c" stroke-width="2.7"  stroke-linejoin="round"/><text x="181" y="118" text-anchor="start" font-size="10" fill="#ea580c">I Would Fill</text><text x="203" y="74" text-anchor="start" font-size="10" fill="#dc2626">Reset条件</text><text x="324" y="27" text-anchor="end" font-size="10" fill="#2563eb">Mix Ahead Max</text><text x="324" y="102" text-anchor="end" font-size="10" fill="#0d9488">Max Band</text><text x="324" y="133" text-anchor="end" font-size="10" fill="#64748b">VC</text><text x="168" y="232" text-anchor="middle" font-size="10" fill="#25344a">Current time</text></svg><small>新仕様ではMix Ahead相当の余裕が追加されるが、その余裕を使い切った後のReset問題は残る。</small></figure>
+<h3 id="根本的な問題resetの頻発">3.4 根本的な問題：Resetの頻発</h3>
+<p>今回の議論では、閾値をMix
+Aheadまで拡張したとしても、根本的な問題は解決しないという指摘があった。</p>
+<p>以下のような状況を想定する。</p>
+<ol type="1">
+<li>通常のTSE Postingが約定する。</li>
+<li>通常のMix Postingが約定する。</li>
+<li>Mix Aheadで発注していた注文も約定する。</li>
+<li>累積約定数量が許容上限に近づく。</li>
+<li>I Wouldで少量の追加約定が発生する。</li>
+<li>大幅Aheadと判定され、Resetが発生する。</li>
+<li>新しいスケジュールに基づき、通常Postingが再開される。</li>
+<li>再びI Wouldが約定し、Resetが発生する。</li>
+</ol>
+<figure><figcaption></figcaption><div class="flow"><div class="node">通常Posting / Mix Ahead約定</div><div class="arrow">↓</div><div class="node">I Wouldによる追加約定</div><div class="arrow">↓</div><div class="node">Max Band超過</div><div class="arrow">↓</div><div class="node">Reset / Curve再構築</div><div class="arrow">↓</div><div class="node">新しいPostingを開始</div><div class="arrow">↺ Reset Cycle</div></div></figure>
+<p>I
+Wouldの約定自体は禁止されないが、Resetによって通常Posting用の予算が再生成されることで、本来I
+Wouldで取得できた可能性のある数量が、通常のスケジュール執行に配分される。</p>
+<p>その結果、以下の問題が生じ得る。</p>
+<ul>
+<li>I Would Priceでの約定機会を十分に活用できない。</li>
+<li>通常PostingとI Wouldが執行数量を取り合う。</li>
+<li>Resetが繰り返される。</li>
+<li>顧客が指定した価格条件と執行結果の整合性が低下する。</li>
+<li>通常のVWAP執行とI Wouldの優先順位が不明確になる。</li>
+</ul>
+<p>これは単なる閾値調整ではなく、I WouldのProduct
+Designそのものに関係する問題である。<sup>原文：283–320行</sup></p>
+<hr>
+<h2 id="i-would-reset-cooldownの追加">4. I Would Reset —
+Cooldownの追加</h2>
+<h3 id="変更予定の3分間待機">4.1 変更予定の3分間待機</h3>
+<p>現在のProductionにはない機能として、I
+Wouldによる大幅Ahead発生後、即時Resetせず、約3分間待機する仕様が検討されている。</p>
+<p>この待機時間には二つの意味がある。</p>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>目的</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aheadの自然解消</td>
+<td>時間経過に伴いMax Bandが進み、Resetが不要になる可能性</td>
+</tr>
+<tr class="even">
+<td>追加約定の集約</td>
+<td>I
+Wouldによる連続的な約定が落ち着くまで待ち、Resetの頻度を抑える</td>
+</tr>
+</tbody>
+</table>
+<p>会議では、特に後者が重要な目的として説明された。</p>
+<figure><figcaption>Cooldownの動作イメージ</figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 142" role="img"><rect x="48" y="27" width="217" height="77" rx="5" fill="#fef3c7"/><path d="M19 89 H315" fill="none" stroke="#64748b" stroke-width="1"  stroke-linejoin="round"/><path d="M48 22 V104 M265 22 V104" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M48 89 V48" fill="none" stroke="#0d9488" stroke-width="4"  stroke-linejoin="round"/><path d="M83 89 V59" fill="none" stroke="#0d9488" stroke-width="4"  stroke-linejoin="round"/><path d="M120 89 V69" fill="none" stroke="#0d9488" stroke-width="4"  stroke-linejoin="round"/><path d="M177 89 V59" fill="none" stroke="#0d9488" stroke-width="4"  stroke-linejoin="round"/><path d="M211 89 V69" fill="none" stroke="#0d9488" stroke-width="4"  stroke-linejoin="round"/><text x="156" y="16" text-anchor="middle" font-size="10" fill="#ea580c">3-minute cooldown</text><text x="139" y="43" text-anchor="middle" font-size="10" fill="#0d9488">追加I Would Fills</text><text x="48" y="118" text-anchor="middle" font-size="10" fill="#25344a">t₀</text><text x="265" y="118" text-anchor="middle" font-size="10" fill="#25344a">t₀ + 3 min</text><text x="48" y="134" text-anchor="middle" font-size="10" fill="#dc2626">Band超過</text><text x="265" y="134" text-anchor="middle" font-size="10" fill="#2563eb">Reset再判定</text></svg></figure>
+<h3 id="分というパラメータの根拠">4.2 3分というパラメータの根拠</h3>
+<p>会議では、3分という数値は実績分析やBacktestによって決めたものではなく、関係者間で暫定的に設定した数値であることが確認された。</p>
+<p>したがって、3分を確定仕様として扱うのではなく、検証対象のパラメータとして扱う必要がある。<sup>原文：937–986行</sup></p>
+<h3 id="未確定のタイマー仕様">4.3 未確定のタイマー仕様</h3>
+<p>特に以下の点は、実装前に明確化が必要である。</p>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>項目</th>
+<th>確認事項</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Timer開始条件</td>
+<td>最初にMax Bandを超過した時点か</td>
+</tr>
+<tr class="even">
+<td>Timer延長</td>
+<td>新しいI Would約定が発生するたびに延長するか</td>
+</tr>
+<tr class="odd">
+<td>Reset取消条件</td>
+<td>待機中にMax Band内へ戻った場合、Resetを取り消すか</td>
+</tr>
+<tr class="even">
+<td>最長待機時間</td>
+<td>約定が継続した場合、無期限に待機することを許容するか</td>
+</tr>
+<tr class="odd">
+<td>I Would OFF</td>
+<td>Cooldown中でも即時Resetするか</td>
+</tr>
+<tr class="even">
+<td>End Time接近時</td>
+<td>通常のCooldownを適用するか</td>
+</tr>
+<tr class="odd">
+<td>他のAmendとの競合</td>
+<td>Quantity / Limit Amend時に既存タイマーをどう処理するか</td>
+</tr>
+</tbody>
+</table>
+<p>上記は会議内容から導かれる追加の仕様確認事項であり、会議で決定された条件ではない。</p>
+<h3 id="i-would-off時の扱い">4.4 I Would OFF時の扱い</h3>
+<p>大幅Ahead状態でI
+Would機能がOFFになった場合には、速やかにResetする案が提示されている。</p>
+<p>I
+Wouldによって発生したAheadを維持する必要性がなくなり、そのままNo-Resetとすると通常VWAPが長時間停止する可能性があるためである。</p>
+<p>この例外処理については、会議中でも肯定的な反応があった。</p>
+<hr>
+<h2 id="i-would-order-execution-logic">5. I Would — Order Execution
+Logic</h2>
+<h3 id="dark-i-wouldと通常i-wouldの違い">5.1 Dark I Wouldと通常I
+Wouldの違い</h3>
+<p>会議では、I
+Wouldのリスケジュール仕様を検討する前提として、注文発注方式についても確認を行った。</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>項目</th>
+<th>Dark I Would</th>
+<th>通常I Would</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基本的な発注方式</td>
+<td>指定価格での継続的なPosting</td>
+<td>価格条件成立時のIOC</td>
+</tr>
+<tr class="even">
+<td>主な執行先</td>
+<td>Dark / Mix</td>
+<td>SOR経由</td>
+</tr>
+<tr class="odd">
+<td>発注タイミング</td>
+<td>設定条件に基づく</td>
+<td>対象価格の流動性検知時</td>
+</tr>
+<tr class="even">
+<td>数量制御</td>
+<td>指定Percentageおよび残数量</td>
+<td>指定Percentage、残数量、板数量</td>
+</tr>
+<tr class="odd">
+<td>スケジュールとの関係</td>
+<td>通常進捗を超過する可能性</td>
+<td>通常進捗を超過する可能性</td>
+</tr>
+</tbody>
+</table>
+<p>Dark I
+Wouldにおいて、顧客が大きなPercentageを指定している場合には、通常のVWAPスケジュールよりも大幅に早く注文が完了する可能性がある。</p>
+<p>この挙動自体は、I Wouldの顧客意図と矛盾するとは限らない。</p>
+<h3 id="i-would-percentageの数量基準">5.2 I Would
+Percentageの数量基準</h3>
+<p>会議では、I Would Percentageの基準がOriginal Order
+Quantityなのか、Remaining Quantityなのかについても確認が行われた。</p>
+<p>議論の内容からは、Parent Order Quantityに対する累積的なI
+Would執行上限として扱う考え方が示されている。</p>
+<p>概念的には以下のように整理できる。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">W</mi><mo mathvariant="normal">,</mo><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">W</mi></mrow></msub><mo>×</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">Q_{\mathrm{IW,target}}=p_{\mathrm{IW}}\times Q_{\mathrm{parent}}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">W</mi><mo mathvariant="normal">,</mo><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">W</mi><mo mathvariant="normal">,</mo><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">W</mi><mo mathvariant="normal">,</mo><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\mathrm{IW,available}}=\max(0,Q_{\mathrm{IW,target}}-Q_{\mathrm{IW,filled}})</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">W</mi><mo mathvariant="normal">,</mo><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>,</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">W</mi><mo mathvariant="normal">,</mo><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\mathrm{IW,budget}}=\min(Q_{\mathrm{remaining}},Q_{\mathrm{IW,available}})</annotation></semantics></math></p>
+<p>例えば、以下の注文を想定する。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parent Order Quantity</td>
+<td style="text-align: right;">100,000株</td>
+</tr>
+<tr class="even">
+<td>I Would Percentage</td>
+<td style="text-align: right;">50%</td>
+</tr>
+<tr class="odd">
+<td>I Would累積約定数量</td>
+<td style="text-align: right;">20,000株</td>
+</tr>
+<tr class="even">
+<td>Parent Order残数量</td>
+<td style="text-align: right;">40,000株</td>
+</tr>
+<tr class="odd">
+<td>I Would残予算</td>
+<td style="text-align: right;">30,000株</td>
+</tr>
+</tbody>
+</table>
+<p>この場合、I Wouldとして追加執行可能な数量は30,000株となる。</p>
+<p>ただし、Percentage未指定時のDefault値については、50%または100%など複数の可能性が会話中に登場しており、顧客別設定を含めた確認が必要である。</p>
+<p>また、Quantity Amendが発生した場合の累積I
+Would予算の再計算方法についても、今回の会議では確定していない。</p>
+<h3 id="sor-routing-sequence">5.3 SOR Routing Sequence</h3>
+<p>通常I WouldによるIOC注文は、SORを経由して以下の順序で執行される。</p>
+<figure><figcaption></figcaption><div class="flow"><div class="node">I Would Price Condition成立<br><small>IOC Order Generation</small></div><div class="arrow">↓</div><div class="node">SOR</div><div class="arrow">↓</div><div class="node">1. Mix<br><small>内部流動性へのアクセス</small></div><div class="arrow">↓</div><div class="node"><small>未約定残数量</small><br>2. PTS</div><div class="arrow">↓</div><div class="node"><small>未約定残数量</small><br>3. TSE</div><div class="arrow">↓</div><div class="node">未約定IOC数量の取消</div></div></figure>
+<p>通常I
+Wouldは、TSEで未約定となった数量をGFD注文として残す機能ではない。</p>
+<p>一般的なSORでは最終的にTSEへPostingする注文方式も存在するが、I
+WouldについてはIOCによる執行が基本となる。<sup>原文：847–903行</sup></p>
+<h3 id="visible-liquidityとioc-quantity">5.4 Visible LiquidityとIOC
+Quantity</h3>
+<p>通常のI Wouldでは、I Would
+Priceと同等または有利な価格に存在するVisible
+Liquidityを対象に、IOC数量を決定する。</p>
+<p>例えば、Buy I Would Priceを100円とする。</p>
+<figure><figcaption>Order Book Example</figcaption><p>Buy I Would Price = ¥100</p><div class="book"><span>¥103</span><div><b style="width:100.0%;background:#64748b"></b></div><span>5,000株</span></div><div class="book"><span>¥102</span><div><b style="width:60.0%;background:#64748b"></b></div><span>3,000株</span></div><div class="book"><span>¥101</span><div><b style="width:80.0%;background:#64748b"></b></div><span>4,000株</span></div><div class="book"><span>¥100</span><div><b style="width:20.0%;background:#0d9488"></b></div><span>1,000株</span></div><div class="book"><span>¥99</span><div><b style="width:40.0%;background:#0d9488"></b></div><span>2,000株</span></div><div class="book"><span>¥98</span><div><b style="width:60.0%;background:#0d9488"></b></div><span>3,000株</span></div><p><strong>価格条件を満たすVisible Quantity：6,000株</strong></p></figure>
+<p>通常ケースでは、Visible QuantityおよびI
+Would予算を考慮した数量がIOC対象となる。</p>
+<h3 id="板情報の取得範囲外にi-would-priceが存在する場合">5.5
+板情報の取得範囲外にI Would Priceが存在する場合</h3>
+<p>現行仕様には、I Would
+Priceがシステムで取得可能な板情報の範囲外にある場合、見えていない流動性も取得する目的で、I
+Would予算の全量をIOC発注する特殊ロジックが存在する。</p>
+<p>会議中では、参照可能な板の深さとして5本が例示された。</p>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Case</th>
+<th>IOC数量の考え方</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I Would Priceが可視範囲内</td>
+<td>Visible Liquidityを基準とする</td>
+</tr>
+<tr class="even">
+<td>I Would Priceが可視範囲外</td>
+<td>見えていない流動性の取得を目的に全量発注する特殊処理</td>
+</tr>
+</tbody>
+</table>
+<p>これは特定顧客向けのCustom
+Logicではなく、Default側の特殊仕様として説明された。</p>
+<h3 id="大口iocによるシステム負荷">5.6 大口IOCによるシステム負荷</h3>
+<p>極端なケースとして、以下の条件が議論された。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th style="text-align: right;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parent Order</td>
+<td style="text-align: right;">1,000,000株</td>
+</tr>
+<tr class="even">
+<td>I Would Percentage</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr class="odd">
+<td>Visible Liquidity</td>
+<td style="text-align: right;">5,000株</td>
+</tr>
+<tr class="even">
+<td>Potential IOC Quantity</td>
+<td style="text-align: right;">1,000,000株</td>
+</tr>
+<tr class="odd">
+<td>Child Order Size Limit</td>
+<td style="text-align: right;">20,000～30,000株（例示）</td>
+</tr>
+</tbody>
+</table>
+<p>100万株を一度にIOC発注する場合、Risk ControlやChild
+Orderの数量制限によって、多数のChild Orderへ分割される可能性がある。</p>
+<p>例えば、Child Order上限を20,000株と仮定すれば、50件のChild
+Orderが生成される。</p>
+<p>これは、顧客の執行意図というよりも、システム設計上の効率性・負荷管理の問題である。</p>
+<p>ただし、会議ではこの仕様によって実際に障害が発生したという報告はなく、発生頻度も低いと認識されていた。</p>
+<p><strong>今回のReset /
+No-Reset対応における優先改修項目とはせず、将来的な改善候補として扱う方向である。</strong>
+<sup>原文：637–793行</sup></p>
+<hr>
+<h2 id="i-wouldと通常postingのbudget-competition">6. I
+Wouldと通常PostingのBudget Competition</h2>
+<h3 id="現行の数量制約">6.1 現行の数量制約</h3>
+<p>I
+Wouldの発注に必要な数量が確保できない場合、既存の通常Posting注文をCancelし、I
+Would用の数量を確保する処理が存在する。</p>
+<p>これは、Parent Orderの残数量を超えてChild
+Orderを発注することを防ぐためである。</p>
+<p>概念的な制約は以下となる。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>+</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>+</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>≤</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub></mrow><annotation encoding="application/x-tex">Q_{\mathrm{live}}+Q_{\mathrm{pending}}+Q_{\mathrm{new}}\leq Q_{\mathrm{remaining}}</annotation></semantics></math></p>
+<p>問題は、I
+Wouldを発注するために既存Postingをどの程度Cancelするべきかという点である。</p>
+<h3 id="existing-postingを維持する案">6.2 Existing
+Postingを維持する案</h3>
+<p>会議中では、既存Postingを必要以上にCancelせず、利用可能な残予算だけでIOCを発注する考え方も提示された。</p>
+<p>例えば以下のケースを想定する。</p>
+<figure><figcaption>Posting / IOC Budget Simulator</figcaption><small>数量予算の競合を説明する簡易モデル。実際のPercentage基準や累積約定制御は省略している。</small>
+<div id="sim"><label>Remaining Quantity <output id="rv">100株</output><input id="rem" type="range" min="10" max="200" step="5" value="100"></label><label>Existing Posting <output id="pv">5株</output><input id="post" type="range" min="0" max="100" step="5" value="5"></label><label>I Would Target（残数量比・例示） <output id="iv">100%</output><input id="iw" type="range" min="10" max="100" step="10" value="100"></label>
+<p><strong>既存Postingを維持する場合</strong></p><div class="stack"><b id="s1" style="width:5%;background:#64748b"></b><b id="s2" style="width:95%;background:#0d9488"></b></div><p>Posting維持数量：<strong id="keep">5株</strong>　 IOC発注可能数量：<strong id="ioc">95株</strong></p>
+<p><strong>I WouldのTarget Quantityを優先する場合</strong></p><div class="stack"><b id="s3" style="width:0%;background:#64748b"></b><b id="s4" style="width:100%;background:#0d9488"></b></div><p>必要なPosting取消数量：<strong id="cancel">5株</strong>　 IOC発注数量：<strong id="target">100株</strong></p></div><div class="legend"><span><i style="background:#64748b"></i>Posting</span><span><i style="background:#0d9488"></i>IOC</span><span><i style="background:#e5e7eb"></i>Unused</span></div></figure>
+<h3 id="トレードオフ">6.3 トレードオフ</h3>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Existing Postingを維持</th>
+<th>I Wouldを優先</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Queue Positionを維持できる</td>
+<td>指定価格での約定機会を最大化しやすい</td>
+</tr>
+<tr class="even">
+<td>Cancel / Replaceを抑制できる</td>
+<td>顧客のI Would指定を直接反映できる</td>
+</tr>
+<tr class="odd">
+<td>Message Trafficを抑制できる</td>
+<td>Existing Postingの取消が必要となる</td>
+</tr>
+<tr class="even">
+<td>I Would発注数量が制限される</td>
+<td>未約定IOCによる無駄な処理が増える可能性</td>
+</tr>
+</tbody>
+</table>
+<p>今回の会議では、現行の「必要に応じてPostingをCancelする」考え方そのものは否定されていない。</p>
+<p>一方、どこまでI Wouldを優先するかについては、I
+Wouldの理想仕様を確認したうえで整理する必要がある。</p>
+<hr>
+<h2 id="reset-no-reset判定の基本方針">7. Reset /
+No-Reset判定の基本方針</h2>
+<h3 id="大幅aheadと大幅behindの非対称性">7.1
+大幅Aheadと大幅Behindの非対称性</h3>
+<p>今回の議論では、大幅Aheadと大幅Behindを単純に対称的な条件として扱うことには問題がある。</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>項目</th>
+<th>Large Ahead</th>
+<th>Large Behind</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主な発生要因</td>
+<td>I Would、積極的な流動性取得</td>
+<td>Limit、Max Volume、取引制約</td>
+</tr>
+<tr class="even">
+<td>No-Resetのリスク</td>
+<td>長時間の執行停止</td>
+<td>急激なCatch-up</td>
+</tr>
+<tr class="odd">
+<td>Resetのリスク</td>
+<td>有利な約定機会の損失</td>
+<td>VWAP Trackingの悪化</td>
+</tr>
+<tr class="even">
+<td>主な評価軸</td>
+<td>Opportunity Cost</td>
+<td>Market Impact</td>
+</tr>
+<tr class="odd">
+<td>判断の方向性</td>
+<td>I Wouldの意図を考慮</td>
+<td>大幅乖離ではResetを優先</td>
+</tr>
+</tbody>
+</table>
+<p>Large AheadのResetは、執行停止を回避するために有効であるが、I
+Wouldによる価格面でのメリットを損なう可能性がある。</p>
+<p>一方、Large
+BehindのResetは、過去の未達数量を一気に執行することによるMarket
+Impactを抑制するために有効である。</p>
+<h3 id="大幅乖離の定義">7.2 大幅乖離の定義</h3>
+<p>今回の会議では、Large Ahead /
+Behindの最終的な定量基準は確定していない。</p>
+<p>分析上は、以下のように実際の執行進捗と予定進捗の差を定義すると整理しやすい。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mfrac></mrow><annotation encoding="application/x-tex">P_{\mathrm{actual}}(t)=\frac{Q_{\mathrm{executed}}(t)}{Q_{\mathrm{parent}}}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>P</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>P</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(t)=P_{\mathrm{actual}}(t)-P_{\mathrm{reference}}(t)</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D(t)&gt;0</annotation></semantics></math>：Ahead</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D(t)&lt;0</annotation></semantics></math>：Behind</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D(t)=0</annotation></semantics></math>：On
+Schedule</li>
+</ul>
+<p>ただし、これは本メモにおける分析用の定義であり、現行実装の判定式が確定したことを意味しない。</p>
+<p>実際の大幅判定においては、Reference Curveに対する乖離、Min / Max
+Bandに対する乖離、およびBand幅に対する倍率など、どの基準を採用するかが引き続き検討事項となる。</p>
+<hr>
+<h2 id="quantity-amend">8. Quantity Amend</h2>
+<h3 id="分析の目的">8.1 分析の目的</h3>
+<p>Quantity
+Amendについては、顧客が注文数量をどの程度変更しているのか、実際のProduction
+Dataから分布を把握したうえで、Reset条件を決定する。</p>
+<p>重要なのは、注文開始時と最終注文数量の比較ではなく、<strong>個々のAmend
+Eventにおける変更直前・変更直後の数量を比較すること</strong>である。</p>
+<h3 id="quantity-amend-ratio">8.2 Quantity Amend Ratio</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>Q</mi></msub><mo>=</mo><mfrac><msub><mi>Q</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><msub><mi>Q</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub></mfrac></mrow><annotation encoding="application/x-tex">R_Q=\frac{Q_{\mathrm{after}}}{Q_{\mathrm{before}}}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>Q</mi><mi>%</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>Q</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\Delta Q_{\%}=(R_Q-1)\times100</annotation></semantics></math></p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Amend Before</th>
+<th style="text-align: right;">Amend After</th>
+<th style="text-align: right;">Ratio</th>
+<th style="text-align: right;">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">110,000</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">+10%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">130,000</td>
+<td style="text-align: right;">1.30</td>
+<td style="text-align: right;">+30%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">150,000</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">+50%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">200,000</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">+100%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">300,000</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">+200%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">70,000</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">−30%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">50,000</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">−50%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="複数回amendされた注文の扱い">8.3
+複数回Amendされた注文の扱い</h3>
+<p>例えば、同一注文に対して以下の数量変更が発生した場合を考える。</p>
+<figure><figcaption></figcaption><div class="compare"><div>Initial<br><strong>100,000株</strong></div><div>Amend 1<br><strong>150,000株</strong><br>Event 1：+50%</div><div>Amend 2<br><strong>120,000株</strong><br>Event 2：−20%</div><div>Amend 3<br><strong>240,000株</strong><br>Event 3：+100%</div></div></figure>
+<p>上記の場合、分析対象は3件の独立したAmend Eventとなる。</p>
+<p>Initial QuantityとFinal
+Quantityを比較した+140%という数値だけでは、実際に発生した変更の特性を把握できない。</p>
+<h3 id="必要な分布">8.4 必要な分布</h3>
+<p>増株と減株を分けて集計する。</p>
+<table>
+<thead>
+<tr class="header">
+<th>増株</th>
+<th>減株</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0～10%</td>
+<td>0～10%</td>
+</tr>
+<tr class="even">
+<td>10～30%</td>
+<td>10～30%</td>
+</tr>
+<tr class="odd">
+<td>30～50%</td>
+<td>30～50%</td>
+</tr>
+<tr class="even">
+<td>50～100%</td>
+<td>50%以上</td>
+</tr>
+<tr class="odd">
+<td>100～200%</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>200%以上</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>上記の区分は会議中の例示を整理したものであり、最終的なBucket定義ではない。</p>
+<p>分析結果から、例えば1.3倍をReset条件とした場合に全Amendの何%がReset対象になるかを確認する。</p>
+<hr>
+<h2 id="limit-price-amend-max-volume-amend">9. Limit Price Amend / Max
+Volume Amend</h2>
+<h3 id="quantity-amendとの違い">9.1 Quantity Amendとの違い</h3>
+<p>Quantity Amendでは、変更前後の数量比率が主要な分析対象となる。</p>
+<p>一方、Limit Price AmendおよびMax Volume
+Amendについては、パラメータの変更幅そのものよりも、<strong>変更時点において、注文がスケジュールからどの程度Behindしているか</strong>が重要になる。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Amend Type</th>
+<th>主な判定対象</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantity</td>
+<td>Amend前後のQuantity Ratio</td>
+</tr>
+<tr class="even">
+<td>Limit Price</td>
+<td>Amend時点のBehind幅</td>
+</tr>
+<tr class="odd">
+<td>Max Volume</td>
+<td>Amend時点のBehind幅</td>
+</tr>
+<tr class="even">
+<td>End Time</td>
+<td>残時間・変更内容。今回の分析優先度は低い</td>
+</tr>
+</tbody>
+</table>
+<h3 id="limit-price-amendのリスク">9.2 Limit Price Amendのリスク</h3>
+<p>Limit Priceによって長時間執行できなかった注文について、Limit
+Priceが変更され、執行可能となった場合を想定する。</p>
+<p>No-Resetでは、過去の未達数量が残っているため、Limit解除直後に大量のCatch-upが発生する可能性がある。</p>
+<figure><figcaption>Limit解除後のCatch-up Risk</figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img"><path d="M35 25 V200 H325" fill="none" stroke="#64748b" stroke-width="1"  stroke-linejoin="round"/><text x="35" y="15" text-anchor="start" font-size="10" fill="#25344a">Progress</text><text x="325" y="224" text-anchor="end" font-size="10" fill="#25344a">Time</text><rect x="70" y="25" width="130" height="175" fill="#64748b" opacity=".12"/><path d="M35 200 C88 149 150 119 200 89 S285 51 325 25" fill="none" stroke="#64748b" stroke-width="2.7" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M35 200 L70 175 H200" fill="none" stroke="#0d9488" stroke-width="2.7"  stroke-linejoin="round"/><path d="M200 175 L215 85 C250 66 280 46 325 25" fill="none" stroke="#dc2626" stroke-width="2.7"  stroke-linejoin="round"/><path d="M200 175 C244 145 283 65 325 25" fill="none" stroke="#2563eb" stroke-width="2.7"  stroke-linejoin="round"/><text x="135" y="37" text-anchor="middle" font-size="10" fill="#25344a">Out of Limit</text><text x="155" y="192" text-anchor="middle" font-size="10" fill="#0d9488">Execution停滞</text><text x="220" y="77" text-anchor="start" font-size="10" fill="#dc2626">急激なCatch-up</text><text x="268" y="137" text-anchor="start" font-size="10" fill="#2563eb">Reset</text><text x="200" y="218" text-anchor="middle" font-size="10" fill="#25344a">Limit解除 / Amend</text></svg><small>赤：No-ResetによるCatch-up。青：Resetによる残数量の再配分。概念図。</small></figure>
+<p>特にTake
+Logicが積極的になっている場合、過去のBehindをそのまま引き継ぐことによるMarket
+Impactのリスクが高くなる。</p>
+<p>したがって、大幅Behind状態でのLimit Price
+Amendについては、Resetを基本方針とする方向で議論された。</p>
+<p>ただし、どの程度Behindしていれば大幅と判断するかは、実績分析に基づいて決定する。</p>
+<h3 id="behind-distributionの分析">9.3 Behind Distributionの分析</h3>
+<p>分析時点は、各Amend Eventの直前とすることが望ましい。</p>
+<p>概念的には以下の指標を使用する。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mfrac></mrow><annotation encoding="application/x-tex">B(t)=\frac{Q_{\mathrm{reference}}(t)-Q_{\mathrm{executed}}(t)}{Q_{\mathrm{parent}}}</annotation></semantics></math></p>
+<p>例えば、予定進捗60%、実際の進捗35%の場合、Behind幅は25 percentage
+pointsとなる。</p>
+<p>取得すべき分布の例：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Behind幅</th>
+<th style="text-align: right;">Event Count</th>
+<th style="text-align: right;">Event Share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>On Schedule / Ahead</td>
+<td style="text-align: right;">要集計</td>
+<td style="text-align: right;">要集計</td>
+</tr>
+<tr class="even">
+<td>0～1 pp</td>
+<td style="text-align: right;">要集計</td>
+<td style="text-align: right;">要集計</td>
+</tr>
+<tr class="odd">
+<td>1～3 pp</td>
+<td style="text-align: right;">要集計</td>
+<td style="text-align: right;">要集計</td>
+</tr>
+<tr class="even">
+<td>3～5 pp</td>
+<td style="text-align: right;">要集計</td>
+<td style="text-align: right;">要集計</td>
+</tr>
+<tr class="odd">
+<td>5～10 pp</td>
+<td style="text-align: right;">要集計</td>
+<td style="text-align: right;">要集計</td>
+</tr>
+<tr class="even">
+<td>10～20 pp</td>
+<td style="text-align: right;">要集計</td>
+<td style="text-align: right;">要集計</td>
+</tr>
+<tr class="odd">
+<td>20～50 pp</td>
+<td style="text-align: right;">要集計</td>
+<td style="text-align: right;">要集計</td>
+</tr>
+<tr class="even">
+<td>50 pp以上</td>
+<td style="text-align: right;">要集計</td>
+<td style="text-align: right;">要集計</td>
+</tr>
+</tbody>
+</table>
+<p>Bucketは分析設計上の追加提案であり、会議で具体的に確定した数値ではない。</p>
+<hr>
+<h2 id="limit-away-reschedule">10. Limit Away Reschedule</h2>
+<h3 id="機能概要">10.1 機能概要</h3>
+<p>Limit Away Rescheduleは、Limit
+Priceが市場価格から離れた状態が一定時間継続した場合、システムが自動的にスケジュールを引き直す機能である。</p>
+<p>例として、Buy Orderに対して市場価格が100円、Limit
+Priceが95円である場合を考える。</p>
+<p>一定時間にわたってLimit条件を満たさず、執行できない状態が続いた場合、自動Rescheduleが発生する。</p>
+<p>会議では5分程度の時間条件が言及されたが、正式な設定値は要確認である。</p>
+<h3 id="no-resetとの矛盾">10.2 No-Resetとの矛盾</h3>
+<p>Limit Away
+Rescheduleの目的は、執行不能期間中にCatch-up用の予算が過剰に蓄積されることを防止することである。</p>
+<p>しかし、Reschedule時に過去のBehindをNo-Resetで引き継ぐ場合、蓄積した執行予算が解消されない可能性がある。</p>
+<p>これはLimit Away Reschedule本来の目的と矛盾する。</p>
+<h3 id="検討結果">10.3 検討結果</h3>
+<p>Limit Price AmendとLimit Away
+Rescheduleは、Triggerが異なるだけで、Market
+Impact上の問題は共通している。</p>
+<table>
+<thead>
+<tr class="header">
+<th>項目</th>
+<th>Limit Amend</th>
+<th>Limit Away Reschedule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Trigger</td>
+<td>顧客によるパラメータ変更</td>
+<td>システムによる自動判定</td>
+</tr>
+<tr class="even">
+<td>Behindの原因</td>
+<td>Limit制約</td>
+<td>Limit制約</td>
+</tr>
+<tr class="odd">
+<td>主なリスク</td>
+<td>Limit解除後のCatch-up</td>
+<td>予算の過剰蓄積</td>
+</tr>
+<tr class="even">
+<td>判定基準</td>
+<td>共通化する方向</td>
+<td>共通化する方向</td>
+</tr>
+</tbody>
+</table>
+<p>したがって、<strong>Limit関連機能については、大幅Behindの判定基準を共通化することが合理的</strong>という方向性が示された。</p>
+<hr>
+<h2 id="passive-vwap">11. Passive VWAP</h2>
+<h3 id="機能の基本的な考え方">11.1 機能の基本的な考え方</h3>
+<p>Passive
+VWAPは、積極的なTakeを抑制し、より有利な価格での約定を待つことを目的とする機能である。</p>
+<p>会議では、Best
+Bid等を基準として、顧客に有利な価格になるまで積極的な執行を行わない動作が説明された。</p>
+<p>一部のSmall Lot向けCustom Logicでも、同様の機能が利用されている。</p>
+<h3 id="問題となるケース">11.2 問題となるケース</h3>
+<p>Passive
+VWAPが長時間有効な状態で、注文の執行が大幅に遅れた場合、機能解除時に大量の未達進捗が残る可能性がある。</p>
+<p>例えば、14:30にPassive制約が解除された時点で80%Behindしているケースが議論された。</p>
+<p>その時点でNo-Resetとすると、残りの時間内で大量のCatch-upが発生する。</p>
+<h3 id="方向性">11.3 方向性</h3>
+<p>Passive
+VWAPについても、Limit関連機能と同様に、大幅Behindの場合はResetを適用する方向である。</p>
+<p>また、Passive VWAPを流用したCustom
+Logicについても、個別に別仕様とするのではなく、基本的なReset判定を統一する考え方が示された。</p>
+<p>利用頻度が低い機能については、必要性そのものを確認し、過剰な追加開発を避ける。</p>
+<hr>
+<h2 id="fls-bls-vc切替時のreschedule">12. FLS / BLS /
+VC切替時のReschedule</h2>
+<h3 id="概要">12.1 概要</h3>
+<p>執行中に、システムのシグナル等に基づいてVolume
+Curveの形状を変更する機能について、Reset /
+No-Resetの扱いが議論された。</p>
+<p>ここでは以下の三つのCurve Stateを想定する。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Curve</th>
+<th>特徴</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VC</td>
+<td>通常のVolume Curve</td>
+</tr>
+<tr class="even">
+<td>FLS</td>
+<td>Front-Loaded Schedule</td>
+</tr>
+<tr class="odd">
+<td>BLS</td>
+<td>Back-Loaded Schedule</td>
+</tr>
+</tbody>
+</table>
+<figure><figcaption></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img"><path d="M35 25 V179 H325" fill="none" stroke="#64748b" stroke-width="1"  stroke-linejoin="round"/><text x="35" y="15" text-anchor="start" font-size="10" fill="#25344a">Progress</text><text x="325" y="203" text-anchor="end" font-size="10" fill="#25344a">Time</text><path d="M35 179 C86 54 195 44 325 29" fill="none" stroke="#ea580c" stroke-width="2.7"  stroke-linejoin="round"/><path d="M35 179 C110 121 240 87 325 29" fill="none" stroke="#64748b" stroke-width="2.7"  stroke-linejoin="round"/><path d="M35 179 C155 165 259 151 325 29" fill="none" stroke="#2563eb" stroke-width="2.7"  stroke-linejoin="round"/><text x="147" y="57" text-anchor="start" font-size="10" fill="#ea580c">FLS</text><text x="175" y="113" text-anchor="start" font-size="10" fill="#64748b">VC</text><text x="192" y="165" text-anchor="start" font-size="10" fill="#2563eb">BLS</text><text x="35" y="197" text-anchor="start" font-size="10" fill="#25344a">Start</text><text x="325" y="197" text-anchor="end" font-size="10" fill="#25344a">End</text><text x="28" y="182.0" text-anchor="end" font-size="9" fill="#64748b">0%</text><text x="28" y="144.5" text-anchor="end" font-size="9" fill="#64748b">25%</text><text x="28" y="107.0" text-anchor="end" font-size="9" fill="#64748b">50%</text><text x="28" y="69.5" text-anchor="end" font-size="9" fill="#64748b">75%</text><text x="28" y="32.0" text-anchor="end" font-size="9" fill="#64748b">100%</text></svg><small>Curve形状の概念図。実装上のCurve Functionを示すものではない。</small></figure>
+<h3 id="curve-transition">12.2 Curve Transition</h3>
+<p>3種類のCurve間には、合計6通りの切替が存在する。</p>
+<figure><figcaption></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img"><rect x="130" y="9" width="90" height="38" rx="8" fill="#e2e8f0"/><rect x="15" y="160" width="90" height="38" rx="8" fill="#ffedd5"/><rect x="245" y="160" width="90" height="38" rx="8" fill="#dbeafe"/><text x="175" y="32" text-anchor="middle" font-size="13" fill="#64748b">VC</text><text x="60" y="184" text-anchor="middle" font-size="13" fill="#ea580c">FLS</text><text x="290" y="184" text-anchor="middle" font-size="13" fill="#2563eb">BLS</text><path d="M145 48 L60 155 M205 48 L290 155 M109 179 H240" fill="none" stroke="#64748b" stroke-width="1.4"  stroke-linejoin="round"/><text x="92" y="95" text-anchor="middle" font-size="18" fill="#64748b">↕</text><text x="258" y="95" text-anchor="middle" font-size="18" fill="#64748b">↕</text><text x="175" y="175" text-anchor="middle" font-size="18" fill="#64748b">↔</text><text x="175" y="110" text-anchor="middle" font-size="10" fill="#64748b">Reset or</text><text x="175" y="125" text-anchor="middle" font-size="10" fill="#64748b">No-Reset?</text></svg></figure>
+<h3 id="論点どのcurveに対してbehindを判定するか">12.3
+論点：どのCurveに対してBehindを判定するか</h3>
+<p>Curveを切り替える際、以下の二つの判定方式が考えられる。</p>
+<table>
+<thead>
+<tr class="header">
+<th>判定方式</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Old Curve基準</td>
+<td>切替直前のCurveに対するAhead / Behindを評価する</td>
+</tr>
+<tr class="even">
+<td>New Curve基準</td>
+<td>切替後のCurveに対するAhead / Behindを評価する</td>
+</tr>
+</tbody>
+</table>
+<p>会議中の説明では、基本的に切替前のCurveに対する進捗乖離を評価する考え方が示された。</p>
+<p>理由は、新しいCurveへの切替によって意図的に発生する予定進捗の変化と、過去から蓄積していた執行遅延を区別するためである。</p>
+<h3 id="fls変更時の問題">12.4 FLS変更時の問題</h3>
+<p>特に問題となるのは、大幅Behind状態からFLSへ切り替える場合である。</p>
+<p>仮に以下の状態を想定する。</p>
+<ul>
+<li>Limit Priceの制約により注文が大幅Behindしている。</li>
+<li>システムのシグナルによってFLSへの切替が発生する。</li>
+<li>同時に市場価格がLimit内に戻る。</li>
+<li>過去のBehindがNo-Resetによって引き継がれる。</li>
+<li>FLSによる積極的な執行とCatch-upが同時に発生する。</li>
+</ul>
+<figure><figcaption>Behind状態からFLSへの切替</figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img"><path d="M35 25 V208 H325" fill="none" stroke="#64748b" stroke-width="1"  stroke-linejoin="round"/><text x="35" y="15" text-anchor="start" font-size="10" fill="#25344a">Progress</text><text x="325" y="232" text-anchor="end" font-size="10" fill="#25344a">Time</text><path d="M35 208 C107 150 160 131 194 108 S283 60 325 25" fill="none" stroke="#64748b" stroke-width="2.7" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M35 208 C90 188 134 176 194 175" fill="none" stroke="#0d9488" stroke-width="2.7"  stroke-linejoin="round"/><path d="M194 108 C220 44 269 29 325 25" fill="none" stroke="#dc2626" stroke-width="2.7"  stroke-linejoin="round"/><path d="M194 175 C228 92 272 45 325 25" fill="none" stroke="#2563eb" stroke-width="2.7"  stroke-linejoin="round"/><path d="M194 175 C246 143 292 64 325 25" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M194 25 V208" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M183 111 H187 V172 H183" fill="none" stroke="#dc2626" stroke-width="1.5"  stroke-linejoin="round"/><text x="179" y="145" text-anchor="end" font-size="10" fill="#dc2626">Accumulated Behind</text><text x="224" y="19" text-anchor="start" font-size="10" fill="#dc2626">No-Reset FLS</text><text x="240" y="102" text-anchor="start" font-size="10" fill="#2563eb">Reset FLS</text><text x="255" y="170" text-anchor="start" font-size="10" fill="#64748b">Reset VC</text><text x="194" y="226" text-anchor="middle" font-size="10" fill="#25344a">Switch to FLS</text></svg></figure>
+<p>No-ResetによるFLSでは、過去のBehindを回復しながらFront
+Loadingを実行するため、通常のFLSよりも過剰な執行が発生する可能性がある。</p>
+<p>会議では、FLSのシグナルは、自ら大きなMarket
+Impactを発生させないことを前提とした執行判断であるため、極端なCatch-upによってシグナルのメリットを失うべきではない、という指摘があった。</p>
+<h3 id="検討結果-1">12.5 検討結果</h3>
+<p>現時点では以下の方向性が妥当とされた。</p>
+<table>
+<thead>
+<tr class="header">
+<th>変更前の進捗状態</th>
+<th>Reset Policy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>On Schedule</td>
+<td>No-Reset</td>
+</tr>
+<tr class="even">
+<td>Small Ahead</td>
+<td>No-Reset</td>
+</tr>
+<tr class="odd">
+<td>Small Behind</td>
+<td>No-Reset</td>
+</tr>
+<tr class="even">
+<td>Large Behind</td>
+<td>Reset</td>
+</tr>
+<tr class="odd">
+<td>Large Ahead</td>
+<td>共通基準に合わせて追加確認</td>
+</tr>
+</tbody>
+</table>
+<p>ただし、FLS /
+BLSがシステム側の自動判断による変更であることから、顧客によるAmendと完全に同一のReset
+Policyにしてよいかは、追加協議が必要である。</p>
+<hr>
+<h2 id="stop-trail系機能">13. Stop / Trail系機能</h2>
+<h3 id="機能特性">13.1 機能特性</h3>
+<p>Stop、Trailおよび類似のTrigger型機能は、特定条件が成立した際に通常のVWAPスケジュールを無視して執行することを目的としている。</p>
+<p>Trigger発生中は、Volume
+Curveに沿った進捗管理とは異なる執行制御が行われる。</p>
+<h3 id="reset-policy">13.2 Reset Policy</h3>
+<figure><figcaption></figcaption><div class="flow"><div class="node">Normal VWAP Execution</div><div class="arrow">↓</div><div class="node">Stop / Trail Trigger</div><div class="arrow">↓</div><div class="node">Schedule Override<br><small>通常のVolume Curveを無視した執行</small></div><div class="arrow">↓</div><div class="node">Trigger解除</div><div class="arrow">↓</div><div class="node">Reset &amp; Reschedule<br><small>残数量を基準に新しいCurveを生成</small></div></div></figure>
+<p>Stop / Trail系については、通常のAhead /
+Behindの大小に関係なくResetを適用するという説明に対して、会議では明確な異論はなかった。</p>
+<p>これは比較的整理しやすい機能カテゴリーである。</p>
+<hr>
+<h2 id="manual-execution-pause-resume">14. Manual Execution / Pause
+&amp; Resume</h2>
+<h3 id="現在の提案">14.1 現在の提案</h3>
+<p>Manual ExecutionやPause &amp;
+Resumeについては、ユーザーが意図的にシステムの通常執行を変更しているため、すべてResetとする案が提示されていた。</p>
+<p>しかし、会議ではこの扱いが過剰ではないかという指摘があった。</p>
+<h3 id="manual-execution">14.2 Manual Execution</h3>
+<p>TraderがManual Executionを行う理由は一つではない。</p>
+<table>
+<thead>
+<tr class="header">
+<th>操作意図</th>
+<th>想定される望ましい動作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>少量の追加執行</td>
+<td>No-Reset</td>
+</tr>
+<tr class="even">
+<td>意図的にAheadさせたい</td>
+<td>No-Reset</td>
+</tr>
+<tr class="odd">
+<td>大量の執行による注文再構築</td>
+<td>Reset候補</td>
+</tr>
+<tr class="even">
+<td>異常な動作を修正したい</td>
+<td>Reset候補</td>
+</tr>
+</tbody>
+</table>
+<p>例えば、Traderが執行を意図的にFront Loadさせる目的で100株をManual
+Executionした場合に、その都度Resetが発生するのは必ずしも合理的ではない。</p>
+<p>Manual Execution Quantity、現在のAhead / BehindおよびParent Order
+Sizeなどを考慮する余地がある。</p>
+<h3 id="pause-resume">14.3 Pause &amp; Resume</h3>
+<p>Pause &amp;
+Resumeについても、停止理由および停止時間によって望ましい動作が異なる。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Case</th>
+<th>検討の方向性</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>数秒間のPause</td>
+<td>No-Resetで十分な可能性</td>
+</tr>
+<tr class="even">
+<td>短時間の停止・小幅Behind</td>
+<td>No-Reset候補</td>
+</tr>
+<tr class="odd">
+<td>長時間停止・大幅Behind</td>
+<td>Reset候補</td>
+</tr>
+<tr class="even">
+<td>システムの挙動を初期化したい</td>
+<td>Resetが望ましい可能性</td>
+</tr>
+</tbody>
+</table>
+<p>Pauseという操作だけでは、Traderが過去の進捗を記憶したいのか、完全に忘れたいのか判断できない。</p>
+<h3 id="traderによる明示的なreset指定">14.4
+Traderによる明示的なReset指定</h3>
+<p>会議では、Trader自身がResetの有無を選択する仕組みも考え方の一つとして言及された。</p>
+<p>例えば以下のような機能が考えられる。</p>
+<ul>
+<li>Resume with Existing Schedule</li>
+<li>Resume with Reset</li>
+</ul>
+<p>ただし、既存の画面・注文管理システムとの連携が必要となるため、今回のリリースでの対応は容易ではないと認識されている。</p>
+<p><strong>Manual ExecutionおよびPause &amp;
+Resumeについては、最終方針をCoverage・Traderと確認する必要がある。</strong></p>
+<hr>
+<h2 id="delayed-open-auction-participation">15. Delayed Open / Auction
+Participation</h2>
+<h3 id="通常の自動reschedule">15.1 通常の自動Reschedule</h3>
+<p>Open
+Auctionに参加しない設定の注文では、実際の寄付き時点に基づいて自動Rescheduleする処理が存在する。</p>
+<p>重要なケースは、取引開始が予定時刻から大幅に遅れるDelayed
+Openである。</p>
+<h3 id="delayed-openにおける問題">15.2 Delayed Openにおける問題</h3>
+<p>例えば、予定では9:00に取引開始する銘柄が、実際には11:00に寄り付いた場合を考える。</p>
+<figure><figcaption>Delayed Open — 9:00 → 11:00</figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img"><path d="M35 25 V184 H325" fill="none" stroke="#64748b" stroke-width="1"  stroke-linejoin="round"/><text x="35" y="15" text-anchor="start" font-size="10" fill="#25344a">Progress</text><text x="325" y="208" text-anchor="end" font-size="10" fill="#25344a">Time</text><rect x="35" y="25" width="111" height="159" fill="#64748b" opacity=".13"/><path d="M35 184 C108 122 228 82 325 25" fill="none" stroke="#64748b" stroke-width="2.7" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M35 184 H146" fill="none" stroke="#0d9488" stroke-width="2.7"  stroke-linejoin="round"/><path d="M146 184 L157 110 C215 82 270 52 325 25" fill="none" stroke="#dc2626" stroke-width="2.7"  stroke-linejoin="round"/><path d="M146 184 C219 130 279 79 325 25" fill="none" stroke="#2563eb" stroke-width="2.7"  stroke-linejoin="round"/><path d="M146 25 V184" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="5 4" stroke-linejoin="round"/><text x="90" y="44" text-anchor="middle" font-size="10" fill="#25344a">Trading unavailable</text><text x="171" y="101" text-anchor="start" font-size="10" fill="#dc2626">No-Reset</text><text x="226" y="140" text-anchor="start" font-size="10" fill="#2563eb">Reset</text><text x="35" y="201" text-anchor="start" font-size="10" fill="#25344a">9:00</text><text x="146" y="201" text-anchor="middle" font-size="10" fill="#25344a">11:00</text><text x="325" y="201" text-anchor="end" font-size="10" fill="#25344a">End Time</text></svg></figure>
+<p>No-Resetの場合、9:00から11:00までの、本来執行できなかった時間帯の未達数量がそのまま記憶される。</p>
+<p>その結果、11:00の取引開始直後に過度なTakeが発生する可能性がある。</p>
+<p>このBehindはアルゴリズムの執行判断によって発生したものではなく、市場の取引不能状態に起因する。</p>
+<h3 id="検討結果-2">15.3 検討結果</h3>
+<p>Delayed Openは、実質的にStart
+Timeが後ろへ変更されたものと捉えることができる。</p>
+<p>そのため、実際の取引開始時刻を新しい起点としてResetする考え方が強く支持された。</p>
+<p>AM OpenとPM Openについても、同様の考え方を適用する方向である。</p>
+<p>一方、遅延がごく小さい場合までResetするかについては、実装・説明の簡素化を優先し、統一的な処理とすることも選択肢となる。</p>
+<hr>
+<h2 id="その他の自動機能およびlegacy機能">16.
+その他の自動機能およびLegacy機能</h2>
+<h3 id="通常の自動reschedule-1">16.1 通常の自動Reschedule</h3>
+<p>基本的には、通常の自動機能によってスケジュールを変更する場合、過去の進捗を記憶するNo-Resetを標準とする方向性が示された。</p>
+<p>ただし、以下のような例外はResetとする。</p>
+<ul>
+<li>大幅な執行制約に起因するBehind。</li>
+<li>Start Timeの実質的な変更。</li>
+<li>通常スケジュールを無視した執行モード。</li>
+<li>顧客・Traderの明確な初期化意図。</li>
+</ul>
+<h3 id="legacy-is-custom-logic">16.2 Legacy IS / Custom Logic</h3>
+<p>会議では、VWAPベースの旧ISロジックや、利用頻度が低いCustom機能についても言及された。</p>
+<p>これらについては、新しいReset /
+No-Reset仕様をすべて個別に適用することが必ずしも合理的ではない。</p>
+<p>利用実績がほとんどない機能については、実際の利用者に必要性を確認し、維持する必要がなければ改修対象から外す。</p>
+<p>今回の対応範囲から除外することと、Productionから機能を削除することは別の判断として扱う必要がある。</p>
+<h3 id="開発工数に関する方針">16.3 開発工数に関する方針</h3>
+<p>低頻度機能については、詳細なデータ分析を行う前に、以下の順序で必要性を確認することが効率的である。</p>
+<figure><figcaption></figcaption><div class="flow"><div class="node">利用実績・利用者を確認</div><div class="arrow">↓</div><div class="node">実際の利用者に必要性を確認</div><div class="arrow">↓</div><div class="compare"><div><strong>必要</strong><br>仕様を確認し、必要な改修のみ実施</div><div><strong>不要</strong><br>今回の改修対象外、または廃止候補</div></div></div></figure>
+<p>将来的に廃止する可能性のある機能に対して、過度な分析工数・実装工数を投入しないことが重要である。</p>
+<hr>
+<h2 id="consolidated-reset-policy-matrix">17. Consolidated Reset Policy
+Matrix</h2>
+<p>今回の会議内容を機能別に統合すると、以下のようになる。</p>
+<p>なお、この表は最終確定仕様書ではなく、会議での方向性と未決事項を整理したWorking
+Specificationである。</p>
+<table>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Trigger</th>
+<th>Small Deviation</th>
+<th>Large Deviation</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I Would</td>
+<td>I Would Fill</td>
+<td>No-Reset</td>
+<td>Cooldown後Reset案</td>
+<td>要再検討</td>
+</tr>
+<tr class="even">
+<td>I Would</td>
+<td>I Would OFF</td>
+<td>原則維持</td>
+<td>即時Reset案</td>
+<td>方向性あり</td>
+</tr>
+<tr class="odd">
+<td>Quantity Amend</td>
+<td>Increase / Decrease</td>
+<td>No-Reset候補</td>
+<td>Reset候補</td>
+<td>分布分析待ち</td>
+</tr>
+<tr class="even">
+<td>Limit Amend</td>
+<td>Limit変更</td>
+<td>No-Reset候補</td>
+<td>Reset</td>
+<td>閾値未定</td>
+</tr>
+<tr class="odd">
+<td>Max Volume</td>
+<td>Max Volume変更</td>
+<td>No-Reset候補</td>
+<td>Reset候補</td>
+<td>閾値未定</td>
+</tr>
+<tr class="even">
+<td>Limit Away</td>
+<td>自動Reschedule</td>
+<td>Limit Amendと共通</td>
+<td>Reset</td>
+<td>方向性あり</td>
+</tr>
+<tr class="odd">
+<td>Passive VWAP</td>
+<td>制約解除等</td>
+<td>No-Reset候補</td>
+<td>Reset</td>
+<td>方向性あり</td>
+</tr>
+<tr class="even">
+<td>FLS / BLS</td>
+<td>Curve切替</td>
+<td>No-Reset</td>
+<td>Reset方向</td>
+<td>要協議</td>
+</tr>
+<tr class="odd">
+<td>Stop / Trail</td>
+<td>Override解除</td>
+<td>Reset</td>
+<td>Reset</td>
+<td>概ね合意</td>
+</tr>
+<tr class="even">
+<td>Manual Execution</td>
+<td>手動約定</td>
+<td>No-Reset候補</td>
+<td>要判定</td>
+<td>未決</td>
+</tr>
+<tr class="odd">
+<td>Pause &amp; Resume</td>
+<td>Resume</td>
+<td>No-Reset候補</td>
+<td>Reset候補</td>
+<td>未決</td>
+</tr>
+<tr class="even">
+<td>Delayed Open</td>
+<td>実際の寄付き</td>
+<td>統一Reset案</td>
+<td>Reset</td>
+<td>方向性あり</td>
+</tr>
+<tr class="odd">
+<td>Start Time</td>
+<td>開始時刻変更</td>
+<td>Reset方向</td>
+<td>Reset方向</td>
+<td>詳細確認</td>
+</tr>
+<tr class="even">
+<td>通常自動機能</td>
+<td>Auto Reschedule</td>
+<td>No-Reset</td>
+<td>共通基準に準拠</td>
+<td>原則整理</td>
+</tr>
+<tr class="odd">
+<td>Legacy / Custom</td>
+<td>個別Trigger</td>
+<td>個別確認</td>
+<td>個別確認</td>
+<td>利用実績確認</td>
+</tr>
+</tbody>
+</table>
+<p>特に重要なのは、各機能に対して独立したReset判定を増やし続けるのではなく、同じ発生原因・同じ顧客意図を持つ機能については、可能な限り共通の判定基準を適用することである。</p>
+<hr>
+<h2 id="required-data-analysis">18. Required Data Analysis</h2>
+<h3 id="会議で要求された分析">18.1 会議で要求された分析</h3>
+<p>今回、仕様確定に先立って必要とされた分析は、主に以下の三つである。</p>
+<div class="panel">
+<p><strong>Analysis A — Quantity Amend Distribution</strong></p>
+<p>増株・減株のAmend前後比率の分布。Amend Event単位で集計する。</p>
+<p>優先度：高</p>
+<p><strong>Analysis B — Limit Amend Behind Distribution</strong></p>
+<p>Limit Price訂正時点におけるBehind幅の分布。</p>
+<p>優先度：高</p>
+<p><strong>Analysis C — Max Volume Amend Behind
+Distribution</strong></p>
+<p>Max Volume訂正時点におけるBehind幅の分布。</p>
+<p>優先度：高</p>
+<p><strong>Analysis D — End Time Amend</strong></p>
+<p>End Time変更関連の発生状況。</p>
+<p>優先度：低・可能であれば実施</p>
+</div>
+<h3 id="推奨する分析データ構造">18.2 推奨する分析データ構造</h3>
+<p>以下は会議で要求された分析を実施するために、本メモで追加整理したデータ項目である。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>parent_order_id</td>
+<td>Parent Order識別子</td>
+</tr>
+<tr class="even">
+<td>amend_timestamp</td>
+<td>Amend発生時刻</td>
+</tr>
+<tr class="odd">
+<td>amend_type</td>
+<td>Quantity / Limit / Max Volume</td>
+</tr>
+<tr class="even">
+<td>quantity_before</td>
+<td>Amend直前の注文数量</td>
+</tr>
+<tr class="odd">
+<td>quantity_after</td>
+<td>Amend直後の注文数量</td>
+</tr>
+<tr class="even">
+<td>executed_quantity</td>
+<td>Amend直前の累積約定数量</td>
+</tr>
+<tr class="odd">
+<td>remaining_quantity</td>
+<td>Amend直前の残数量</td>
+</tr>
+<tr class="even">
+<td>reference_progress</td>
+<td>Amend直前の予定進捗</td>
+</tr>
+<tr class="odd">
+<td>actual_progress</td>
+<td>Amend直前の実際の進捗</td>
+</tr>
+<tr class="even">
+<td>min_band</td>
+<td>Amend時点のMin Band</td>
+</tr>
+<tr class="odd">
+<td>max_band</td>
+<td>Amend時点のMax Band</td>
+</tr>
+<tr class="even">
+<td>deviation_pp</td>
+<td>Referenceに対する乖離幅</td>
+</tr>
+<tr class="odd">
+<td>limit_before</td>
+<td>変更前Limit Price</td>
+</tr>
+<tr class="even">
+<td>limit_after</td>
+<td>変更後Limit Price</td>
+</tr>
+<tr class="odd">
+<td>max_volume_before</td>
+<td>変更前Max Volume</td>
+</tr>
+<tr class="even">
+<td>max_volume_after</td>
+<td>変更後Max Volume</td>
+</tr>
+<tr class="odd">
+<td>remaining_time</td>
+<td>End Timeまでの残時間</td>
+</tr>
+<tr class="even">
+<td>client_amend_flag</td>
+<td>顧客によるAmendかどうか</td>
+</tr>
+</tbody>
+</table>
+<h3 id="分析上の注意点">18.3 分析上の注意点</h3>
+<p>Quantity Amendについては、顧客による変更が中心であり、Amend
+Eventの前後差分を利用した集計が比較的容易と認識されている。</p>
+<p>Limit PriceおよびMax
+Volumeについても、基本的には顧客による変更と仮定して分析を進める方向である。</p>
+<p>ただし、システムによる自動変更が存在する場合、顧客Amendと区別する必要がある。</p>
+<p>今回の会議では、極めて低頻度の例外を完全に識別するために大きな調査工数をかけるよりも、まず必要な分布を短時間で取得することが優先されている。</p>
+<hr>
+<h2 id="additional-experiments-技術的な追加提案">19. Additional
+Experiments — 技術的な追加提案</h2>
+<p>以下は会議の決定事項ではなく、今回の論点を定量的に解決するための追加検証案である。</p>
+<h3 id="i-would-reset-threshold-cooldown-sensitivity">19.1 I Would Reset
+Threshold × Cooldown Sensitivity</h3>
+<p>今回の変更案では、Reset ThresholdとCooldownが同時に変更される。</p>
+<p>この二つのパラメータの効果を分離するため、組み合わせ別にReplayまたはBacktestを行うことが望ましい。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Experiment</th>
+<th>Reset Threshold</th>
+<th style="text-align: right;">Cooldown</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Baseline</td>
+<td>Current Max Band</td>
+<td style="text-align: right;">0分</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>Mix Ahead Max</td>
+<td style="text-align: right;">0分</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>Mix Ahead Max</td>
+<td style="text-align: right;">1分</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td>Mix Ahead Max</td>
+<td style="text-align: right;">3分</td>
+</tr>
+<tr class="odd">
+<td>D</td>
+<td>Mix Ahead Max</td>
+<td style="text-align: right;">5分</td>
+</tr>
+<tr class="even">
+<td>E</td>
+<td>Mix Ahead Max</td>
+<td style="text-align: right;">10分</td>
+</tr>
+<tr class="odd">
+<td>F</td>
+<td>より広い許容上限</td>
+<td style="text-align: right;">3分</td>
+</tr>
+</tbody>
+</table>
+<h3 id="evaluation-metrics">19.2 Evaluation Metrics</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>評価目的</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I Would Fill Ratio</td>
+<td>I Wouldによる約定機会の活用度</td>
+</tr>
+<tr class="even">
+<td>Favorable Price Fill Ratio</td>
+<td>指定価格または有利な価格での約定比率</td>
+</tr>
+<tr class="odd">
+<td>Reset Count per Order</td>
+<td>Reset頻度</td>
+</tr>
+<tr class="even">
+<td>Consecutive Reset Count</td>
+<td>Resetの連続発生</td>
+</tr>
+<tr class="odd">
+<td>Inactive Time</td>
+<td>大幅Ahead後のだんまり時間</td>
+</tr>
+<tr class="even">
+<td>TSE Posting Fill Ratio</td>
+<td>通常Postingとの競合</td>
+</tr>
+<tr class="odd">
+<td>Take Ratio</td>
+<td>積極執行への影響</td>
+</tr>
+<tr class="even">
+<td>Cancel / Replace Count</td>
+<td>システム負荷</td>
+</tr>
+<tr class="odd">
+<td>Market Impact (bps)</td>
+<td>執行コストへの影響</td>
+</tr>
+<tr class="even">
+<td>VWAP Slippage (bps)</td>
+<td>最終Performance</td>
+</tr>
+<tr class="odd">
+<td>Completion Rate</td>
+<td>注文完了への影響</td>
+</tr>
+</tbody>
+</table>
+<h3 id="評価するべきtrade-off">19.3 評価するべきTrade-off</h3>
+<figure><figcaption>Reset積極性とリスクの関係</figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 245" role="img"><path d="M37 23 V193 H325" fill="none" stroke="#64748b" stroke-width="1"  stroke-linejoin="round"/><rect x="151" y="23" width="47" height="170" fill="#dcfce7"/><path d="M37 165 C106 157 222 84 325 29" fill="none" stroke="#dc2626" stroke-width="2.7"  stroke-linejoin="round"/><path d="M37 29 C120 67 224 161 325 177" fill="none" stroke="#2563eb" stroke-width="2.7"  stroke-linejoin="round"/><text x="174" y="15" text-anchor="middle" font-size="10" fill="#0d9488">検証対象</text><text x="42" y="49" text-anchor="start" font-size="10" fill="#2563eb">だんまりリスク</text><text x="325" y="59" text-anchor="end" font-size="10" fill="#dc2626">機会損失・Reset頻発</text><text x="37" y="209" text-anchor="start" font-size="10" fill="#25344a">Resetしにくい</text><text x="325" y="209" text-anchor="end" font-size="10" fill="#25344a">Resetしやすい</text><text x="181" y="225" text-anchor="middle" font-size="10" fill="#25344a">Reset Aggressiveness</text></svg><small>仮説を示す概念図。実績データによる推定曲線ではない。</small></figure>
+<p>Resetを積極的に行えば、だんまり時間は減少する可能性がある。</p>
+<p>一方で、通常Postingの再開やReset頻発により、I
+Wouldによる有利な約定機会が減少する可能性もある。</p>
+<p>そのため、単純にReset回数やだんまり時間だけを最小化するのではなく、Execution
+Performance全体として評価することが重要である。</p>
+<p>なお、Historical Replayでは、自らの発注変更による市場反応やQueue
+Positionの変化を完全に再現できない可能性があるため、Backtest結果の解釈には注意が必要である。</p>
+<hr>
+<h2 id="release-plan-action-items">20. Release Plan &amp; Action
+Items</h2>
+<h3 id="リリースに向けた制約">20.1 リリースに向けた制約</h3>
+<p>会議では、2月リリースを念頭に以下の状況が確認された。</p>
+<table>
+<thead>
+<tr class="header">
+<th>変更内容</th>
+<th>開発上の影響</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reset Thresholdの数値変更</td>
+<td>比較的対応しやすい</td>
+</tr>
+<tr class="even">
+<td>3分を別の待機時間に変更</td>
+<td>比較的対応しやすい</td>
+</tr>
+<tr class="odd">
+<td>Reset / No-Resetの判定設定変更</td>
+<td>変更範囲による</td>
+</tr>
+<tr class="even">
+<td>I Wouldの根本的な執行仕様変更</td>
+<td>追加設計・開発が必要</td>
+</tr>
+<tr class="odd">
+<td>Posting Budget Logic変更</td>
+<td>追加開発が必要</td>
+</tr>
+<tr class="even">
+<td>TraderによるReset選択機能</td>
+<td>他システムとの調整が必要</td>
+</tr>
+</tbody>
+</table>
+<p>現在の変更案を前提としたCodingは既に進められている。</p>
+<p>そのため、数値変更のみで対応できる内容と、根本的なロジック変更が必要な内容を分離して検討する必要がある。</p>
+<p>会議では、仕様を年内、遅くとも翌週中を目途に固める意向が示されている。ただし、これは会議時点の計画であり、確定したリリース日ではない。</p>
+<h3 id="action-items">20.2 Action Items</h3>
+<figure><figcaption>Technical Follow-up Checklist</figcaption><div id="checklist"><p id="count">0 / 10</p><progress id="progress" value="0" max="10"></progress><label class="task"><input type="checkbox"><span><strong>Quantity Amend Distribution</strong><br><small>増株・減株の変更前後比率をAmend Event単位で集計</small></span></label><label class="task"><input type="checkbox"><span><strong>Limit Amend Analysis</strong><br><small>Limit訂正時点のBehind幅を集計</small></span></label><label class="task"><input type="checkbox"><span><strong>Max Volume Amend Analysis</strong><br><small>Max Volume訂正時点のBehind幅を集計</small></span></label><label class="task"><input type="checkbox"><span><strong>I Would Product Requirement</strong><br><small>指定価格でどの程度の約定機会を優先するべきか関係者と確認</small></span></label><label class="task"><input type="checkbox"><span><strong>I Would Reset Threshold</strong><br><small>Mix Aheadを考慮した閾値の妥当性を再検討</small></span></label><label class="task"><input type="checkbox"><span><strong>Cooldown Definition</strong><br><small>3分の根拠、Timer開始・終了・延長条件を明確化</small></span></label><label class="task"><input type="checkbox"><span><strong>Reset Policy Matrix</strong><br><small>機能別のReset / No-Reset判定を確定</small></span></label><label class="task"><input type="checkbox"><span><strong>Manual / Pause &amp; Resume</strong><br><small>Traderの操作意図および期待動作を確認</small></span></label><label class="task"><input type="checkbox"><span><strong>Legacy / Custom Functions</strong><br><small>低頻度機能の利用者と必要性を確認</small></span></label><label class="task"><input type="checkbox"><span><strong>Release Scope</strong><br><small>Parameter ChangeとLogic Changeを分離</small></span></label></div></figure>
+<p>会議では、特にQuantity Amend、Limit Amend、Max Volume
+Amendの三つの分析について、翌日の午後13～14時頃までに結果を用意し、その結果をもとに関係者との協議を行う予定とされた。</p>
+<hr>
+<h2 id="technical-assessment-全体設計に関する考察">21. Technical
+Assessment — 全体設計に関する考察</h2>
+<p>以下は会議の内容を踏まえた私の技術的な考察であり、会議で合意された仕様とは区別する。</p>
+<h3 id="現在の議論には三種類の問題が混在している">21.1
+現在の議論には三種類の問題が混在している</h3>
+<p>今回の議論を整理すると、Reset /
+No-Resetという一つの仕組みによって、性質の異なる三つの問題を解決しようとしている。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>本来の制御対象</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>大幅Aheadによるだんまり</td>
+<td>Schedule Reallocation</td>
+</tr>
+<tr class="even">
+<td>大幅BehindによるMarket Impact</td>
+<td>Catch-up / Take Control</td>
+</tr>
+<tr class="odd">
+<td>I Wouldによる機会損失</td>
+<td>Opportunistic Execution Budget</td>
+</tr>
+</tbody>
+</table>
+<p>これらは相互に関連しているが、本質的には別の問題である。</p>
+<p>例えば、大幅BehindによるMarket
+Impactは、Resetだけではなく、Catch-up速度やTake
+Quantityを制御することでも抑制できる。</p>
+<p>また、I Wouldによる機会損失は、Reset
+Thresholdを変更するだけではなく、通常PostingとI
+Wouldの数量配分を制御することでも改善できる。</p>
+<p>すべてをReset条件で解決しようとすると、今後も例外条件が増加する可能性がある。</p>
+<h3 id="i-wouldでは顧客意図を最初に確定するべき">21.2 I
+Wouldでは顧客意図を最初に確定するべき</h3>
+<p>I Wouldについては、Reset
+ThresholdやCooldownを議論する前に、以下のどちらのProduct
+Designを採用するか明確化する必要がある。</p>
+<figure><figcaption></figcaption><div class="compare"><div><strong>Design A<br>Schedule-first</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 83" role="img"><path d="M10 74 L130 10" fill="none" stroke="#64748b" stroke-width="12" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M10 74 L35 63 H51 V49 H69 L90 30 H108 V20 H130" fill="none" stroke="#2563eb" stroke-width="2.7"  stroke-linejoin="round"/></svg>VWAPスケジュールを優先し、その許容範囲内でI Wouldの約定機会を活用する。</div><div><strong>Design B<br>Opportunity-first</strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 83" role="img"><path d="M10 74 L130 10" fill="none" stroke="#64748b" stroke-width="12" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="M10 74 H25 V59 H40 V30 H62 V10 H130" fill="none" stroke="#0d9488" stroke-width="2.7"  stroke-linejoin="round"/></svg>I Would Priceでの約定機会を優先し、通常VWAPのスケジュールは補助的に扱う。</div></div></figure>
+<p>現在のI
+Wouldは、発注機能としてはOpportunity-firstに近い意図を持つ一方、Rescheduleによる予算再配分はSchedule-firstに近い挙動になっている可能性がある。</p>
+<p>この不整合が、今回の主要な問題であると考えられる。</p>
+<h3 id="大幅判定はシンプルな共通基準を持つべき">21.3
+大幅判定はシンプルな共通基準を持つべき</h3>
+<p>機能ごとに異なるAhead /
+Behindの判定を追加すると、実装だけでなく、テスト、障害調査、顧客説明の複雑性も増加する。</p>
+<p>基本設計としては、次のように整理することが望ましい。</p>
+<figure><figcaption></figcaption><div class="flow"><div class="node">Reschedule Event</div><div class="arrow">↓</div><div class="node">Explicit Schedule Override?<br><small>Stop / Delayed Open等</small></div><div class="compare"><div><strong>Yes → Reset</strong></div><div><strong>No → Evaluate Deviation</strong><div class="compare"><div>Small → No-Reset</div><div>Large → Cause / Client Intent<br><small>例外条件の評価</small><br>Defer / No-Reset または Reset</div></div></div></div></div><small>追加提案：共通の判定フレームワークに機能固有の例外を組み合わせる設計。</small></figure>
+<p>これにより、各機能のResetロジックを個別に管理するのではなく、以下の共通情報を使って判断できる。</p>
+<ul>
+<li>Reschedule Trigger</li>
+<li>Execution Deviation</li>
+<li>Deviation Cause</li>
+<li>Client Intent</li>
+<li>Market Impact Risk</li>
+</ul>
+<p>I Wouldについてのみ、Opportunity-driven
+Executionとして追加の例外処理やCooldownを適用する設計が考えられる。</p>
+<hr>
+<h2 id="final-conclusion">22. Final Conclusion</h2>
+<p>今回の会議では、Reset / No-Resetの基本的な方向性は整理されたものの、I
+Wouldの理想仕様と大幅乖離の定量的な判定基準については、まだ最終的な結論に至っていない。</p>
+<p>現時点における重要な結論は以下のとおりである。</p>
+<p><strong>第一に、I WouldのReset ThresholdをMix
+Aheadまで拡張することは、現行仕様の改善にはなるが、I
+Wouldの約定機会を十分に活用できないという根本問題の解決にはならない可能性がある。</strong></p>
+<p>第二に、3分間のCooldownはReset頻発を抑えるための合理的な方向性であるが、その時間設定には定量的な根拠がなく、検証が必要である。</p>
+<p>第三に、LimitやMax
+Volume等の執行制約によって大幅Behindとなった場合、過度なCatch-upおよびMarket
+Impactを防止する観点から、Resetを基本方針とすることが妥当である。</p>
+<p>第四に、小幅な進捗乖離についてはNo-Resetを標準とし、通常の自動機能に対するスケジュールの連続性を維持する。</p>
+<p>第五に、機能ごとの個別仕様を増やすのではなく、可能な限り共通のReset判定基準を使用する。</p>
+<p>最終仕様の確定にあたっては、Quantity Amend、Limit Amend、Max Volume
+Amendの実績分布を確認するとともに、I WouldのProduct
+RequirementをCoverageおよび関係者と再確認することが最優先となる。</p>
+<hr>
+<p><strong>資料上の注意：</strong>
+本メモは提供された約80分間の会議文字起こし全体をもとに整理した。数式、概念図、判定Matrix、追加実験案は技術的理解と今後の仕様検討のために補足したものであり、正式な実装仕様を転記したものではない。特にI
+Would PercentageのDefault値、Cooldownの詳細条件、Mix
+Ahead閾値の正確な計算方法については、文字起こしだけでは確定できないため、未確認事項として残している。</p>
+</main><script>const $=id=>document.getElementById(id);function update(){const r=+$('rem').value;$('post').max=r;const p=Math.min(+$('post').value,r),i=+$('iw').value,t=Math.floor(r*i/100),f=r-p,c=Math.max(0,t-f),v=Math.min(f,t);for(const [id,n] of Object.entries({rv:r,pv:p,keep:p,ioc:v,cancel:c,target:t}))$(id).textContent=n+'株';$('iv').textContent=i+'%';for(const [id,n] of Object.entries({s1:p,s2:v,s3:p-c,s4:t}))$(id).style.width=(100*n/r)+'%';}document.querySelectorAll('#sim input').forEach(el=>el.addEventListener('input',update));update();document.querySelectorAll('#checklist input').forEach(el=>el.addEventListener('change',()=>{let n=document.querySelectorAll('#checklist input:checked').length;$('count').textContent=n+' / 10';$('progress').value=n;}));</script></body></html>
