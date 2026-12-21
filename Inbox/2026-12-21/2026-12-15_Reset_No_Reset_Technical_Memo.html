@@ -1,0 +1,2621 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Equity Algo Technical Meeting — Reset / No Reset | 2026-12-15</title><style>
+:root{color-scheme:light;--ink:#182638;--muted:#53657b;--line:#dce4ed;--blue:#245ea7;--paper:#fff;--wash:#f3f6fa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}main{max-width:1050px;margin:32px auto 70px;background:var(--paper);padding:48px 64px;border:1px solid var(--line);border-radius:15px}h1{font-size:32px;line-height:1.2;letter-spacing:-.7px;color:#183d69;margin:0 0 18px}h2{font-size:25px;line-height:1.3;color:#184875;margin:35px 0 18px;padding-bottom:9px;border-bottom:2px solid #c4d6e9;scroll-margin-top:15px}h1+h2{font-size:22px;color:#344d6a;border:0;margin:0 0 24px}h3{font-size:18px;color:#264d77;line-height:1.35;margin:25px 0 10px}p{margin:12px 0}strong{font-weight:650}small{font-size:13px;color:var(--muted)}hr{border:0;border-top:1px solid var(--line);margin:32px 0}blockquote{margin:20px 0;padding:12px 20px;background:#f3f7fb;border-left:4px solid #7599c2}blockquote p{margin:0}ul,ol{padding-left:26px;margin:12px 0}li{padding:2px 0}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.toc{margin:24px 0 34px;padding:15px 22px;border:1px solid var(--line);background:#f7f9fc;border-radius:9px}.toc summary{font-weight:650;cursor:pointer;color:#23486f}.toc details>div{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:13px}.toc a{font-size:13px;line-height:1.45}.table-wrap{overflow-x:auto;margin:16px 0 24px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}th,td{padding:11px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e9eff7;color:#22466e;font-weight:650}tr:nth-child(even) td{background:#f8fafc}td.preserve{color:#147b53;font-weight:600}td.reset{color:#b9423b;font-weight:600}td.pending{color:#a66c16;font-weight:600}.panel{border:1px solid var(--line);border-radius:10px;background:#fff;padding:20px;margin:18px 0;break-inside:avoid}.panel h3{margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.panel{margin:0}.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted);margin:12px 0}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px}svg{width:100%;height:auto;display:block;max-height:340px}.flow{text-align:center}.flow>div:not(.grid),.flow .grid>div{padding:14px;border:1px solid var(--line);background:#f5f8fc;border-radius:7px;font-weight:600}.flow>span{display:block;font-size:22px;color:#71869f}.flow small{font-weight:400}.equation{font-family:Cambria,"Times New Roman",serif;font-size:19px;text-align:center;padding:13px;background:#f5f8fc;border-radius:6px;margin:14px 0;overflow:auto}.zones>div{padding:7px 14px;background:#f7f1e7}.zones>div:nth-child(even){padding:3px 14px;font-size:12px;text-align:right;border-top:1px dashed #9aa7b7;color:#53657b;background:white}.zones>div:first-child,.zones>div:last-child{background:#fae9e8;color:#ae3b34;font-weight:650}.zones>div:nth-child(5),.zones>div:nth-child(7){background:#e8f3ed}.stack{display:flex;background:#e5ebf2;border-radius:5px;overflow:hidden;margin:5px 0 15px;min-height:32px}.stack span{font-size:12px;display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#fff}.stack span:not([style*="background"]){color:#34485f}.principle{padding:12px 14px;border-top:1px solid var(--line)}.principle p{margin:4px 0;color:var(--muted)}pre{background:#18283c;color:#e8eff8;padding:20px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.6}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}p code,td code{background:#edf2f7;padding:2px 4px;overflow-wrap:anywhere}.controls{display:grid;gap:10px;margin:18px 0}.control{display:grid;grid-template-columns:minmax(150px,1fr) 1fr 75px;align-items:center;gap:10px;font-size:14px}.control output{text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#2563eb}input[type=number],select{min-width:0;width:100%;padding:8px;border:1px solid #b9c6d6;border-radius:5px;background:white;font:inherit;color:var(--ink)}.result{padding:12px 0}.metric{background:#f4f7fb;border-radius:7px;padding:10px 13px}.metric strong{font-size:25px;display:block;color:#22466e}.result h4{margin:8px 0;font-size:19px}.barrow{display:grid;grid-template-columns:80px 1fr 55px;gap:12px;align-items:center;margin:10px 0;font-size:13px}.bar{height:13px;background:#e8edf3;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#64748b}.task{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #e6ebf0;font-size:14px;align-items:flex-start}.task input{margin-top:6px;accent-color:#16835d}.task:has(input:checked) span{text-decoration:line-through;color:#718096}button{padding:9px 16px;background:#f7f9fc;border:1px solid #a9bfd7;color:#244a74;border-radius:6px;cursor:pointer;font:inherit;font-size:14px;margin-top:15px}button:hover{background:#e9eff7}.tasks h4{margin:19px 0 5px;color:#53657b}.footer{font-size:12px;color:#64748b;text-align:center;margin:24px 0}@media(max-width:700px){body{font-size:15px}main{margin:0;border:0;border-radius:0;padding:24px 16px}h1{font-size:27px}h2{font-size:22px}.toc details>div,.grid,.grid.three{grid-template-columns:1fr}.control{grid-template-columns:1fr 70px}.control label{grid-column:1/-1}.panel{padding:14px}th,td{padding:8px;font-size:13px}}@media print{body{background:white;font-size:10pt}main{border:0;margin:0;padding:0;max-width:none}.toc{display:none}h2,h3{break-after:avoid}table{font-size:9pt}tr{break-inside:avoid}.panel{break-inside:avoid}button{display:none}a{color:inherit}.controls input[type=range]{display:none}.control{display:flex;justify-content:space-between}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body><main><h1 id="equity-algo-technical-meeting-detailed-technical-memo">Equity Algo Technical Meeting — Detailed Technical Memo</h1>
+<h2 id="reset-no-reset-logic-schedule-reconstruction-progress-preservation-and-amendment-handling">Reset / No Reset Logic: Schedule Reconstruction, Progress Preservation and Amendment Handling</h2>
+<p><strong>Date:</strong> December 15, 2026<br/>
+<strong>Scope:</strong> Equity VWAP execution algorithm, schedule management, amendment handling, execution progress preservation and liquidity-seeking behavior<br/>
+<strong>Source:</strong> Japanese technical meeting transcript<br/>
+<strong>Status:</strong> Design discussion — preliminary agreements, outstanding technical investigations and quantitative validation</p>
+<nav class="toc"><details open><summary>Contents</summary><div><a href="#executive-summary">1. Executive Summary</a><a href="#meeting-objectives-and-background">2. Meeting Objectives and Background</a><a href="#fundamental-definitions-reset-versus-no-reset">3. Fundamental Definitions: Reset versus No Reset</a><a href="#classification-of-execution-progress">4. Classification of Execution Progress</a><a href="#relationship-with-the-new-take-logic">5. Relationship with the New Take Logic</a><a href="#small-orders-and-lot-size-discretization">6. Small Orders and Lot-Size Discretization</a><a href="#major-ahead-mix-ahead-and-exceptional-liquidity-executions">7. Major Ahead: Mix Ahead and Exceptional Liquidity Executions</a><a href="#iwoo-woo-large-executions-and-subsequent-inactivity">8. iWOO / WOO: Large Executions and Subsequent Inactivity</a><a href="#quantity-amendments-increase-and-decrease">9. Quantity Amendments: Increase and Decrease</a><a href="#limit-price-amendments">10. Limit Price Amendments</a><a href="#max-volume-amendments">11. Max Volume Amendments</a><a href="#start-time-and-end-time-amendments">12. Start Time and End Time Amendments</a><a href="#schedule-parameter-amendments">13. Schedule Parameter Amendments</a><a href="#no-reset-parameter-and-high-low-configuration">14. No Reset Parameter and High / Low Configuration</a><a href="#consolidated-reset-no-reset-decision-matrix">15. Consolidated Reset / No Reset Decision Matrix</a><a href="#production-data-investigation-plan">16. Production Data Investigation Plan</a><a href="#recommended-technical-implementation-architecture">17. Recommended Technical Implementation Architecture</a><a href="#potential-architectural-risks-and-open-design-questions">18. Potential Architectural Risks and Open Design Questions</a><a href="#recommended-development-and-validation-sequence">19. Recommended Development and Validation Sequence</a><a href="#action-items-and-follow-up-requirements">20. Action Items and Follow-up Requirements</a><a href="#key-decisions-agreed-versus-unresolved">21. Key Decisions: Agreed versus Unresolved</a><a href="#technical-assessment">22. Technical Assessment</a><a href="#final-takeaway">23. Final Takeaway</a><a href="#appendix-transcript-interpretation-and-reliability-notes">Appendix — Transcript Interpretation and Reliability Notes</a></div></details></nav>
+<hr/>
+<h2 id="executive-summary">1. Executive Summary</h2>
+<p>The meeting focused on refining the <strong>Reset / No Reset mechanism in the VWAP execution algorithm</strong>, particularly how an existing execution schedule should be reconstructed when an amendment or another rescheduling event occurs.</p>
+<p>The fundamental question was:</p>
+<blockquote>
+<p>When an order is amended, should the algorithm preserve its historical execution progress, or should it discard the previous scheduling deviation and construct a new schedule from the current executed quantity?</p>
+</blockquote>
+<p>The discussion established that the current production implementation generally performs a complete schedule reset when an amendment triggers rescheduling. However, this behavior may unnecessarily discard accumulated execution progress, especially when the amendment does not materially change the execution objective.</p>
+<p>Two major execution risks were identified.</p>
+<div class="grid">
+<div class="panel">
+<small>Risk 01</small>
+<h3>
+Unnecessary acceleration
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L210.0 208.0 L364.0 148.0 L518.0 88.0 L672.0 28.0" fill="none" stroke="#64748b" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L179.2 208.0 L364.0 100.0" fill="none" stroke="#16835d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M364.0 100.0 L499.5 42.4 L598.1 28.0" fill="none" stroke="#c2413b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><path d="M364.0 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="364.0" y="291">Amendment</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">End</text></svg><div class="legend"><span><i style="background:#64748b"></i>Original reference</span><span><i style="background:#16835d"></i>Actual execution</span><span><i style="background:#c2413b"></i>Over-ahead</span></div>
+<small>Resetting an already-ahead order can create additional execution budget and cause excessive acceleration.</small>
+</div>
+<div class="panel">
+<small>Risk 02</small>
+<h3>
+Aggressive catch-up
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L210.0 208.0 L364.0 148.0 L518.0 88.0 L672.0 28.0" fill="none" stroke="#64748b" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L179.2 224.8 L364.0 224.8" fill="none" stroke="#16835d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M364.0 224.8 L394.8 128.8 L672.0 28.0" fill="none" stroke="#c2413b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><path d="M364.0 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="364.0" y="291">Limit relaxed</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">End</text></svg><div class="legend"><span><i style="background:#64748b"></i>Original reference</span><span><i style="background:#16835d"></i>Actual execution</span><span><i style="background:#c2413b"></i>Catch-up</span></div>
+<small>Preserving excessive historical lag after removing a constraint can trigger concentrated aggressive execution.</small>
+</div>
+</div>
+<p>The emerging design philosophy was:</p>
+<p><strong>Preserve execution progress by default, but perform a complete reset when preserving historical progress would create an unreasonable or undesirable execution obligation.</strong></p>
+<p>The meeting also identified that amendments should not all be treated identically. Instead, the reset decision should depend on the economic meaning of the amendment.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Amendment type</th>
+<th>Preliminary direction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantity increase</td>
+<td>Preserve for small changes; reset for substantial changes</td>
+</tr>
+<tr class="even">
+<td>Quantity decrease</td>
+<td>Preserve for small changes; reset for substantial changes</td>
+</tr>
+<tr class="odd">
+<td>Limit Price</td>
+<td>Preserve normally; reset when materially behind</td>
+</tr>
+<tr class="even">
+<td>Max Volume</td>
+<td>Preserve normally; reset when materially behind</td>
+</tr>
+<tr class="odd">
+<td>Start Time</td>
+<td class="reset">Reset</td>
+</tr>
+<tr class="even">
+<td>End Time — before expiry</td>
+<td>Generally preserve</td>
+</tr>
+<tr class="odd">
+<td>End Time — after expiry</td>
+<td>Generally reset, subject to confirmation</td>
+</tr>
+<tr class="even">
+<td>Schedule allocation parameters</td>
+<td>Generally favor preservation; further clarification required</td>
+</tr>
+<tr class="odd">
+<td>No Reset parameter changes</td>
+<td>Exclude from the main discussion for now</td>
+</tr>
+<tr class="even">
+<td>Exceptional liquidity-driven ahead</td>
+<td>Separate investigation required</td>
+</tr>
+</tbody>
+</table></div>
+<p>A significant portion of the meeting was also devoted to the treatment of large executions through a liquidity-seeking mechanism, apparently referred to as <strong>iWOO / WOO</strong> in the discussion, and whether such executions should trigger an automatic schedule reset.</p>
+<p>The participants questioned whether maintaining continuous visible execution activity after a large favorable execution is economically justified, particularly if it sacrifices the performance benefits of waiting for additional liquidity opportunities.</p>
+<hr/>
+<h2 id="meeting-objectives-and-background">2. Meeting Objectives and Background</h2>
+<h3 id="original-design-question">2.1 Original design question</h3>
+<p>The previous discussion had introduced a proposal to improve rescheduling behavior by preserving the order's historical execution progress.</p>
+<p>The purpose of this meeting was to break that proposal into more granular cases and determine when progress preservation is appropriate.</p>
+<p>The main design dimensions were:</p>
+<ul>
+<li>Current execution position relative to the reference schedule.</li>
+<li>Magnitude of execution deviation.</li>
+<li>Type of amendment or rescheduling event.</li>
+<li>Magnitude of the amendment.</li>
+<li>Reason for historical overexecution or underexecution.</li>
+<li>Potential execution behavior immediately after rescheduling.</li>
+<li>Implementation complexity and actual production frequency.</li>
+</ul>
+<p>The participants wanted to avoid introducing an unnecessarily complicated decision matrix before understanding which cases actually occur in production.</p>
+<h3 id="current-production-behavior">2.2 Current production behavior</h3>
+<p>An important clarification made during the meeting was the distinction between the existing production implementation and the proposed, not-yet-released progress-preservation functionality.</p>
+<p>The current production behavior was described as follows:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Event</th>
+<th>Existing production behavior discussed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantity amendment</td>
+<td>Full reset</td>
+</tr>
+<tr class="even">
+<td>Limit Price amendment</td>
+<td>Full reset</td>
+</tr>
+<tr class="odd">
+<td>Start Time amendment</td>
+<td>Full reset</td>
+</tr>
+<tr class="even">
+<td>End Time amendment</td>
+<td>Full reset</td>
+</tr>
+<tr class="odd">
+<td>Max Volume amendment</td>
+<td>Full reset</td>
+</tr>
+<tr class="even">
+<td>Relevant schedule parameter amendment</td>
+<td>Rescheduling with reset</td>
+</tr>
+</tbody>
+</table></div>
+<p>The existing algorithm generally reconstructs the schedule from the executed quantity at the time of the amendment.</p>
+<p>For example:</p>
+<ul>
+<li>Original quantity: 1,000 lots.</li>
+<li>Executed quantity: 10 lots.</li>
+<li>Amendment time: 11:29.</li>
+<li>Remaining quantity: 990 lots.</li>
+</ul>
+<p>Following a complete reset, the expected behavior is to construct a new schedule for 990 lots from 11:29 until the applicable End Time.</p>
+<p>Historical deviation from the original schedule is no longer reflected in the new scheduling position.</p>
+<p><strong>Important distinction:</strong> Several parts of the discussion initially referred to progress-preserving behavior as though it were the current implementation. The participants subsequently clarified that this was part of the proposed improvement rather than the general production behavior.</p>
+<p>This distinction must be maintained in all future specifications and investigations.</p>
+<h3 id="why-the-current-implementation-needs-improvement">2.3 Why the current implementation needs improvement</h3>
+<p>Consider a Limit Price amendment that does not materially affect execution eligibility.</p>
+<p>For example, a customer changes an already non-binding Buy Limit Price to an even less restrictive price.</p>
+<p>Economically, nothing meaningful has changed:</p>
+<ul>
+<li>The order quantity remains unchanged.</li>
+<li>The End Time remains unchanged.</li>
+<li>Execution eligibility remains effectively unchanged.</li>
+<li>The execution objective remains unchanged.</li>
+</ul>
+<p>Nevertheless, the current reset behavior may discard all accumulated progress.</p>
+<p>If the order was already ahead, the reconstructed schedule can create additional budget and allow the algorithm to execute even further ahead.</p>
+<p>Repeated amendments could therefore contribute to repeated schedule acceleration without any corresponding change in customer intent.</p>
+<p>The purpose of No Reset is to eliminate such unnecessary changes while retaining full-reset behavior for cases where it is genuinely required.</p>
+<hr/>
+<h2 id="fundamental-definitions-reset-versus-no-reset">3. Fundamental Definitions: Reset versus No Reset</h2>
+<h3 id="execution-state-variables">3.1 Execution state variables</h3>
+<p>For clarity, this memo uses the following notation. These are explanatory variables introduced here, not confirmed codebase identifiers.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Q</td>
+<td>Total parent order quantity</td>
+</tr>
+<tr class="even">
+<td>E(t)</td>
+<td>Cumulative executed quantity at time t</td>
+</tr>
+<tr class="odd">
+<td>R(t)</td>
+<td>Reference schedule quantity</td>
+</tr>
+<tr class="even">
+<td>L(t)</td>
+<td>Minimum schedule band</td>
+</tr>
+<tr class="odd">
+<td>U(t)</td>
+<td>Maximum schedule band</td>
+</tr>
+<tr class="even">
+<td>D(t)</td>
+<td>Historical execution deviation</td>
+</tr>
+<tr class="odd">
+<td>tₐ</td>
+<td>Amendment time</td>
+</tr>
+<tr class="even">
+<td>T</td>
+<td>Order End Time</td>
+</tr>
+</tbody>
+</table></div>
+<p>Execution deviation is defined as:</p>
+<div class="equation">
+D(t) = E(t) − R(t)
+</div>
+<p>A positive value indicates that execution is ahead of the reference schedule. A negative value indicates that execution is behind.</p>
+<h3 id="full-reset">3.2 Full Reset</h3>
+<p>A complete reset constructs a new execution schedule using the actual executed quantity as its starting point.</p>
+<p>Conceptually:</p>
+<div class="equation">
+R<sub>new</sub>(tₐ) = E(tₐ)
+</div>
+<p>Consequently:</p>
+<div class="equation">
+D<sub>new</sub>(tₐ) = 0
+</div>
+<p>Historical scheduling deviation is effectively forgotten.</p>
+<div class="panel">
+<h3>
+Full Reset — historical ahead is removed
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L210.0 208.0 L364.0 148.0 L518.0 88.0 L672.0 28.0" fill="none" stroke="#64748b" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L179.2 208.0 L364.0 100.0" fill="none" stroke="#16835d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M364.0 100.0 L518.0 59.2 L672.0 28.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><path d="M364.0 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="364.0" y="291">Amendment</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">End</text><text fill="#b7791f" font-size="13" x="382.48" y="133.6">20% ahead erased</text></svg><div class="legend"><span><i style="background:#64748b"></i>Original reference</span><span><i style="background:#16835d"></i>Actual execution</span><span><i style="background:#2563eb"></i>New reference</span></div>
+<small>Illustrative example: actual execution is 70%, while the original reference is 50%. Resetting places the new reference at 70%.</small>
+</div>
+<p>This behavior can be desirable when the customer's execution objective has changed materially.</p>
+<p>However, it can be undesirable when an amendment merely modifies a non-binding parameter.</p>
+<h3 id="no-reset-progress-preservation">3.3 No Reset — progress preservation</h3>
+<p>Under No Reset, the algorithm reconstructs the future schedule while retaining an appropriate representation of historical execution progress.</p>
+<p>For an amendment that does not change quantity or the scheduling objective, the conceptual target is:</p>
+<div class="equation">
+D<sub>new</sub>(tₐ) ≈ D<sub>old</sub>(tₐ)
+</div>
+<div class="panel">
+<h3>
+No Reset — historical ahead is retained
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L210.0 208.0 L364.0 148.0" fill="none" stroke="#64748b" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L179.2 208.0 L364.0 100.0" fill="none" stroke="#16835d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M364.0 148.0 L518.0 88.0 L672.0 28.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><path d="M364.0 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="364.0" y="291">Amendment</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">End</text><text fill="#b7791f" font-size="13" x="382.48" y="124.0">20% retained</text></svg><div class="legend"><span><i style="background:#64748b"></i>Original reference</span><span><i style="background:#16835d"></i>Actual execution</span><span><i style="background:#2563eb"></i>Reconstructed reference</span></div>
+<small>Historical ahead remains recognized, preventing the amendment from automatically creating additional execution capacity.</small>
+</div>
+<p>The important conceptual distinction is that <strong>No Reset does not necessarily mean No Reschedule</strong>.</p>
+<p>The algorithm may still reconstruct:</p>
+<ul>
+<li>The future volume curve.</li>
+<li>The remaining execution budget.</li>
+<li>The Min and Max bands.</li>
+<li>The End Time.</li>
+<li>Session allocations.</li>
+<li>Other schedule-dependent parameters.</li>
+</ul>
+<p>What it preserves is the economically relevant execution progress.</p>
+<p>The exact representation of preserved progress for quantity amendments remains an implementation question.</p>
+<hr/>
+<h2 id="classification-of-execution-progress">4. Classification of Execution Progress</h2>
+<h3 id="proposed-five-zone-framework">4.1 Proposed five-zone framework</h3>
+<p>The meeting initially attempted to classify execution progress into five different states.</p>
+<div class="panel">
+<div class="zones">
+<div>
+Major Ahead
+</div>
+<div>
+Extended upper threshold
+</div>
+<div>
+Moderate Ahead
+</div>
+<div>
+Max Band
+</div>
+<div>
+Minor Ahead
+</div>
+<div>
+Reference Schedule
+</div>
+<div>
+Minor Behind
+</div>
+<div>
+Min Band
+</div>
+<div>
+Moderate Behind
+</div>
+<div>
+Extended lower threshold
+</div>
+<div>
+Major Behind
+</div>
+</div>
+<small>Conceptual extended classification. The extra subdivisions illustrate the threshold discussion; the final number of operational zones was not formally agreed.</small>
+</div>
+<p>The original presentation used the reference schedule, Min Band and Max Band as the primary classification boundaries.</p>
+<p>During the meeting, the participants questioned whether simply crossing the Min or Max Band should be sufficient to trigger a full reset.</p>
+<p>A slight breach of a band does not necessarily indicate that historical execution progress has become economically irrelevant.</p>
+<p>An additional tolerance may therefore be required.</p>
+<h3 id="candidate-threshold-definitions">4.2 Candidate threshold definitions</h3>
+<p>Several possible methods were considered.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Discussion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Current Min / Max Bands</td>
+<td>Simple and consistent with existing implementation</td>
+</tr>
+<tr class="even">
+<td>Multiplier of band width</td>
+<td>Provides additional tolerance beyond the normal bands</td>
+</tr>
+<tr class="odd">
+<td>Number of volume buckets</td>
+<td>Possible, but less consistent with current architecture</td>
+</tr>
+<tr class="even">
+<td>Fixed percentage of parent quantity</td>
+<td>Simple conceptually, but may not reflect schedule configuration</td>
+</tr>
+<tr class="odd">
+<td>Future Max Band</td>
+<td>Already resembles part of the Mix Ahead implementation</td>
+</tr>
+<tr class="even">
+<td>Lot-size-adjusted threshold</td>
+<td>Potentially necessary for small orders</td>
+</tr>
+</tbody>
+</table></div>
+<p>The preferred direction was to reuse the existing schedule bands wherever possible rather than introduce a completely independent progress measurement system.</p>
+<h3 id="provisional-major-behind-threshold">4.3 Provisional major-behind threshold</h3>
+<p>A working candidate discussed near the middle of the meeting was <strong>1.3 times the distance between the reference schedule and the Min Band</strong>.</p>
+<p>Conceptually:</p>
+<div class="equation">
+L<sub>extended</sub>(t) = R(t) − k<sub>b</sub>[R(t) − L(t)]
+</div>
+<p>Where the provisional multiplier is:</p>
+<div class="equation">
+k<sub>b</sub> = 1.3
+</div>
+<p>Major Behind would then be classified when:</p>
+<div class="equation">
+E(t) &lt; L<sub>extended</sub>(t)
+</div>
+<p>The multiplier of 1.3 was discussed as an intermediate value between a threshold that is too sensitive and one that permits excessive historical lag.</p>
+<p>Earlier proposals had used 2.0, but some participants considered that excessively wide.</p>
+<p>Values of 1.1, 1.3, 1.5 and 2.0 were mentioned.</p>
+<p><strong>The final multiplier was not approved.</strong> Further production analysis and consultation with stakeholders are required.</p>
+<h3 id="provisional-major-ahead-threshold">4.4 Provisional major-ahead threshold</h3>
+<p>The upper side is more complicated because the existing Mix Ahead mechanism can provide execution capacity beyond the ordinary Max Band.</p>
+<p>A working interpretation of the discussed threshold is:</p>
+<div class="equation">
+U<sub>extended</sub>(t) = R(t) + k<sub>a</sub>[U(t) − R(t)] + A<sub>mix</sub>(t)
+</div>
+<p>Where:</p>
+<ul>
+<li>kₐ is an extension multiplier.</li>
+<li>Aₘᵢₓ(t) represents additional Mix Ahead capacity.</li>
+</ul>
+<p>The discussion provisionally considered an upper multiplier of 1.3 together with the Mix Ahead allowance.</p>
+<p>However, the exact arithmetic treatment of Mix Ahead requires confirmation against the existing code.</p>
+<p>In particular, if Mix Ahead is represented through a future Max Band rather than a separate additive quantity, adding the allowance again could double-count execution capacity.</p>
+<h3 id="interactive-illustration-of-the-threshold">4.5 Interactive illustration of the threshold</h3>
+<div class="panel" id="progress-sim">
+<h3>
+Progress classification simulator
+</h3>
+<small>Illustrative parameter model — not an approved production specification.</small>
+<div class="controls">
+</div>
+<div class="result">
+</div>
+</div>
+<hr/>
+<h2 id="relationship-with-the-new-take-logic">5. Relationship with the New Take Logic</h2>
+<p>The participants discussed the implications of the planned improvement to the mandatory Take mechanism.</p>
+<p>Under the intended design, the Min Band should represent a genuine minimum execution requirement.</p>
+<p>When cumulative execution falls below the Min Band, the algorithm should attempt to catch up through aggressive execution, subject to applicable constraints.</p>
+<p>Conceptually:</p>
+<div class="panel flow">
+<div>
+Actual execution below Min Band?
+</div>
+<span>↓</span>
+<div class="grid">
+<div>
+Yes — Mandatory Take
+</div>
+<div>
+No — Normal execution logic
+</div>
+</div>
+<span>↓</span>
+<div>
+Execution constraints still apply<br/><small>Customer Limit Price, Max Volume, market liquidity, exchange rules and risk controls.</small>
+</div>
+</div>
+<p>If this mechanism works as intended, persistent and substantial underexecution should become relatively rare.</p>
+<p>The main remaining causes of Major Behind are expected to be:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Cause</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Binding Limit Price</td>
+<td>No eligible liquidity is available within the customer's price constraint</td>
+</tr>
+<tr class="even">
+<td>Restrictive Max Volume</td>
+<td>Participation constraint prevents sufficient execution</td>
+</tr>
+<tr class="odd">
+<td>Insufficient market liquidity</td>
+<td>Required executable quantity is unavailable</td>
+</tr>
+<tr class="even">
+<td>Small order size</td>
+<td>Lot discretization prevents precise schedule tracking</td>
+</tr>
+<tr class="odd">
+<td>Abnormal market conditions</td>
+<td>Market or trading restrictions prevent normal execution</td>
+</tr>
+</tbody>
+</table></div>
+<p>This observation is highly relevant to Reset / No Reset design.</p>
+<p>Rather than construct numerous rules for every possible cause of underexecution, the algorithm should primarily focus on the realistic situations in which historical lag accumulates.</p>
+<p>In particular, <strong>Limit Price relaxation and Max Volume relaxation are the most important Major Behind scenarios to investigate.</strong></p>
+<p>The meeting also suggested that the threshold's practical importance may be lower once the new mandatory Take logic is deployed.</p>
+<p>A distinction must therefore be maintained between:</p>
+<ul>
+<li>Historical underexecution observed under the old Take logic.</li>
+<li>Underexecution that will remain possible under the improved Take logic.</li>
+</ul>
+<p>Historical data alone may otherwise overestimate the future frequency of Major Behind events.</p>
+<hr/>
+<h2 id="small-orders-and-lot-size-discretization">6. Small Orders and Lot-Size Discretization</h2>
+<h3 id="problem-with-percentage-based-thresholds">6.1 Problem with percentage-based thresholds</h3>
+<p>The participants identified that a uniform percentage-based threshold may not behave appropriately for small orders.</p>
+<p>For a sufficiently small parent order, a single trading lot can move the execution position across multiple scheduling bands.</p>
+<p>Consider the effect of executing one additional lot:</p>
+<div class="panel">
+<h3>
+Progress change caused by one lot
+</h3>
+<div id="lot-bars">
+</div>
+<small>A single fill can represent a substantial proportion of a small parent order, making continuous percentage-based bands unreliable.</small>
+</div>
+<p>For example, if an order consists of 10 lots:</p>
+<ul>
+<li>One lot corresponds to 10% of the parent order.</li>
+<li>A Min Band width of 7% is smaller than one executable lot.</li>
+<li>Even multiplying that band by 1.3 may not produce a meaningful distinction.</li>
+<li>A single execution can move the order from Behind to Ahead.</li>
+</ul>
+<p>This means that the same threshold multiplier cannot necessarily be interpreted consistently across all order sizes.</p>
+<h3 id="alternatives-discussed">6.2 Alternatives discussed</h3>
+<p>The participants considered whether to introduce separate rules for small orders.</p>
+<p>Potential approaches included:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Approach</th>
+<th>Advantage</th>
+<th>Disadvantage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Separate small-order rules</td>
+<td>Straightforward conceptual distinction</td>
+<td>Creates additional branches</td>
+</tr>
+<tr class="even">
+<td>Order-size-dependent multiplier</td>
+<td>Smooth adjustment across order sizes</td>
+<td>More difficult to implement and explain</td>
+</tr>
+<tr class="odd">
+<td>Minimum lot-based tolerance</td>
+<td>Directly addresses discretization</td>
+<td>Requires careful rounding treatment</td>
+</tr>
+<tr class="even">
+<td>Uniform multiplier</td>
+<td>Simple initial implementation</td>
+<td>May behave poorly for very small orders</td>
+</tr>
+</tbody>
+</table></div>
+<p>There was concern that introducing multiple order-size-dependent rules would complicate quantity amendments, especially when an amendment changes an order from one size category to another.</p>
+<p>The discussion tentatively suggested investigating ordinary orders of approximately 100 lots or more first.</p>
+<h3 id="supplementary-technical-recommendation">6.3 Supplementary technical recommendation</h3>
+<p>A possible implementation alternative, not explicitly agreed during the meeting, is to introduce a minimum executable-quantity tolerance rather than maintain separate size categories.</p>
+<p>For example:</p>
+<div class="equation">
+W<sub>effective</sub> = max(kW<sub>band</sub>, n<sub>lot</sub>q<sub>lot</sub>)
+</div>
+<p>Where the effective deviation tolerance is the larger of:</p>
+<ul>
+<li>The ordinary scaled band width.</li>
+<li>A minimum number of executable trading lots.</li>
+</ul>
+<p>This would address much of the discretization problem without introducing separate algorithms for small and large orders.</p>
+<p>Nevertheless, the appropriate minimum tolerance should be validated against production orders before adopting this solution.</p>
+<hr/>
+<h2 id="major-ahead-mix-ahead-and-exceptional-liquidity-executions">7. Major Ahead: Mix Ahead and Exceptional Liquidity Executions</h2>
+<h3 id="existing-mix-ahead-architecture">7.1 Existing Mix Ahead architecture</h3>
+<p>An important architectural issue raised in the meeting was that Mix Ahead is currently managed with an additional or partially independent execution allowance.</p>
+<p>An order can therefore become ahead of its ordinary schedule through several mechanisms:</p>
+<ul>
+<li>TSE Posting.</li>
+<li>Mix Posting.</li>
+<li>Mix Ahead.</li>
+<li>Dark liquidity execution.</li>
+<li>Exceptional liquidity-seeking executions.</li>
+<li>Specialized execution modes.</li>
+</ul>
+<p>The question was whether the algorithm should distinguish these execution sources when determining whether an order is Major Ahead.</p>
+<h3 id="execution-source-attribution">7.2 Execution-source attribution</h3>
+<p>One participant asked whether the algorithm could distinguish which portion of accumulated ahead originated from Mix Ahead, Mix Posting, TSE Posting or other execution mechanisms.</p>
+<p>The response indicated that such attribution is not currently available in a straightforward manner for the accumulated scheduling deviation.</p>
+<p>More importantly, the discussion questioned whether this distinction was economically necessary.</p>
+<p>From the customer's perspective:</p>
+<blockquote>
+<p>Executed quantity is executed quantity, regardless of which internal execution mechanism generated it.</p>
+</blockquote>
+<p>If two orders have executed the same quantity relative to the same reference schedule, their accumulated execution progress should generally be interpreted consistently.</p>
+<div class="panel flow">
+<div class="grid">
+<div>
+TSE Posting
+</div>
+<div>
+Mix Posting
+</div>
+<div>
+Mix Ahead
+</div>
+<div>
+iWOO / Dark
+</div>
+</div>
+<span>↓</span>
+<div>
+Total cumulative executed quantity
+</div>
+<span>↓</span>
+<div>
+Unified schedule deviation<br/>D(t) = E(t) − R(t)
+</div>
+</div>
+<p>This is also consistent with the broader VWAP architecture direction of treating execution progress and execution budgets more holistically rather than maintaining increasingly independent allowances for each execution mechanism.</p>
+<h3 id="future-max-band-as-an-existing-upper-constraint">7.3 Future Max Band as an existing upper constraint</h3>
+<p>The meeting referred to an existing Mix Ahead implementation that considers the Max Band approximately eight minutes into the future.</p>
+<p>Conceptually, the algorithm permits additional ahead execution only within a limited future scheduling horizon.</p>
+<div class="equation">
+E(t) ≤ U(t + H)
+</div>
+<p>Where H was discussed as approximately eight minutes.</p>
+<p>This approach is attractive because it expresses ahead capacity in relation to the existing schedule rather than defining an entirely unrelated quantity.</p>
+<p>However, the exact production logic, parameter value and interaction with the ordinary Max Band need to be confirmed.</p>
+<h3 id="why-major-ahead-is-expected-to-be-rare">7.4 Why Major Ahead is expected to be rare</h3>
+<p>Under ordinary VWAP execution:</p>
+<ul>
+<li>Posting capacity is controlled.</li>
+<li>Execution is constrained by the schedule bands.</li>
+<li>Mix Ahead has its own allowance or future horizon.</li>
+<li>Ordinary Take behavior is not intended to generate uncontrolled ahead.</li>
+</ul>
+<p>Consequently, exceptionally large ahead positions are expected to arise primarily from specialized liquidity-seeking executions or material quantity amendments.</p>
+<p>A specialized high/low trigger mechanism was also mentioned, but it apparently already triggers rescheduling after completing its operation.</p>
+<p>The practical implication is that the Major Ahead decision should not necessarily be developed as a large generic framework covering every execution type.</p>
+<p>Instead, the highest-value investigation is likely to be the exceptional liquidity-seeking case.</p>
+<hr/>
+<h2 id="iwoo-woo-large-executions-and-subsequent-inactivity">8. iWOO / WOO: Large Executions and Subsequent Inactivity</h2>
+<p>This was one of the most substantial strategic discussions in the meeting.</p>
+<p>The transcript repeatedly uses terms sounding like “ウッド”, “アイウッド” and similar variations. This memo provisionally refers to the mechanism as <strong>iWOO / WOO</strong>, meaning the specialized liquidity-seeking execution functionality discussed by the participants. Its official internal name requires confirmation.</p>
+<h3 id="the-underlying-problem">8.1 The underlying problem</h3>
+<p>Consider an order with the following characteristics:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Total order quantity</td>
+<td style="text-align: right;">100 lots</td>
+</tr>
+<tr class="even">
+<td>Current reference progress</td>
+<td style="text-align: right;">5 lots</td>
+</tr>
+<tr class="odd">
+<td>Actual execution following a large liquidity opportunity</td>
+<td style="text-align: right;">50 lots</td>
+</tr>
+<tr class="even">
+<td>Remaining order quantity</td>
+<td style="text-align: right;">50 lots</td>
+</tr>
+<tr class="odd">
+<td>Historical ahead</td>
+<td style="text-align: right;">45 lots</td>
+</tr>
+</tbody>
+</table></div>
+<p>The order has executed substantially more than required by its ordinary VWAP schedule.</p>
+<p>If the algorithm preserves this execution progress, ordinary execution may stop for an extended period while the reference schedule catches up.</p>
+<div class="panel">
+<h3>
+Large liquidity fill followed by an inactivity period
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><rect fill="#d97706" height="240" opacity=".09" width="178.64" x="166.88" y="28"></rect><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L210.0 208.0 L364.0 148.0 L518.0 88.0 L672.0 28.0" fill="none" stroke="#64748b" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 260.8 L210.0 200.8 L364.0 140.8 L518.0 80.8 L672.0 28.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L166.9 256.0 L166.9 148.0 L345.5 148.0 L518.0 88.0 L672.0 28.0" fill="none" stroke="#16835d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">End</text><text fill="#16835d" font-size="13" x="179.2" y="128.8">Large fill</text><text fill="#b7791f" font-size="13" x="191.52" y="56.80000000000001">Inactivity period</text></svg><div class="legend"><span><i style="background:#64748b"></i>Reference</span><span><i style="background:#2563eb"></i>Max Band</span><span><i style="background:#16835d"></i>Actual execution</span></div>
+</div>
+<p>From a strict schedule-following perspective, this behavior is not necessarily incorrect.</p>
+<p>The algorithm has already satisfied a substantial portion of its future execution obligation.</p>
+<p>There is no inherent reason to continue ordinary TSE Posting immediately if the order remains sufficiently ahead.</p>
+<h3 id="historical-customer-feedback">8.2 Historical customer feedback</h3>
+<p>The meeting recalled a production case in which an order executed a large quantity through the liquidity-seeking mechanism and then remained inactive for an extended period.</p>
+<p>The customer reportedly wanted the algorithm to continue executing gradually rather than remain completely silent.</p>
+<p>This feedback appears to have motivated the introduction or consideration of additional rescheduling behavior.</p>
+<p>However, the participants questioned whether that request represented:</p>
+<ul>
+<li>A broadly shared customer requirement.</li>
+<li>A specific customer's preference.</li>
+<li>A particular trading desk's operational expectation.</li>
+<li>Concern about missed economic opportunities.</li>
+<li>Concern simply about the visible inactivity of the algorithm.</li>
+</ul>
+<p>The distinction is important.</p>
+<p>If there was a demonstrable execution-performance problem, a general algorithm improvement may be justified.</p>
+<p>If the issue was primarily a customer-specific behavioral preference, changing the default behavior for all customers could unnecessarily reduce execution performance.</p>
+<h3 id="economic-argument-for-waiting">8.3 Economic argument for waiting</h3>
+<p>The meeting presented the following reasoning:</p>
+<p>If the customer has explicitly enabled a liquidity-seeking mechanism, and the order has already executed favorably through that mechanism, the algorithm should potentially continue to prioritize similar opportunities.</p>
+<p>Suppose another substantial liquidity opportunity could become available two hours later.</p>
+<p>Immediately redistributing the entire remaining quantity to ordinary VWAP execution may reduce the quantity available for that future opportunity.</p>
+<p>The fundamental trade-off is between:</p>
+<div class="grid">
+<div class="panel">
+<h3>
+Continuous VWAP execution
+</h3>
+<strong>Advantages</strong>
+<p>
+Visible activity, gradual completion and reduced dependence on future liquidity opportunities.
+</p>
+<strong>Potential cost</strong>
+<p>
+Consumes quantity that could otherwise be executed through a more favorable liquidity mechanism.
+</p>
+</div>
+<div class="panel">
+<h3>
+Preserve liquidity opportunity
+</h3>
+<strong>Advantages</strong>
+<p>
+Retains capacity for future favorable executions and respects accumulated ahead.
+</p>
+<strong>Potential cost</strong>
+<p>
+Long periods without ordinary executions and uncertainty about future opportunities.
+</p>
+</div>
+</div>
+<p>The participants suspected that greater use of this liquidity-seeking mechanism could improve overall VWAP performance.</p>
+<p>However, the actual magnitude of the benefit had not yet been quantified.</p>
+<p>The mechanism's pricing advantage should also be distinguished from realized full-order benchmark performance. A favorable execution price does not automatically guarantee a superior overall VWAP result.</p>
+<h3 id="repeated-reset-problem">8.4 Repeated reset problem</h3>
+<p>Another problem arises when large liquidity opportunities occur repeatedly within a short period.</p>
+<p>If every large execution triggers a complete reset:</p>
+<ol type="1">
+<li>The order executes a large quantity through the liquidity-seeking mechanism.</li>
+<li>The algorithm resets its schedule.</li>
+<li>Historical ahead disappears.</li>
+<li>Additional ordinary execution capacity is created.</li>
+<li>Another large liquidity opportunity occurs.</li>
+<li>The algorithm resets again.</li>
+</ol>
+<p>Repeated reconstruction could create excessive execution activity and unstable schedule behavior.</p>
+<p>The meeting referred to the possibility of waiting for a period before triggering another reset, potentially around three minutes, to avoid repeated resets.</p>
+<p>The transcript does not establish a final approved waiting period.</p>
+<p>More fundamentally, the participants questioned whether a full reset was necessary in the first place.</p>
+<h3 id="partial-rescheduling-proposal">8.5 Partial rescheduling proposal</h3>
+<p>Instead of reconstructing the entire remaining quantity, a possible alternative was discussed: reschedule only a limited portion of the remaining order into ordinary VWAP execution while preserving the rest for additional liquidity opportunities.</p>
+<p>For example:</p>
+<ul>
+<li>Total order quantity: 100 lots.</li>
+<li>Already executed: 50 lots.</li>
+<li>Remaining quantity: 50 lots.</li>
+<li>Allocate a limited portion to ordinary VWAP.</li>
+<li>Preserve the other portion for future liquidity opportunities.</li>
+</ul>
+<div class="panel" id="allocation-sim">
+<h3>
+Partial rescheduling illustration
+</h3>
+<div class="controls">
+</div>
+<div class="result">
+</div>
+<small>The ordinary schedule could resume fully when the original execution position returns within the applicable schedule band. The 20% default is illustrative, not a meeting-approved parameter.</small>
+</div>
+<p>This approach was discussed as a potential compromise between complete inactivity and complete schedule reconstruction.</p>
+<p>It could satisfy a customer's desire for gradual ongoing execution without discarding the entire economic benefit of being ahead.</p>
+<p>Other possible alternatives include a small posting allowance, a dedicated posting floor or a limited additional budget.</p>
+<p>No particular implementation was selected.</p>
+<h3 id="required-quantitative-investigation">8.6 Required quantitative investigation</h3>
+<p>Before deciding whether this functionality deserves dedicated development resources, the participants requested a quantitative assessment.</p>
+<p>The following questions should be answered:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Investigation</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Number of orders with iWOO enabled</td>
+<td>Determine the population size</td>
+</tr>
+<tr class="even">
+<td>Notional of iWOO-enabled orders</td>
+<td>Measure economic significance</td>
+</tr>
+<tr class="odd">
+<td>Actual iWOO-executed notional</td>
+<td>Measure mechanism utilization</td>
+</tr>
+<tr class="even">
+<td>iWOO fill ratio</td>
+<td>Understand how much of each order uses the mechanism</td>
+</tr>
+<tr class="odd">
+<td>Benchmark performance by fill ratio</td>
+<td>Test whether greater utilization corresponds to better performance</td>
+</tr>
+<tr class="even">
+<td>iWOO execution-price advantage</td>
+<td>Measure the realized pricing benefit</td>
+</tr>
+<tr class="odd">
+<td>Frequency of Major Ahead events</td>
+<td>Estimate how often special handling is required</td>
+</tr>
+<tr class="even">
+<td>Subsequent liquidity opportunities</td>
+<td>Evaluate the economic value of preserving remaining quantity</td>
+</tr>
+<tr class="odd">
+<td>Duration of ordinary execution inactivity</td>
+<td>Understand customer-visible behavior</td>
+</tr>
+<tr class="even">
+<td>Customer-level concentration</td>
+<td>Determine whether the requirement is broad or customer-specific</td>
+</tr>
+</tbody>
+</table></div>
+<p>The meeting mentioned an illustrative possibility that the mechanism might improve overall performance by approximately 0.2 bps.</p>
+<p>This was not a measured result. It was used as an example of a benefit sufficiently meaningful to justify additional development.</p>
+<p>For example, if the mechanism contributes a material improvement to the entire VWAP business, more sophisticated handling of its exceptional execution states could be worthwhile.</p>
+<p>Conversely, if the affected notional and performance contribution are negligible, a simple rule may be sufficient.</p>
+<h3 id="supplementary-performance-methodology">8.7 Supplementary performance methodology</h3>
+<p>The following decomposition would help distinguish execution-level benefit from business-level benefit.</p>
+<div class="equation">
+Overall contribution = Σᵢ Nᵢ ΔPᵢ / Σⱼ Nⱼ
+</div>
+<p>Where:</p>
+<ul>
+<li>Nᵢ is the applicable execution or order notional.</li>
+<li>ΔPᵢ is the estimated incremental performance improvement in basis points.</li>
+<li>The denominator represents total relevant VWAP notional.</li>
+</ul>
+<p>However, estimating incremental performance requires an appropriate counterfactual.</p>
+<p>Simply comparing iWOO-enabled and non-enabled orders may be misleading because the orders can differ in:</p>
+<ul>
+<li>Stock liquidity.</li>
+<li>Order size.</li>
+<li>Customer behavior.</li>
+<li>Time of day.</li>
+<li>Market volatility.</li>
+<li>Limit Price constraints.</li>
+<li>Availability of liquidity opportunities.</li>
+</ul>
+<p>The analysis should therefore include matched comparisons or stratified analysis wherever possible.</p>
+<hr/>
+<h2 id="quantity-amendments-increase-and-decrease">9. Quantity Amendments: Increase and Decrease</h2>
+<h3 id="initial-proposal">9.1 Initial proposal</h3>
+<p>The earlier proposal apparently classified quantity increases as Reset cases.</p>
+<p>The rationale was that preserving historical progress after a substantial quantity increase could create an unrealistic catch-up requirement, particularly around session boundaries.</p>
+<p>During this meeting, the participants questioned whether all quantity increases should be treated identically.</p>
+<p>The emerging conclusion was that the <strong>magnitude of the quantity change is more important than the existing Ahead / Behind classification</strong>.</p>
+<p>A change from 100 lots to 120 lots is fundamentally different from a change from 100 lots to 1,000 lots.</p>
+<h3 id="quantity-increase-near-the-morning-close">9.2 Quantity increase near the morning close</h3>
+<p>The meeting discussed an example involving an amendment immediately before the morning session closes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th style="text-align: right;">Before amendment</th>
+<th style="text-align: right;">After amendment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Total order quantity</td>
+<td style="text-align: right;">100 lots</td>
+<td style="text-align: right;">1,000 lots</td>
+</tr>
+<tr class="even">
+<td>Executed quantity</td>
+<td style="text-align: right;">50 lots</td>
+<td style="text-align: right;">50 lots</td>
+</tr>
+<tr class="odd">
+<td>Reference AM allocation, assuming 50%</td>
+<td style="text-align: right;">50 lots</td>
+<td style="text-align: right;">500 lots</td>
+</tr>
+<tr class="even">
+<td>Apparent AM deficit</td>
+<td style="text-align: right;">0 lots</td>
+<td style="text-align: right;">450 lots</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the original allocation is mechanically recalculated based on the amended total quantity, the algorithm might determine that an additional 450 lots must be executed before the morning session ends.</p>
+<p>This could be economically unreasonable and create substantial market impact.</p>
+<div class="panel">
+<h3>
+Quantity increase immediately before AM close
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">250</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">500</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">750</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">1000</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L333.2 256.0 L351.7 148.0 L672.0 28.0" fill="none" stroke="#c2413b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L333.2 256.0 L672.0 28.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><path d="M333.2 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="333.2" y="291">11:29</text><path d="M413.28 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="413.28" y="291">AM close</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">End</text><text fill="#c2413b" font-size="13" x="370.16" y="203.2">450-lot deficit</text></svg><div class="legend"><span><i style="background:#c2413b"></i>Potential session-allocation discontinuity</span><span><i style="background:#2563eb"></i>Illustrative redistribution over remaining time</span></div>
+</div>
+<p>The participants subsequently questioned whether this problem should still exist under the current volume curve architecture.</p>
+<h3 id="single-curve-versus-session-separated-scheduling">9.3 Single-curve versus session-separated scheduling</h3>
+<p>The discussion uncovered an important historical architectural issue.</p>
+<p>The algorithm previously appears to have treated morning and afternoon scheduling more independently.</p>
+<p>Under such an architecture, the AM session could have its own execution obligation that needed to be completed before the morning close.</p>
+<p>This creates a potential problem when a quantity amendment occurs shortly before the session boundary.</p>
+<p>However, the volume curve was subsequently changed toward a unified full-day curve.</p>
+<div class="grid">
+<div class="panel">
+<h3>
+Historical session-based model
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><rect fill="#d97706" height="240" opacity=".09" width="123.20000000000005" x="302.4" y="28"></rect><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L302.4 28.0 L302.4 268.0 L425.6 268.0 L672.0 28.0" fill="none" stroke="#64748b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">AM</text><path d="M364.0 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="364.0" y="291">Lunch</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">PM</text></svg><div class="legend"><span><i style="background:#64748b"></i>Independent session budgets</span></div>
+<small>Conceptual independent session budgets, each with its own completion requirement.</small>
+</div>
+<div class="panel">
+<h3>
+Unified full-day model
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><rect fill="#d97706" height="240" opacity=".09" width="123.20000000000005" x="302.4" y="28"></rect><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L302.4 148.0 L425.6 148.0 L672.0 28.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">AM</text><path d="M364.0 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="364.0" y="291">Lunch</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">PM</text></svg><div class="legend"><span><i style="background:#2563eb"></i>Single cumulative curve</span></div>
+<small>A single cumulative execution curve with continuity across the lunch break.</small>
+</div>
+</div>
+<p>If the algorithm truly uses a unified full-day curve without independent AM completion requirements, additional quantity should not automatically create a retrospective AM execution obligation.</p>
+<p>The participants therefore questioned whether the original rationale for always resetting quantity increases was based on obsolete implementation behavior.</p>
+<p>This is one of the most important technical investigation items from the meeting.</p>
+<h3 id="required-code-investigation">9.4 Required code investigation</h3>
+<p>The responsible team should verify:</p>
+<ul>
+<li>Whether production still maintains independent AM and PM execution budgets.</li>
+<li>Whether a session-specific allocation exists even without explicit AM Percentage configuration.</li>
+<li>Whether quantity amendments recalculate previously elapsed session obligations.</li>
+<li>Whether the historical session-based behavior was removed when the full-day volume curve was introduced.</li>
+<li>Whether explicit AM Percentage settings create a separate code path.</li>
+<li>Whether the proposed No Reset implementation can redistribute newly added quantity over remaining execution time.</li>
+</ul>
+<p>The meeting did not establish definitive answers to these questions.</p>
+<p>The participants agreed that the existing implementation needed to be checked before finalizing quantity amendment rules.</p>
+<h3 id="quantity-decrease">9.5 Quantity decrease</h3>
+<p>Quantity decreases introduce the opposite problem.</p>
+<p>Consider:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Original quantity</td>
+<td style="text-align: right;">100 lots</td>
+</tr>
+<tr class="even">
+<td>Already executed</td>
+<td style="text-align: right;">50 lots</td>
+</tr>
+<tr class="odd">
+<td>Amended quantity</td>
+<td style="text-align: right;">60 lots</td>
+</tr>
+<tr class="even">
+<td>Remaining quantity</td>
+<td style="text-align: right;">10 lots</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before the amendment, the order may have been exactly on schedule at 50% completion.</p>
+<p>After the amendment, actual completion becomes:</p>
+<div class="equation">
+50 / 60 = 83.33%
+</div>
+<p>If the original schedule still indicates approximately 50% completion, the order suddenly becomes substantially ahead.</p>
+<p>The algorithm may then remain inactive for an extended period.</p>
+<div class="panel">
+<h3>
+Effect of quantity decrease
+</h3>
+<small>Before amendment — 100 lots</small>
+<div class="stack">
+<span style="width:50%;background:#16835d">50 executed</span><span style="width:50%">50 remaining</span>
+</div>
+<small>After amendment — 60 lots</small>
+<div class="stack">
+<span style="width:83.333%;background:#16835d">50 executed</span><span style="width:16.667%">10</span>
+</div>
+<div class="grid">
+<div>
+Original completion<br/><strong>50%</strong>
+</div>
+<div>
+Amended completion<br/><strong>83.3%</strong>
+</div>
+</div>
+</div>
+<p>Unlike a non-binding Limit Price amendment, a substantial quantity decrease genuinely changes the customer's execution objective.</p>
+<p>A complete reset may therefore be justified.</p>
+<h3 id="quantity-change-based-decision-rule">9.6 Quantity-change-based decision rule</h3>
+<p>The meeting concluded that quantity amendments should be evaluated using the magnitude of the quantity change itself rather than the ordinary Major Ahead / Major Behind thresholds.</p>
+<p>A conceptual rule is:</p>
+<div class="equation">
+r<sub>Q</sub> = Q<sub>new</sub> / Q<sub>old</sub>
+</div>
+<p>For a quantity increase:</p>
+<div class="equation">
+r<sub>Q</sub> &gt; 1
+</div>
+<p>For a quantity decrease:</p>
+<div class="equation">
+r<sub>Q</sub> &lt; 1
+</div>
+<p>Examples of 1.5 times and 2 times were discussed as substantial increases that would likely justify a reset.</p>
+<p>However, no final numerical threshold was agreed.</p>
+<p>The participants wanted to inspect the actual distribution of amendments before deciding.</p>
+<p>If most quantity amendments are substantial, preserving progress for small amendments may have limited practical value.</p>
+<p>If small amendments are frequent, avoiding unnecessary resets could be important.</p>
+<h3 id="interactive-quantity-amendment-analysis">9.7 Interactive quantity amendment analysis</h3>
+<div class="panel" id="quantity-sim">
+<h3>
+Quantity amendment simulator
+</h3>
+<small>Supplementary symmetrical ratio model. The meeting did not approve a specific increase or decrease threshold.</small>
+<div class="controls">
+</div>
+<div class="result">
+</div>
+</div>
+<h3 id="unresolved-implementation-detail-what-exactly-should-be-preserved">9.8 Unresolved implementation detail: what exactly should be preserved?</h3>
+<p>The meeting established the direction of preserving progress for small quantity amendments, but it did not fully define the mathematical semantics.</p>
+<p>There are several possibilities.</p>
+<p>Suppose:</p>
+<ul>
+<li>Original quantity: 100 lots.</li>
+<li>Original reference: 40 lots.</li>
+<li>Executed quantity: 50 lots.</li>
+<li>Historical ahead: 10 lots.</li>
+<li>Amended quantity: 120 lots.</li>
+</ul>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 27%"/>
+<col style="width: 36%"/>
+<col style="width: 36%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Preservation method</th>
+<th style="text-align: right;">New reference at amendment</th>
+<th style="text-align: right;">New ahead</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Preserve absolute executed deviation</td>
+<td style="text-align: right;">40 lots</td>
+<td style="text-align: right;">10 lots</td>
+</tr>
+<tr class="even">
+<td>Preserve deviation as percentage of total quantity</td>
+<td style="text-align: right;">38 lots</td>
+<td style="text-align: right;">12 lots</td>
+</tr>
+<tr class="odd">
+<td>Preserve original reference percentage</td>
+<td style="text-align: right;">48 lots</td>
+<td style="text-align: right;">2 lots</td>
+</tr>
+<tr class="even">
+<td>Full Reset</td>
+<td style="text-align: right;">50 lots</td>
+<td style="text-align: right;">0 lots</td>
+</tr>
+</tbody>
+</table></div>
+<p>These methods can lead to significantly different future execution behavior.</p>
+<p>This is an important distinction because the participants agreed on the general decision framework but did not select the exact transformation of historical progress.</p>
+<p>The codebase investigation should therefore examine the current proposed No Reset implementation and identify which of these semantics it actually uses.</p>
+<hr/>
+<h2 id="limit-price-amendments">10. Limit Price Amendments</h2>
+<h3 id="central-design-principle">10.1 Central design principle</h3>
+<p>Limit Price amendments were considered one of the highest-priority cases for progress preservation.</p>
+<p>Changing a Limit Price does not necessarily change the customer's desired execution schedule.</p>
+<p>The algorithm should therefore avoid a complete reset unless the historical scheduling deviation creates a meaningful execution risk.</p>
+<h3 id="case-a-non-binding-limit-price-amendment">10.2 Case A — Non-binding Limit Price amendment</h3>
+<p>Consider a Buy order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Market price</td>
+<td style="text-align: right;">¥1,000</td>
+</tr>
+<tr class="even">
+<td>Original Limit Price</td>
+<td style="text-align: right;">¥1,100</td>
+</tr>
+<tr class="odd">
+<td>Amended Limit Price</td>
+<td style="text-align: right;">¥1,200</td>
+</tr>
+<tr class="even">
+<td>Reference execution</td>
+<td style="text-align: right;">40%</td>
+</tr>
+<tr class="odd">
+<td>Actual execution</td>
+<td style="text-align: right;">50%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both Limit Prices are effectively non-binding at the current market price.</p>
+<p>The customer has changed a parameter, but the execution objective and immediate eligibility are practically unchanged.</p>
+<p>A complete reset would eliminate the existing 10-percentage-point ahead position.</p>
+<p>The participants considered this behavior difficult to justify.</p>
+<p><strong>Preliminary direction: No Reset.</strong></p>
+<h3 id="case-b-materially-behind-due-to-a-binding-limit-price">10.3 Case B — Materially behind due to a binding Limit Price</h3>
+<p>Consider a Buy order whose Limit Price has prevented execution for an extended period.</p>
+<div class="panel">
+<h3>
+Binding Limit Price creates historical lag
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L210.0 208.0 L364.0 148.0 L518.0 88.0 L672.0 28.0" fill="none" stroke="#64748b" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L160.7 220.0 L376.3 220.0" fill="none" stroke="#16835d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M376.3 220.0 L407.1 133.6 L672.0 28.0" fill="none" stroke="#c2413b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M376.3 220.0 L530.3 124.0 L672.0 28.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><path d="M376.32 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="376.32" y="291">Limit relaxed</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">End</text><text fill="#c2413b" font-size="13" x="234.64" y="181.6">Historical lag</text></svg><div class="legend"><span><i style="background:#64748b"></i>Reference</span><span><i style="background:#16835d"></i>Actual execution</span><span><i style="background:#c2413b"></i>Preserve excessive lag — concentrated catch-up risk</span><span><i style="background:#2563eb"></i>Reset — redistribute the remaining execution obligation</span></div>
+</div>
+<p>If the customer relaxes the Limit Price and the algorithm preserves the entire historical deficit, the mandatory Take mechanism could attempt to recover the accumulated lag immediately.</p>
+<p>This may generate substantial price impact.</p>
+<p>The participants considered such behavior undesirable.</p>
+<p><strong>Preliminary direction: Full Reset when Major Behind.</strong></p>
+<h3 id="case-c-minor-behind">10.4 Case C — Minor Behind</h3>
+<p>If the order is only slightly behind, preserving historical lag may be appropriate.</p>
+<p>The algorithm can recover the deficit through its ordinary execution logic without creating excessive urgency.</p>
+<p>A full reset would unnecessarily eliminate a legitimate execution obligation.</p>
+<p><strong>Preliminary direction: No Reset.</strong></p>
+<h3 id="limit-price-decision-matrix">10.5 Limit Price decision matrix</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Execution state</th>
+<th>Proposed action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ahead</td>
+<td class="preserve">Preserve</td>
+</tr>
+<tr class="even">
+<td>On Schedule</td>
+<td class="preserve">Preserve</td>
+</tr>
+<tr class="odd">
+<td>Minor Behind</td>
+<td class="preserve">Preserve</td>
+</tr>
+<tr class="even">
+<td>Major Behind</td>
+<td class="reset">Reset</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Major Behind threshold should preferably use the existing Min Band framework, with an additional tolerance determined through production analysis.</p>
+<p>A further distinction between relaxing and tightening amendments may be economically useful, but the meeting generally favored a simple initial implementation.</p>
+<p>The primary risk discussed was the relaxation of a previously binding constraint.</p>
+<hr/>
+<h2 id="max-volume-amendments">11. Max Volume Amendments</h2>
+<h3 id="similarity-to-limit-price-amendments">11.1 Similarity to Limit Price amendments</h3>
+<p>Max Volume amendments were recognized as structurally similar to Limit Price amendments.</p>
+<p>Both parameters can prevent the algorithm from satisfying its reference execution schedule.</p>
+<p>A restrictive Max Volume parameter may cause the order to accumulate substantial underexecution even though the market provides executable liquidity.</p>
+<p>If that constraint is suddenly relaxed, preserving the accumulated deficit can trigger concentrated catch-up execution.</p>
+<h3 id="example">11.2 Example</h3>
+<p>Consider:</p>
+<ul>
+<li>Parent order: 10,000 lots.</li>
+<li>Current reference quantity: 4,000 lots.</li>
+<li>Actual execution: 1,000 lots.</li>
+<li>Original Max Volume: 2%.</li>
+<li>Max Volume subsequently increased or removed.</li>
+</ul>
+<p>The historical scheduling deficit is 3,000 lots.</p>
+<p>If the algorithm preserves this entire deficit, the improved mandatory Take logic may attempt to execute a substantial quantity shortly after the amendment.</p>
+<p>The exact amount depends on the applicable Min Band and other execution constraints.</p>
+<p>A full reset would instead reconstruct the remaining 9,000-lot schedule from the amendment time.</p>
+<h3 id="proposed-handling">11.3 Proposed handling</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Execution state</th>
+<th>Proposed action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ahead</td>
+<td class="preserve">Preserve</td>
+</tr>
+<tr class="even">
+<td>On Schedule</td>
+<td class="preserve">Preserve</td>
+</tr>
+<tr class="odd">
+<td>Minor Behind</td>
+<td class="preserve">Preserve</td>
+</tr>
+<tr class="even">
+<td>Major Behind</td>
+<td class="reset">Reset</td>
+</tr>
+</tbody>
+</table></div>
+<p>The participants favored using the same Major Behind threshold for Limit Price and Max Volume amendments where practical.</p>
+<p>Different values could theoretically be justified because these constraints operate differently.</p>
+<p>However, introducing separate parameters would add complexity, and the initial implementation should remain as simple as possible.</p>
+<p>The final threshold remains subject to data analysis and stakeholder consultation.</p>
+<h3 id="broader-design-principle">11.4 Broader design principle</h3>
+<p>Limit Price and Max Volume can be understood as members of a common amendment category:</p>
+<p><strong>Execution Constraint Amendments.</strong></p>
+<p>They modify the algorithm's ability to execute, but do not necessarily change the customer's underlying quantity or timing objective.</p>
+<p>This conceptual grouping may simplify both the implementation and future documentation.</p>
+<hr/>
+<h2 id="start-time-and-end-time-amendments">12. Start Time and End Time Amendments</h2>
+<h3 id="start-time-amendment">12.1 Start Time amendment</h3>
+<p>Start Time changes were considered relatively straightforward.</p>
+<p>Changing the Start Time modifies the temporal definition of the execution objective itself.</p>
+<p>Unlike a non-binding Limit Price amendment, it can invalidate the original schedule construction.</p>
+<p>The participants accepted a full reset as the appropriate default.</p>
+<p><strong>Preliminary agreement: Full Reset.</strong></p>
+<p>There was no substantial discussion of introducing separate progress-preservation cases for Start Time amendments.</p>
+<h3 id="end-time-amendment-before-the-original-end-time">12.2 End Time amendment before the original End Time</h3>
+<p>Consider an active order with an original End Time of 15:30.</p>
+<p>At 14:00, the customer changes the End Time to 15:00.</p>
+<p>The order is still active, and its historical execution progress remains economically relevant.</p>
+<p>The future execution curve must be reconstructed because the available execution duration has changed.</p>
+<p>However, this does not necessarily require the algorithm to forget its accumulated Ahead or Behind position.</p>
+<div class="panel">
+<h3>
+End Time shortened before expiry
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L210.0 208.0 L364.0 148.0 L518.0 88.0 L672.0 28.0" fill="none" stroke="#64748b" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L210.0 191.2 L351.7 112.0" fill="none" stroke="#16835d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M351.7 148.0 L561.1 28.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><path d="M351.68 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="351.68" y="291">14:00</text><path d="M561.12 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="561.12" y="291">15:00</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">15:30</text></svg><div class="legend"><span><i style="background:#64748b"></i>Original curve</span><span><i style="background:#16835d"></i>Actual</span><span><i style="background:#2563eb"></i>New curve</span></div>
+<small>The future schedule changes, but historical execution progress remains recognized.</small>
+</div>
+<p>The general direction was to preserve progress when the End Time amendment occurs before the original End Time.</p>
+<p><strong>Preliminary agreement: No Reset.</strong></p>
+<p>However, material End Time shortening or exceptional existing lag may require additional consideration.</p>
+<h3 id="end-time-amendment-after-the-original-end-time">12.3 End Time amendment after the original End Time</h3>
+<p>The participants separately discussed the case where the original End Time has already been reached, but the parent order remains incomplete and the customer subsequently extends the End Time.</p>
+<p>For example:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Event</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Original End Time</td>
+<td>14:00</td>
+</tr>
+<tr class="even">
+<td>Order remains incomplete</td>
+<td>14:00</td>
+</tr>
+<tr class="odd">
+<td>Customer submits amendment</td>
+<td>15:00</td>
+</tr>
+<tr class="even">
+<td>New End Time</td>
+<td>15:30</td>
+</tr>
+</tbody>
+</table></div>
+<p>The algorithm may have been inactive for an hour after reaching its original End Time.</p>
+<p>Preserving the entire original schedule deficit could create an unreasonable catch-up obligation.</p>
+<p>There are several possible reasons why the order remained incomplete:</p>
+<ul>
+<li>A binding Limit Price.</li>
+<li>A restrictive Max Volume setting.</li>
+<li>Insufficient market liquidity.</li>
+<li>Other execution restrictions.</li>
+<li>The customer intentionally allowing the order to expire before extending it.</li>
+</ul>
+<p>The participants questioned whether the algorithm should attempt to remember the original execution schedule after an inactive period.</p>
+<h3 id="competing-viewpoints">12.4 Competing viewpoints</h3>
+<p>Two positions emerged.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Viewpoint</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Preserve historical progress</td>
+<td>The customer may still intend to complete the original execution objective</td>
+</tr>
+<tr class="even">
+<td>Reset from the extension time</td>
+<td>The original schedule has already ended, and historical lag may no longer represent a meaningful execution obligation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The discussion ultimately leaned toward a full reset after the original End Time has been reached.</p>
+<p>However, this was partly driven by the expectation that such cases occur infrequently.</p>
+<p>If the production frequency is extremely low, introducing elaborate case-specific rules may not be worthwhile.</p>
+<h3 id="preliminary-end-time-decision">12.5 Preliminary End Time decision</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Amendment timing</th>
+<th>Preliminary action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Before original End Time</td>
+<td class="preserve">Preserve</td>
+</tr>
+<tr class="even">
+<td>After original End Time</td>
+<td class="reset">Reset</td>
+</tr>
+<tr class="odd">
+<td>Exactly at original End Time</td>
+<td>Boundary behavior to be specified</td>
+</tr>
+</tbody>
+</table></div>
+<p>Additional confirmation with Lisa and production data analysis were requested.</p>
+<p>The participants also wanted to understand whether post-expiry End Time amendments occur frequently enough to justify dedicated handling.</p>
+<hr/>
+<h2 id="schedule-parameter-amendments">13. Schedule Parameter Amendments</h2>
+<h3 id="parameters-discussed">13.1 Parameters discussed</h3>
+<p>The meeting referred to several parameters that directly affect the construction of the execution curve.</p>
+<p>These included:</p>
+<ul>
+<li>AM Percentage.</li>
+<li>AM session allocation.</li>
+<li>PM Close Percentage.</li>
+<li>Opening or closing auction allocation.</li>
+<li>Other scheduling and urgency-related parameters.</li>
+</ul>
+<p>Unlike Limit Price or Max Volume, these parameters modify the desired distribution of execution over time.</p>
+<p>The algorithm must therefore reconstruct the schedule when they change.</p>
+<p>The remaining question is whether historical execution progress should be preserved.</p>
+<h3 id="pm-close-percentage-example">13.2 PM Close Percentage example</h3>
+<p>Consider an order with:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Before amendment</th>
+<th>After amendment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parent quantity</td>
+<td>100%</td>
+<td>100%</td>
+</tr>
+<tr class="even">
+<td>PM Close allocation</td>
+<td>10%</td>
+<td>30%</td>
+</tr>
+<tr class="odd">
+<td>Pre-close execution target</td>
+<td>90%</td>
+<td>70%</td>
+</tr>
+<tr class="even">
+<td>Current reference progress</td>
+<td>50%</td>
+<td>To be reconstructed</td>
+</tr>
+<tr class="odd">
+<td>Actual execution progress</td>
+<td>60%</td>
+<td>60%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Before the amendment, the order is 10 percentage points ahead.</p>
+<p>After the amendment, the quantity intended for execution before the closing auction decreases from 90% to 70%.</p>
+<p>The algorithm must decide how to construct the new continuous-session schedule.</p>
+<div class="panel">
+<h3>
+Changing the PM Close allocation
+</h3>
+<small>Original allocation</small>
+<div class="stack">
+<span style="width:90%;background:#2563eb">Continuous 90%</span><span style="width:10%;background:#0d9488">10%</span>
+</div>
+<small>Amended allocation</small>
+<div class="stack">
+<span style="width:70%;background:#2563eb">Continuous 70%</span><span style="width:30%;background:#0d9488">Close 30%</span>
+</div>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0%</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25%</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50%</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75%</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100%</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 268.0 L364.0 148.0 L622.7 52.0 L672.0 28.0" fill="none" stroke="#64748b" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 268.0 L364.0 124.0" fill="none" stroke="#16835d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M364.0 148.0 L622.7 100.0 L672.0 28.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M364.0 124.0 L622.7 100.0" fill="none" stroke="#b7791f" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">Start</text><path d="M364.0 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="364.0" y="291">Amendment</text><path d="M622.72 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="622.72" y="291">Close</text></svg><div class="legend"><span><i style="background:#64748b"></i>Original curve</span><span><i style="background:#16835d"></i>Actual execution</span><span><i style="background:#2563eb"></i>Preserve historical deviation</span><span><i style="background:#b7791f"></i>Reset from actual execution</span></div>
+</div>
+<p>Under progress preservation, the algorithm retains the historical ahead position while modifying the future execution target.</p>
+<p>Under Reset, the algorithm constructs the new schedule from the actual executed quantity.</p>
+<p>Both methods reflect the new closing allocation, but they can generate significantly different posting and execution budgets.</p>
+<h3 id="extreme-parameter-amendments">13.3 Extreme parameter amendments</h3>
+<p>An additional issue arises when a schedule parameter is modified so substantially that the amended target becomes inconsistent with actual historical execution.</p>
+<p>For example:</p>
+<ul>
+<li>Actual executed quantity: 60%.</li>
+<li>Newly requested closing allocation: 50%.</li>
+<li>Newly desired pre-close execution: 50%.</li>
+</ul>
+<p>The algorithm has already executed more than the requested pre-close allocation.</p>
+<p>It is impossible to undo the historical execution.</p>
+<p>The implementation therefore needs a well-defined policy for handling infeasible allocation targets.</p>
+<p>Possible approaches include:</p>
+<ul>
+<li>Adjusting the remaining closing allocation to the maximum feasible amount.</li>
+<li>Preserving the customer's requested allocation where possible.</li>
+<li>Rejecting incompatible parameter values.</li>
+<li>Applying existing allocation feasibility rules.</li>
+</ul>
+<p>These are supplementary design considerations; the meeting did not finalize this behavior.</p>
+<h3 id="preliminary-direction">13.4 Preliminary direction</h3>
+<p>The general discussion favored progress preservation for ordinary scheduling parameter amendments.</p>
+<p>However, the exact treatment of material allocation changes, urgency changes and infeasible amended targets requires further clarification.</p>
+<hr/>
+<h2 id="no-reset-parameter-and-high-low-configuration">14. No Reset Parameter and High / Low Configuration</h2>
+<h3 id="existing-parameter">14.1 Existing parameter</h3>
+<p>The discussion referred to an explicit No Reset parameter that controls whether the proposed progress-preservation functionality is enabled.</p>
+<p>The preliminary implementation apparently applies the new functionality only when No Reset is set to Yes.</p>
+<p>An amendment to the No Reset parameter itself was initially classified as a full-reset event.</p>
+<p>However, the participants questioned whether this case deserved inclusion in the main decision framework because such parameter changes may be rare.</p>
+<p>The meeting subsequently favored excluding it from the immediate discussion.</p>
+<h3 id="default-configuration-differences">14.2 Default configuration differences</h3>
+<p>The transcript indicates possible differences between DS and High / Low configurations.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Configuration</th>
+<th>Default discussed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DS</td>
+<td>No Reset apparently enabled</td>
+</tr>
+<tr class="even">
+<td>High / Low</td>
+<td>Parameter screen apparently defaults to No</td>
+</tr>
+<tr class="odd">
+<td>Individual user configuration</td>
+<td>May override default behavior</td>
+</tr>
+</tbody>
+</table></div>
+<p>These configuration details require confirmation.</p>
+<p>The participants wanted to understand why different defaults existed and whether they reflected genuine differences in execution behavior.</p>
+<h3 id="design-concern">14.3 Design concern</h3>
+<p>If the same scheduling principle should apply across execution variants, maintaining different defaults can introduce unnecessary behavioral inconsistency.</p>
+<p>However, changing a default parameter is not merely an implementation detail. It can alter production execution behavior for existing users.</p>
+<p>The team should therefore distinguish:</p>
+<ul>
+<li>Algorithm-level default.</li>
+<li>User-interface default.</li>
+<li>User-specific configuration.</li>
+<li>Existing production behavior.</li>
+<li>Behavior after the No Reset functionality is released.</li>
+</ul>
+<p>The discussion did not establish a final migration or default configuration policy.</p>
+<hr/>
+<h2 id="consolidated-reset-no-reset-decision-matrix">15. Consolidated Reset / No Reset Decision Matrix</h2>
+<p>The following table consolidates the preliminary meeting direction.</p>
+<p>It should be treated as a working specification rather than an approved release specification.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Amendment</th>
+<th>Ahead / On Schedule</th>
+<th>Minor Behind</th>
+<th>Major Behind</th>
+<th>Primary decision criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Small Quantity Increase</td>
+<td class="preserve">Preserve</td>
+<td class="preserve">Preserve*</td>
+<td class="preserve">Preserve*</td>
+<td>Quantity-change ratio</td>
+</tr>
+<tr class="even">
+<td>Large Quantity Increase</td>
+<td class="reset">Reset</td>
+<td class="reset">Reset</td>
+<td class="reset">Reset</td>
+<td>Quantity-change ratio</td>
+</tr>
+<tr class="odd">
+<td>Small Quantity Decrease</td>
+<td class="preserve">Preserve</td>
+<td class="preserve">Preserve*</td>
+<td class="preserve">Preserve*</td>
+<td>Quantity-change ratio</td>
+</tr>
+<tr class="even">
+<td>Large Quantity Decrease</td>
+<td class="reset">Reset</td>
+<td class="reset">Reset</td>
+<td class="reset">Reset</td>
+<td>Quantity-change ratio</td>
+</tr>
+<tr class="odd">
+<td>Limit Price</td>
+<td class="preserve">Preserve</td>
+<td class="preserve">Preserve</td>
+<td class="reset">Reset</td>
+<td>Min Band deviation</td>
+</tr>
+<tr class="even">
+<td>Max Volume</td>
+<td class="preserve">Preserve</td>
+<td class="preserve">Preserve</td>
+<td class="reset">Reset</td>
+<td>Min Band deviation</td>
+</tr>
+<tr class="odd">
+<td>Start Time</td>
+<td class="reset">Reset</td>
+<td class="reset">Reset</td>
+<td class="reset">Reset</td>
+<td>Amendment type</td>
+</tr>
+<tr class="even">
+<td>End Time — before expiry</td>
+<td class="preserve">Preserve</td>
+<td class="preserve">Preserve</td>
+<td class="pending">TBD</td>
+<td>Timing and severity</td>
+</tr>
+<tr class="odd">
+<td>End Time — after expiry</td>
+<td class="reset">Reset</td>
+<td class="reset">Reset</td>
+<td class="reset">Reset</td>
+<td>Amendment timing</td>
+</tr>
+<tr class="even">
+<td>Schedule allocation</td>
+<td class="preserve">Preserve candidate</td>
+<td class="preserve">Preserve candidate</td>
+<td class="pending">TBD</td>
+<td>Parameter semantics</td>
+</tr>
+<tr class="odd">
+<td>No Reset toggle</td>
+<td>Excluded</td>
+<td>Excluded</td>
+<td>Excluded</td>
+<td>Separate configuration review</td>
+</tr>
+<tr class="even">
+<td>Large iWOO execution</td>
+<td class="pending">TBD</td>
+<td>—</td>
+<td>—</td>
+<td>Liquidity economics and ahead magnitude</td>
+</tr>
+</tbody>
+</table></div>
+<p>* The interaction between a small quantity amendment and an already extreme historical deviation was not explicitly finalized. The meeting favored quantity-change magnitude as the primary criterion.</p>
+<div class="legend">
+<span style="color:#16835d">● Preserve — preliminary No Reset direction</span><span style="color:#c2413b">● Reset — preliminary full reconstruction direction</span><span style="color:#a66c16">● TBD — additional investigation required</span>
+</div>
+<h3 id="simplification-achieved-during-the-meeting">15.1 Simplification achieved during the meeting</h3>
+<p>The most important outcome was not the precise number of progress zones.</p>
+<p>It was the recognition that different amendment types require different primary decision variables.</p>
+<div class="panel flow">
+<h3>
+Amendment classification architecture
+</h3>
+<div>
+Amendment event
+</div>
+<span>↓</span>
+<div class="grid three">
+<div>
+Quantity<br/><small>Increase / Decrease</small>
+</div>
+<div>
+Constraint<br/><small>Limit / Max Volume</small>
+</div>
+<div>
+Schedule<br/><small>Time / Allocation</small>
+</div>
+</div>
+<span>↓</span>
+<div class="grid three">
+<div>
+Quantity-change magnitude
+</div>
+<div>
+Historical execution deviation
+</div>
+<div>
+Parameter semantics
+</div>
+</div>
+<span>↓</span>
+<div class="grid">
+<div>
+No Reset<br/><small>Preserve progress</small>
+</div>
+<div>
+Reset<br/><small>Reconstruct schedule</small>
+</div>
+</div>
+</div>
+<p>This is considerably simpler than maintaining an exhaustive matrix where every amendment type must independently handle every possible Ahead / Behind classification.</p>
+<hr/>
+<h2 id="production-data-investigation-plan">16. Production Data Investigation Plan</h2>
+<p>A recurring theme throughout the meeting was the need to understand the actual production population before finalizing the design.</p>
+<p>The participants explicitly requested approximately one month of historical data as an initial investigation.</p>
+<h3 id="investigation-a-amendment-frequency">16.1 Investigation A — Amendment frequency</h3>
+<p><strong>Objective:</strong> Determine which amendment types deserve dedicated implementation effort.</p>
+<p>The analysis should identify the frequency of:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Amendment type</th>
+<th>Required breakdown</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantity Increase</td>
+<td>Increase ratio and absolute quantity</td>
+</tr>
+<tr class="even">
+<td>Quantity Decrease</td>
+<td>Decrease ratio and absolute quantity</td>
+</tr>
+<tr class="odd">
+<td>Limit Price</td>
+<td>Tightening, relaxation and effective constraint change</td>
+</tr>
+<tr class="even">
+<td>Max Volume</td>
+<td>Increase, decrease and removal</td>
+</tr>
+<tr class="odd">
+<td>Start Time</td>
+<td>Before or after original Start Time</td>
+</tr>
+<tr class="even">
+<td>End Time</td>
+<td>Before or after original End Time</td>
+</tr>
+<tr class="odd">
+<td>Schedule allocation</td>
+<td>AM, PM, Open and Close allocation changes</td>
+</tr>
+<tr class="even">
+<td>Other parameters</td>
+<td>Individual parameter category</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each amendment type, calculate:</p>
+<ul>
+<li>Number of amendment events.</li>
+<li>Number of unique parent orders.</li>
+<li>Affected notional.</li>
+<li>Percentage of all VWAP orders.</li>
+<li>Percentage of total VWAP notional.</li>
+<li>Number of repeated amendments per order.</li>
+<li>Distribution by customer or trading desk, subject to appropriate data-handling rules.</li>
+</ul>
+<p>The output should distinguish event frequency from economic importance.</p>
+<p>An amendment category may occur frequently but affect relatively little notional.</p>
+<p>Conversely, a rare amendment may have a substantial execution-performance impact.</p>
+<h3 id="investigation-b-execution-position-at-amendment">16.2 Investigation B — Execution position at amendment</h3>
+<p><strong>Objective:</strong> Understand whether Major Ahead and Major Behind cases occur frequently enough to require special handling.</p>
+<p>For each amendment event, capture the scheduling state immediately before the event.</p>
+<p>Required fields include:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Amendment timestamp</td>
+<td>Exact time the event occurred</td>
+</tr>
+<tr class="even">
+<td>Parent quantity</td>
+<td>Before and after amendment</td>
+</tr>
+<tr class="odd">
+<td>Executed quantity</td>
+<td>Cumulative fills before amendment</td>
+</tr>
+<tr class="even">
+<td>Reference quantity</td>
+<td>Expected cumulative execution</td>
+</tr>
+<tr class="odd">
+<td>Min Band</td>
+<td>Lower scheduling boundary</td>
+</tr>
+<tr class="even">
+<td>Max Band</td>
+<td>Upper scheduling boundary</td>
+</tr>
+<tr class="odd">
+<td>Mix Ahead allowance</td>
+<td>Additional permitted ahead, if applicable</td>
+</tr>
+<tr class="even">
+<td>Absolute deviation</td>
+<td>Executed quantity minus reference</td>
+</tr>
+<tr class="odd">
+<td>Relative deviation</td>
+<td>Deviation as a percentage of parent quantity</td>
+</tr>
+<tr class="even">
+<td>Normalized deviation</td>
+<td>Deviation relative to applicable band width</td>
+</tr>
+<tr class="odd">
+<td>Binding constraint</td>
+<td>Limit Price, Max Volume or other available reason</td>
+</tr>
+<tr class="even">
+<td>Execution source</td>
+<td>Where available, relevant liquidity mechanism</td>
+</tr>
+</tbody>
+</table></div>
+<p>For behind orders, a useful normalized measure is:</p>
+<div class="equation">
+Z<sub>behind</sub> = [R(t) − E(t)] / [R(t) − L(t)]
+</div>
+<p>For ahead orders:</p>
+<div class="equation">
+Z<sub>ahead</sub> = [E(t) − R(t)] / [U(t) − R(t)]
+</div>
+<p>These measures should only be applied when the corresponding band width is positive.</p>
+<p>They would allow the team to investigate how many orders fall beyond 1.1, 1.3, 1.5 or 2.0 times the ordinary band width.</p>
+<h3 id="investigation-c-threshold-sensitivity">16.3 Investigation C — Threshold sensitivity</h3>
+<p>The following table format is recommended for the analysis.</p>
+<p>Actual values must be populated from production data.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Threshold multiplier</th>
+<th style="text-align: right;">Major Behind events</th>
+<th style="text-align: right;">Affected notional</th>
+<th style="text-align: right;">Share of amendments</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1.0×</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.1×</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.3×</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.5×</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2.0×</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+<td class="pending" style="text-align: right;">TBD</td>
+</tr>
+</tbody>
+</table></div>
+<p>The analysis should be repeated for Limit Price amendments and Max Volume amendments separately.</p>
+<p>The purpose is to identify whether a common threshold is sufficient.</p>
+<p>A separate threshold should only be introduced if the evidence indicates a meaningful economic or operational advantage.</p>
+<h3 id="investigation-d-quantity-amendment-distribution">16.4 Investigation D — Quantity amendment distribution</h3>
+<p>The meeting specifically requested investigation of whether small quantity amendments actually occur frequently.</p>
+<p>Suggested analysis buckets:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Quantity-change magnitude</th>
+<th>Classification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0–5%</td>
+<td>Very small</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5–10%</td>
+<td>Small</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10–20%</td>
+<td>Moderate</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20–50%</td>
+<td>Substantial</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50–100%</td>
+<td>Large</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">Above 100%</td>
+<td>Very large increase</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quantity increases and decreases should also be analyzed separately.</p>
+<p>The investigation should evaluate the relationship between amendment magnitude and the remaining execution obligation.</p>
+<p>For example, a 10% reduction in total quantity can be much more significant if the order is already 85% complete than if it is only 5% complete.</p>
+<p>This additional sensitivity should be measured before deciding whether total-quantity ratio alone is sufficient.</p>
+<h3 id="investigation-e-performance-impact-of-existing-reset-behavior">16.5 Investigation E — Performance impact of existing reset behavior</h3>
+<p>The participants wanted to understand how much the current full-reset implementation affects actual VWAP performance.</p>
+<p>The following metrics are recommended.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Execution quantity immediately after amendment</td>
+<td>Detect budget recreation or aggressive acceleration</td>
+</tr>
+<tr class="even">
+<td>Take ratio after amendment</td>
+<td>Measure aggressive execution behavior</td>
+</tr>
+<tr class="odd">
+<td>TSE Posting quantity</td>
+<td>Detect newly created posting capacity</td>
+</tr>
+<tr class="even">
+<td>Dark / Mix execution ratio</td>
+<td>Understand execution-channel changes</td>
+</tr>
+<tr class="odd">
+<td>Maximum Ahead deviation</td>
+<td>Measure repeated acceleration</td>
+</tr>
+<tr class="even">
+<td>Maximum Behind deviation</td>
+<td>Measure schedule recovery</td>
+</tr>
+<tr class="odd">
+<td>Short-term markout</td>
+<td>Assess adverse execution impact</td>
+</tr>
+<tr class="even">
+<td>VWAP slippage</td>
+<td>Measure final benchmark performance</td>
+</tr>
+<tr class="odd">
+<td>Completion rate</td>
+<td>Ensure progress preservation does not harm completion</td>
+</tr>
+<tr class="even">
+<td>Inactivity duration</td>
+<td>Understand customer-visible behavior</td>
+</tr>
+</tbody>
+</table></div>
+<p>Illustrative post-amendment windows:</p>
+<ul>
+<li>First 10 seconds.</li>
+<li>First 30 seconds.</li>
+<li>First minute.</li>
+<li>First five minutes.</li>
+<li>First 15 minutes.</li>
+<li>Remaining execution duration.</li>
+</ul>
+<p>The appropriate resolution depends on available event and market data.</p>
+<p>One-minute data can support broad behavioral analysis, but detecting immediate post-amendment execution spikes requires finer-grained execution and event timestamps.</p>
+<h3 id="investigation-f-counterfactual-evaluation">16.6 Investigation F — Counterfactual evaluation</h3>
+<p>The proposed No Reset functionality should ideally be compared with existing full-reset behavior using historical event replay or simulation.</p>
+<div class="panel flow">
+<div>
+Historical order and amendment event<br/><small>Identical initial execution state and available market data</small>
+</div>
+<span>↓</span>
+<div class="grid">
+<div>
+Scenario A<br/><small>Existing Reset logic</small>
+</div>
+<div>
+Scenario B<br/><small>Proposed No Reset logic</small>
+</div>
+</div>
+<span>↓</span>
+<div>
+Compare execution outcomes<br/><small>Schedule deviation, Take quantity, market impact, participation, completion and benchmark performance.</small>
+</div>
+</div>
+<p>A schedule-only replay can reliably identify differences in calculated bands and execution budgets.</p>
+<p>Estimating differences in actual fills and market impact requires a more sophisticated simulation because historical executions would not necessarily remain identical under the alternative logic.</p>
+<p>The investigation should explicitly distinguish these two validation levels.</p>
+<hr/>
+<h2 id="recommended-technical-implementation-architecture">17. Recommended Technical Implementation Architecture</h2>
+<p><em>This section is a supplementary architectural interpretation of the meeting, rather than an agreed implementation specification.</em></p>
+<h3 id="separate-decision-logic-from-schedule-construction">17.1 Separate decision logic from schedule construction</h3>
+<p>One potential improvement is to separate the question of whether to reset from the implementation that reconstructs the schedule.</p>
+<p>The architecture could contain three conceptual components:</p>
+<div class="panel flow">
+<div>
+<ol type="1">
+<li>Amendment Context<br/><small>Old parameters, new parameters, actual fills, current schedule, constraints and event time.</small>
+</li></ol></div>
+<span>↓</span>
+<div>
+<ol start="2" type="1">
+<li>Reset Policy<br/><small>Determine whether historical execution progress remains relevant.</small>
+</li></ol></div>
+<span>↓</span>
+<div class="grid">
+<div>
+Reset
+</div>
+<div>
+Preserve Progress
+</div>
+</div>
+<span>↓</span>
+<div>
+<ol start="3" type="1">
+<li>Schedule Builder<br/><small>Reconstruct reference curve, Min Band, Max Band and future execution budgets.</small>
+</li></ol></div>
+</div>
+
+
+
+<p>This separation would reduce the risk of mixing amendment-specific business rules with low-level scheduling mechanics.</p>
+<h3 id="conceptual-decision-pseudocode">17.2 Conceptual decision pseudocode</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a aria-hidden="true" href="#cb1-1" tabindex="-1"></a><span class="kw">def</span> determine_reset_policy(event, state, config):</span>
+<span id="cb1-2"><a aria-hidden="true" href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> START_TIME:</span>
+<span id="cb1-4"><a aria-hidden="true" href="#cb1-4" tabindex="-1"></a>        <span class="cf">return</span> RESET</span>
+<span id="cb1-5"><a aria-hidden="true" href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a aria-hidden="true" href="#cb1-6" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> QUANTITY:</span>
+<span id="cb1-7"><a aria-hidden="true" href="#cb1-7" tabindex="-1"></a>        <span class="cf">if</span> quantity_change_is_material(</span>
+<span id="cb1-8"><a aria-hidden="true" href="#cb1-8" tabindex="-1"></a>            event, state, config</span>
+<span id="cb1-9"><a aria-hidden="true" href="#cb1-9" tabindex="-1"></a>        ):</span>
+<span id="cb1-10"><a aria-hidden="true" href="#cb1-10" tabindex="-1"></a>            <span class="cf">return</span> RESET</span>
+<span id="cb1-11"><a aria-hidden="true" href="#cb1-11" tabindex="-1"></a></span>
+<span id="cb1-12"><a aria-hidden="true" href="#cb1-12" tabindex="-1"></a>        <span class="cf">return</span> PRESERVE_PROGRESS</span>
+<span id="cb1-13"><a aria-hidden="true" href="#cb1-13" tabindex="-1"></a></span>
+<span id="cb1-14"><a aria-hidden="true" href="#cb1-14" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="kw">in</span> [LIMIT_PRICE, MAX_VOLUME]:</span>
+<span id="cb1-15"><a aria-hidden="true" href="#cb1-15" tabindex="-1"></a>        <span class="cf">if</span> is_major_behind(state, config):</span>
+<span id="cb1-16"><a aria-hidden="true" href="#cb1-16" tabindex="-1"></a>            <span class="cf">return</span> RESET</span>
+<span id="cb1-17"><a aria-hidden="true" href="#cb1-17" tabindex="-1"></a></span>
+<span id="cb1-18"><a aria-hidden="true" href="#cb1-18" tabindex="-1"></a>        <span class="cf">return</span> PRESERVE_PROGRESS</span>
+<span id="cb1-19"><a aria-hidden="true" href="#cb1-19" tabindex="-1"></a></span>
+<span id="cb1-20"><a aria-hidden="true" href="#cb1-20" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> END_TIME:</span>
+<span id="cb1-21"><a aria-hidden="true" href="#cb1-21" tabindex="-1"></a>        <span class="cf">if</span> event.time <span class="op">&gt;=</span> event.old_end_time:</span>
+<span id="cb1-22"><a aria-hidden="true" href="#cb1-22" tabindex="-1"></a>            <span class="cf">return</span> RESET</span>
+<span id="cb1-23"><a aria-hidden="true" href="#cb1-23" tabindex="-1"></a></span>
+<span id="cb1-24"><a aria-hidden="true" href="#cb1-24" tabindex="-1"></a>        <span class="cf">return</span> PRESERVE_PROGRESS</span>
+<span id="cb1-25"><a aria-hidden="true" href="#cb1-25" tabindex="-1"></a></span>
+<span id="cb1-26"><a aria-hidden="true" href="#cb1-26" tabindex="-1"></a>    <span class="cf">if</span> event.<span class="bu">type</span> <span class="kw">in</span> SCHEDULE_PARAMETERS:</span>
+<span id="cb1-27"><a aria-hidden="true" href="#cb1-27" tabindex="-1"></a>        <span class="cf">return</span> PRESERVE_PROGRESS</span>
+<span id="cb1-28"><a aria-hidden="true" href="#cb1-28" tabindex="-1"></a></span>
+<span id="cb1-29"><a aria-hidden="true" href="#cb1-29" tabindex="-1"></a>    <span class="cf">return</span> EXISTING_BEHAVIOR</span></code></pre></div>
+<p>This pseudocode represents the simplified meeting direction.</p>
+<p>It intentionally excludes unresolved cases such as:</p>
+<ul>
+<li>Exceptional iWOO executions.</li>
+<li>Material schedule-allocation changes.</li>
+<li>Small-order-specific tolerance.</li>
+<li>Simultaneous amendments to multiple parameters.</li>
+<li>No Reset parameter toggling.</li>
+<li>Infeasible amended auction allocations.</li>
+</ul>
+<p>Those cases should not be implemented from this pseudocode without further specification.</p>
+<h3 id="reason-code-observability">17.3 Reason-code observability</h3>
+<p>A useful enhancement would be to assign an explicit reason code whenever a reset decision is made.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reason code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>RESET_START_TIME</code></td>
+<td>Start Time changed</td>
+</tr>
+<tr class="even">
+<td><code>RESET_LARGE_QTY_INCREASE</code></td>
+<td>Material quantity increase</td>
+</tr>
+<tr class="odd">
+<td><code>RESET_LARGE_QTY_DECREASE</code></td>
+<td>Material quantity decrease</td>
+</tr>
+<tr class="even">
+<td><code>RESET_LIMIT_MAJOR_BEHIND</code></td>
+<td>Limit Price amendment during Major Behind</td>
+</tr>
+<tr class="odd">
+<td><code>RESET_MAXVOL_MAJOR_BEHIND</code></td>
+<td>Max Volume amendment during Major Behind</td>
+</tr>
+<tr class="even">
+<td><code>RESET_EXPIRED_ENDTIME</code></td>
+<td>End Time amendment after expiry</td>
+</tr>
+<tr class="odd">
+<td><code>PRESERVE_MINOR_AMENDMENT</code></td>
+<td>Non-material amendment</td>
+</tr>
+<tr class="even">
+<td><code>PRESERVE_CONSTRAINT_CHANGE</code></td>
+<td>Constraint amendment without excessive lag</td>
+</tr>
+<tr class="odd">
+<td><code>PRESERVE_ACTIVE_ENDTIME</code></td>
+<td>End Time changed while order remains active</td>
+</tr>
+</tbody>
+</table></div>
+<p>The identifiers above are proposed examples, not existing codebase names.</p>
+<p>Reason codes would improve:</p>
+<ul>
+<li>Production monitoring.</li>
+<li>Debugging.</li>
+<li>TCA investigation.</li>
+<li>Regression analysis.</li>
+<li>Explanation of algorithm behavior to users.</li>
+<li>Future tuning of reset thresholds.</li>
+</ul>
+<h3 id="schedule-integrity-requirements">17.4 Schedule integrity requirements</h3>
+<p>Regardless of the reset decision, several invariants should be maintained.</p>
+<p>The reconstructed schedule must not create a negative remaining quantity, double-count outstanding execution capacity or violate customer constraints.</p>
+<p>Other important properties include:</p>
+<div class="equation">
+0 ≤ E(t) ≤ Q
+</div>
+<div class="equation">
+L(t) ≤ R(t) ≤ U(t)
+</div>
+<div class="equation">
+R(T) = Q
+</div>
+<p>The final equality assumes a valid full-completion schedule without an intentionally excluded quantity.</p>
+<p>Actual completion remains subject to market availability, customer constraints and applicable trading controls.</p>
+<p>The implementation should also guarantee:</p>
+<ul>
+<li>Consistent treatment of outstanding and pending child orders.</li>
+<li>Valid lot-size rounding.</li>
+<li>No retrospective execution obligation for elapsed sessions unless explicitly intended.</li>
+<li>Correct handling of opening and closing auction allocations.</li>
+<li>Consistent behavior at lunch breaks and session boundaries.</li>
+<li>No unintended replenishment of execution budget caused solely by non-material amendments.</li>
+</ul>
+<hr/>
+<h2 id="potential-architectural-risks-and-open-design-questions">18. Potential Architectural Risks and Open Design Questions</h2>
+<h3 id="unnecessary-complexity">18.1 Unnecessary complexity</h3>
+<p>The meeting repeatedly returned to the principle that implementation effort should be proportional to production relevance.</p>
+<p>A fully generalized decision matrix may create unnecessary complexity if most theoretical cases never occur.</p>
+<p>For example, if End Time extension after expiry accounts for only a negligible number of orders, a straightforward reset rule may be preferable to maintaining multiple special cases.</p>
+<h3 id="repeated-amendments">18.2 Repeated amendments</h3>
+<p>Even a reasonable reset rule can generate undesirable behavior when amendments are repeated.</p>
+<p>The team should investigate:</p>
+<ul>
+<li>Whether repeated small amendments can cumulatively alter the quantity substantially.</li>
+<li>Whether the quantity ratio is calculated against the immediately preceding quantity or a more stable baseline.</li>
+<li>Whether repeated amendments cause repeated schedule budget reconstruction.</li>
+<li>Whether a reset decision should consider outstanding execution obligations.</li>
+</ul>
+<p>A rule that is safe for an isolated amendment is not necessarily safe for a sequence of amendments.</p>
+<h3 id="simultaneous-amendments">18.3 Simultaneous amendments</h3>
+<p>A customer may amend multiple parameters at the same time.</p>
+<p>For example:</p>
+<ul>
+<li>Increase quantity by 10%.</li>
+<li>Relax Limit Price.</li>
+<li>Increase Max Volume.</li>
+<li>Shorten End Time.</li>
+</ul>
+<p>Each individual change may be eligible for progress preservation, while their combined effect could substantially increase execution urgency.</p>
+<p>The meeting did not discuss a final precedence policy.</p>
+<p>The implementation should evaluate the combined amendment context before reconstructing the schedule.</p>
+<h3 id="major-behind-evaluation-timing">18.4 Major Behind evaluation timing</h3>
+<p>The participants mentioned an existing periodic interval of approximately 30 seconds.</p>
+<p>However, an amendment-driven decision should evaluate the relevant scheduling state when the amendment occurs rather than wait for the next periodic interval.</p>
+<p>The distinction is:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Trigger</th>
+<th>Evaluation timing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Customer amendment</td>
+<td>Immediately upon amendment processing</td>
+</tr>
+<tr class="even">
+<td>Periodic progress monitoring</td>
+<td>Configured periodic interval</td>
+</tr>
+<tr class="odd">
+<td>Exceptional liquidity execution</td>
+<td>Separate event-driven or delayed policy</td>
+</tr>
+</tbody>
+</table></div>
+<p>This matters because the scheduling position may change materially between periodic evaluations.</p>
+<p>The evaluation should also use a consistent pre-amendment snapshot where the decision depends on historical deviation.</p>
+<h3 id="interaction-with-the-new-min-band-behavior">18.5 Interaction with the new Min Band behavior</h3>
+<p>The planned mandatory Take improvement makes the reset decision more consequential.</p>
+<p>If the Min Band becomes a genuine mandatory minimum, preserving excessive historical lag can lead directly to aggressive execution.</p>
+<p>Therefore, the reset policy and the new Take logic must be tested together.</p>
+<p>Testing the two features independently may miss their most important interaction.</p>
+<h3 id="interaction-with-global-execution-budgets">18.6 Interaction with global execution budgets</h3>
+<p>The broader architecture discussions have considered unifying Lit Posting, Dark execution, Mix Ahead and outstanding quantities under a common execution-budget framework.</p>
+<p>Reset / No Reset should be designed consistently with that direction.</p>
+<p>Otherwise, preserving the reference schedule while independently reconstructing posting or dark-execution budgets could still create excessive execution capacity.</p>
+<p>The ultimate objective should be to preserve the economically relevant execution state, not merely preserve a particular reference-curve variable.</p>
+<hr/>
+<h2 id="recommended-development-and-validation-sequence">19. Recommended Development and Validation Sequence</h2>
+<p>The following phased approach is derived from the meeting priorities.</p>
+<ol type="1">
+<li><p><strong>Phase 0 — Confirm existing behavior</strong></p>
+<p>Verify production reset logic, proposed No Reset implementation, session-allocation mechanics and parameter defaults. Resolve the AM / PM curve question before designing quantity amendment behavior.</p></li>
+<li><p><strong>Phase 1 — Production data analysis</strong></p>
+<p>Analyze approximately one month of amendment events, quantity-change distributions, Major Behind frequency, reset-related performance and iWOO utilization.</p></li>
+<li><p><strong>Phase 2 — Minimum viable Reset / No Reset policy</strong></p>
+<p>Implement straightforward rules for Limit Price, Max Volume, Start Time, active End Time and materially changed quantity. Avoid unnecessary special cases.</p></li>
+<li><p><strong>Phase 3 — Replay and regression testing</strong></p>
+<p>Verify schedule continuity, post-amendment execution budgets, completion, market impact proxies, lot rounding and interaction with the mandatory Take logic.</p></li>
+<li><p><strong>Phase 4 — Exceptional liquidity handling</strong></p>
+<p>Evaluate whether dedicated iWOO handling or partial rescheduling produces a meaningful improvement relative to its implementation cost.</p></li>
+<li><p><strong>Phase 5 — Production monitoring and refinement</strong></p>
+<p>Monitor reset reason codes, amendment behavior, performance, customer feedback and unexpected scheduling states after deployment.</p></li>
+</ol>
+<p>The phasing above is a recommended implementation sequence, not a release commitment established during the meeting.</p>
+<hr/>
+<h2 id="action-items-and-follow-up-requirements">20. Action Items and Follow-up Requirements</h2>
+<h3 id="consolidated-action-items">20.1 Consolidated action items</h3>
+<div class="panel" id="checklist">
+<h3>
+Technical follow-up checklist
+</h3>
+<div class="result">
+</div>
+<div class="tasks">
+</div>
+<button id="copy-tasks" type="button">
+Copy action items
+</button>
+</div>
+<p>The functional owners above are suggested responsibility categories. The transcript does not reliably establish individual ownership for every action item.</p>
+<h3 id="questions-for-the-next-technical-meeting">20.2 Questions for the next technical meeting</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Question requiring resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Current behavior</td>
+<td>Does every relevant amendment perform a full reset in production?</td>
+</tr>
+<tr class="even">
+<td>Session architecture</td>
+<td>Are AM and PM obligations still maintained separately anywhere in the code?</td>
+</tr>
+<tr class="odd">
+<td>Quantity preservation</td>
+<td>Should the algorithm preserve absolute deviation, normalized deviation or another quantity representation?</td>
+</tr>
+<tr class="even">
+<td>Quantity threshold</td>
+<td>What amendment ratio should trigger a reset?</td>
+</tr>
+<tr class="odd">
+<td>Major Behind</td>
+<td>Is 1.3× Min Band width an appropriate common threshold?</td>
+</tr>
+<tr class="even">
+<td>Small orders</td>
+<td>Can a minimum lot-based tolerance replace separate size categories?</td>
+</tr>
+<tr class="odd">
+<td>End Time</td>
+<td>How frequently do amendments occur after original expiry?</td>
+</tr>
+<tr class="even">
+<td>iWOO</td>
+<td>How much benchmark improvement is attributable to the mechanism?</td>
+</tr>
+<tr class="odd">
+<td>Customer requirements</td>
+<td>Is continuous activity after a large fill a universal or customer-specific requirement?</td>
+</tr>
+<tr class="even">
+<td>Schedule parameters</td>
+<td>How should infeasible AM or Close allocations be handled?</td>
+</tr>
+<tr class="odd">
+<td>Parameter defaults</td>
+<td>Why do DS and High / Low potentially use different No Reset defaults?</td>
+</tr>
+<tr class="even">
+<td>Integration</td>
+<td>Does progress preservation also preserve all relevant Lit and Dark execution budgets?</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="key-decisions-agreed-versus-unresolved">21. Key Decisions: Agreed versus Unresolved</h2>
+<h3 id="areas-with-substantial-preliminary-agreement">21.1 Areas with substantial preliminary agreement</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>General policy</td>
+<td>Minimize unnecessary full resets</td>
+</tr>
+<tr class="even">
+<td>Limit Price</td>
+<td>Preserve normally; reset when materially behind</td>
+</tr>
+<tr class="odd">
+<td>Max Volume</td>
+<td>Apply broadly the same principle as Limit Price</td>
+</tr>
+<tr class="even">
+<td>Start Time</td>
+<td>Full Reset</td>
+</tr>
+<tr class="odd">
+<td>End Time before expiry</td>
+<td>Generally preserve</td>
+</tr>
+<tr class="even">
+<td>End Time after expiry</td>
+<td>Generally reset</td>
+</tr>
+<tr class="odd">
+<td>Quantity amendments</td>
+<td>Use amendment magnitude as the primary decision variable</td>
+</tr>
+<tr class="even">
+<td>Ahead measurement</td>
+<td>Prefer aggregate execution progress over execution-source-specific attribution</td>
+</tr>
+<tr class="odd">
+<td>Implementation complexity</td>
+<td>Prioritize cases with meaningful production frequency and economic impact</td>
+</tr>
+<tr class="even">
+<td>Quantitative analysis</td>
+<td>Analyze approximately one month of production data</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="areas-that-remain-unresolved">21.2 Areas that remain unresolved</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Outstanding decision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Major Behind multiplier</td>
+<td>Final value</td>
+</tr>
+<tr class="even">
+<td>Major Ahead threshold</td>
+<td>Exact treatment of Mix Ahead allowance</td>
+</tr>
+<tr class="odd">
+<td>Quantity amendment threshold</td>
+<td>Final increase/decrease ratio</td>
+</tr>
+<tr class="even">
+<td>Quantity preservation</td>
+<td>Mathematical definition of preserved progress</td>
+</tr>
+<tr class="odd">
+<td>Small orders</td>
+<td>Lot-based tolerance versus separate treatment</td>
+</tr>
+<tr class="even">
+<td>Session architecture</td>
+<td>Actual current AM / PM implementation</td>
+</tr>
+<tr class="odd">
+<td>Exceptional iWOO execution</td>
+<td>Whether and how to reschedule</td>
+</tr>
+<tr class="even">
+<td>Partial rescheduling</td>
+<td>Whether it justifies dedicated development</td>
+</tr>
+<tr class="odd">
+<td>Schedule parameters</td>
+<td>Treatment of material or infeasible amendments</td>
+</tr>
+<tr class="even">
+<td>No Reset defaults</td>
+<td>Configuration consistency and migration</td>
+</tr>
+<tr class="odd">
+<td>Simultaneous amendments</td>
+<td>Decision precedence</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="technical-assessment">22. Technical Assessment</h2>
+<h3 id="the-most-important-design-improvement">22.1 The most important design improvement</h3>
+<p>The most significant conclusion of this meeting is that the team has moved away from treating Reset / No Reset as a purely geometric problem based on the current position within a schedule band.</p>
+<p>It is increasingly being treated as a question of <strong>whether an amendment invalidates the original execution objective or creates an unreasonable historical execution obligation</strong>.</p>
+<p>This is a stronger architectural principle.</p>
+<p>Consider three different amendments:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Amendment</th>
+<th>Economic meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Non-binding Limit Price change</td>
+<td>Execution objective is effectively unchanged</td>
+</tr>
+<tr class="even">
+<td>Quantity increased five times</td>
+<td>Execution objective has materially changed</td>
+</tr>
+<tr class="odd">
+<td>Binding constraint removed after prolonged lag</td>
+<td>Objective may be unchanged, but the accumulated execution obligation has become potentially dangerous</td>
+</tr>
+</tbody>
+</table></div>
+<p>The reset decision should reflect these differences.</p>
+<h3 id="quantity-amendments-deserve-separate-treatment">22.2 Quantity amendments deserve separate treatment</h3>
+<p>Using the same Ahead / Behind thresholds for quantity amendments and constraint amendments would be conceptually inconsistent.</p>
+<p>For constraint amendments, the principal risk is accumulated execution deviation.</p>
+<p>For quantity amendments, the principal issue is a change in the size of the customer's execution objective.</p>
+<p>The meeting correctly identified the need for separate decision criteria.</p>
+<p>Nevertheless, the final quantity-change threshold should consider remaining quantity as well as total parent quantity, especially for orders near completion.</p>
+<h3 id="the-iwoo-issue-is-primarily-an-execution-optimization-problem">22.3 The iWOO issue is primarily an execution optimization problem</h3>
+<p>The exceptional liquidity discussion is fundamentally different from ordinary amendment handling.</p>
+<p>The question is not simply whether historical ahead should be remembered.</p>
+<p>It is how to allocate the remaining quantity between:</p>
+<ul>
+<li>Ordinary schedule-following execution.</li>
+<li>Potential future favorable liquidity opportunities.</li>
+<li>Customer expectations regarding execution continuity.</li>
+<li>Completion and timing risk.</li>
+</ul>
+<p>This can be represented conceptually as an execution optimization trade-off.</p>
+<div class="panel">
+<h3>
+Remaining quantity allocation trade-off
+</h3>
+<svg role="img" viewbox="0 0 700 320" xmlns="http://www.w3.org/2000/svg"><path d="M56 268.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="272.0">0</text><path d="M56 208.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="212.0">25</text><path d="M56 148.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="152.0">50</text><path d="M56 88.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="92.0">75</text><path d="M56 28.0 H672" stroke="#dbe2eb"></path><text fill="#64748b" font-size="12" text-anchor="end" x="47" y="32.0">100</text><path d="M56 28V268H672" fill="none" stroke="#9aa7b7"></path><path d="M56.0 52.0 L210.0 64.0 L364.0 148.0 L518.0 208.0 L672.0 244.0" fill="none" stroke="#0d9488" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><path d="M56.0 244.0 L210.0 208.0 L364.0 148.0 L518.0 88.0 L672.0 52.0" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path><text fill="#475569" font-size="12" text-anchor="start" x="56.0" y="291">0%</text><path d="M364.0 28V268" stroke="#94a3b8" stroke-dasharray="3 5"></path><text fill="#475569" font-size="12" text-anchor="middle" x="364.0" y="291">Potential balance</text><text fill="#475569" font-size="12" text-anchor="end" x="672.0" y="291">100%</text></svg><div class="legend"><span><i style="background:#0d9488"></i>Future liquidity opportunity</span><span><i style="background:#2563eb"></i>Continuous execution</span></div>
+<small>Conceptual trade-off only. The curves are illustrative and do not represent estimated production performance or an empirically optimal allocation.</small>
+</div>
+<p>It may eventually justify a dedicated execution-budget allocation mechanism rather than an additional Reset / No Reset branch.</p>
+<p>However, the participants' decision to request performance data before developing that mechanism is appropriate.</p>
+<h3 id="prioritize-simple-rules-supported-by-actual-data">22.4 Prioritize simple rules supported by actual data</h3>
+<p>A theoretically complete decision framework can easily become difficult to maintain.</p>
+<p>The initial implementation should focus on economically important and frequently occurring cases.</p>
+<p>In particular, the following three areas appear to offer the highest immediate value:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Priority</th>
+<th>Improvement</th>
+<th>Expected benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Avoid resetting non-material Limit Price and Max Volume amendments</td>
+<td>Prevent unnecessary ahead acceleration</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Reset materially behind orders when execution constraints change</td>
+<td>Reduce concentrated catch-up risk</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Distinguish small and large quantity amendments</td>
+<td>Preserve progress without introducing unreasonable execution obligations</td>
+</tr>
+</tbody>
+</table></div>
+<p>More sophisticated handling of exceptional liquidity executions, small orders and unusual End Time amendments should follow evidence of their production significance.</p>
+<hr/>
+<h2 id="final-takeaway">23. Final Takeaway</h2>
+<p>The meeting established a clearer direction for the Reset / No Reset redesign.</p>
+<p>The desired future architecture is not an algorithm that always remembers the past, nor an algorithm that always forgets the past when a customer changes a parameter.</p>
+<p>Instead, it should preserve historical execution progress whenever that progress remains economically relevant, and reset only when the customer's objective has materially changed or historical deviation would create undesirable execution behavior.</p>
+<div class="panel">
+<h3>
+Proposed core design philosophy
+</h3>
+<div class="principle">
+<strong>Preserve by default</strong>
+<p>
+Do not discard legitimate historical execution progress because of a non-material amendment.
+</p>
+</div>
+<div class="principle">
+<strong>Reset when economically justified</strong>
+<p>
+Reconstruct the schedule when the execution objective changes materially or preserved lag would trigger undesirable catch-up.
+</p>
+</div>
+<div class="principle">
+<strong>Validate with production data</strong>
+<p>
+Choose thresholds and special-case handling based on frequency, notional, execution performance and customer requirements.
+</p>
+</div>
+<div class="principle">
+<strong>Keep the implementation simple</strong>
+<p>
+Separate reset decisions from schedule reconstruction and avoid independent rules without measurable economic value.
+</p>
+</div>
+</div>
+<p>The immediate next step should be the production-data investigation and codebase verification, rather than finalizing the full decision matrix or beginning implementation of all exceptional cases.</p>
+<p>In particular, the following three questions must be answered first:</p>
+<ol type="1">
+<li><strong>Does the current schedule implementation still contain independent session-level obligations that could produce abnormal behavior after quantity amendments?</strong></li>
+<li><strong>What proportion of actual amendments occur during materially behind or ahead execution states, and what is their performance impact?</strong></li>
+<li><strong>How economically valuable is the specialized liquidity-seeking mechanism, and does that value justify partial rescheduling or dedicated budget management?</strong></li>
+</ol>
+<p>Once these questions are answered, the team should be able to finalize a relatively simple and defensible Reset / No Reset specification.</p>
+<hr/>
+<h2 id="appendix-transcript-interpretation-and-reliability-notes">Appendix — Transcript Interpretation and Reliability Notes</h2>
+<p>The original transcript contained substantial automatic speech-recognition errors, inconsistent terminology and no reliable speaker differentiation.</p>
+<p>The following interpretations were applied.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Transcript expression</th>
+<th>Interpretation used in this memo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>アヘッド / ヘッド</td>
+<td>Ahead</td>
+</tr>
+<tr class="even">
+<td>ビハインド / ミラード</td>
+<td>Behind</td>
+</tr>
+<tr class="odd">
+<td>ミニバン / ミニオンバウンド</td>
+<td>Min Band / Minimum Band</td>
+</tr>
+<tr class="even">
+<td>マツバンド / マスターバンド</td>
+<td>Max Band / Maximum Band</td>
+</tr>
+<tr class="odd">
+<td>ミクサーヘッド</td>
+<td>Mix Ahead</td>
+</tr>
+<tr class="even">
+<td>記憶リスケ</td>
+<td>Progress-preserving rescheduling</td>
+</tr>
+<tr class="odd">
+<td>増株 / 増格 / 増幅</td>
+<td>Quantity Increase</td>
+</tr>
+<tr class="even">
+<td>減株 / 原価 / 幻覚</td>
+<td>Quantity Decrease, where supported by context</td>
+</tr>
+<tr class="odd">
+<td>マックスボール</td>
+<td>Max Volume</td>
+</tr>
+<tr class="even">
+<td>リミットテイスト / リミット訂正</td>
+<td>Limit Price amendment</td>
+</tr>
+<tr class="odd">
+<td>エンドナイ / 沿道</td>
+<td>End Time</td>
+</tr>
+<tr class="even">
+<td>ウッド / アイウッド</td>
+<td>iWOO / WOO — provisional internal terminology</td>
+</tr>
+<tr class="odd">
+<td>ウィーバック / Vラップ</td>
+<td>VWAP</td>
+</tr>
+<tr class="even">
+<td>リザ</td>
+<td>Lisa — probable name</td>
+</tr>
+<tr class="odd">
+<td>ドンソール等</td>
+<td>Stakeholder consultation, possibly Don</td>
+</tr>
+</tbody>
+</table></div>
+<p>Unrelated background speech was excluded.</p>
+<p><strong>Limitations of this memo:</strong> The original decision-matrix presentation and production source code were not provided, so exact implementation behavior could not be independently verified. Numerical thresholds, mathematical formulations, diagrams, pseudocode and proposed functional owners have been explicitly distinguished from confirmed meeting decisions wherever appropriate. Individual statements have not been attributed to specific participants because the recording appears to identify multiple speakers under the same name.</p>
+<p>The memo also incorporates the architectural context of the previous VWAP discussions regarding mandatory Take, unified execution budgets and Min / Max Band management to explain the technical implications of this meeting.</p>
+</main><script>(()=>{
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function simulator(id,defs,render){const root=document.getElementById(id),c=root.querySelector('.controls'),r=root.querySelector('.result'),state={};for(const d of defs){const [key,label,val,min,max,step,type,options]=d;state[key]=val;const row=document.createElement('div');row.className='control';const name=document.createElement('label');name.textContent=label;name.htmlFor=id+'-'+key;let inp=document.createElement(type==='select'?'select':'input');inp.id=id+'-'+key;if(type==='select'){options.forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v.toFixed(1)+'×';inp.append(o)})}else{inp.type=type||'range';inp.min=min;inp.max=max;inp.step=step;}inp.value=val;const out=document.createElement('output');out.textContent=val;row.append(name,inp,out);c.append(row);inp.addEventListener('input',()=>{state[key]=Number(inp.value);out.textContent=inp.value;render(state,r)})}render(state,r)}
+const metric=(label,value,sub='')=>`<div class="metric"><small>${label}</small><strong>${value}</strong><small>${sub}</small></div>`;
+simulator('progress-sim',[
+['q','Parent quantity (lots)',10000,1,100000000,1,'number'],['ref','Reference progress (%)',50,20,80,1],['lo','Min Band width (%)',7,1,15,1],['hi','Max Band width (%)',3,1,10,1],['mix','Additional Mix Ahead allowance (%)',6,0,10,1],['k','Threshold multiplier',1.3,1,2,.1],['exe','Actual execution progress (%)',40,0,100,.5]],(s,r)=>{let {q,ref,lo,hi,mix,k,exe}=s; q=Math.max(1,q);const lower=Math.max(0,ref-lo*k),upper=Math.min(100,ref+hi*k+mix),status=exe<lower?'Major Behind':exe>upper?'Major Ahead':exe<ref-lo?'Moderate Behind':exe<ref?'Minor Behind':exe>ref+hi?'Moderate Ahead':exe>ref?'Minor Ahead':'On Schedule';r.innerHTML=`<svg viewBox="0 0 340 105" role="img"><rect x="20" y="35" width="300" height="18" rx="3" fill="#f0c4bf"/><rect x="${20+lower*3}" y="35" width="${(upper-lower)*3}" height="18" fill="#ead1a0"/><rect x="${20+(ref-lo)*3}" y="35" width="${(lo+hi)*3}" height="18" fill="#81bd9d"/><line x1="${20+ref*3}" x2="${20+ref*3}" y1="23" y2="60" stroke="#334155"/><text x="${20+ref*3}" y="15" font-size="10" text-anchor="middle">Ref ${ref}%</text><path d="M${20+exe*3-5} 65 L${20+exe*3+5} 65 L${20+exe*3} 55 Z" fill="#2563eb"/><text x="${Math.max(28,Math.min(312,20+exe*3))}" y="79" font-size="10" fill="#2563eb" text-anchor="middle">Actual</text>${[0,25,50,75,100].map(x=>`<text x="${20+x*3}" y="99" font-size="9" text-anchor="middle">${x}%</text>`).join('')}</svg><div class="grid">${metric('Major Behind boundary',lower.toFixed(1)+'%',fmt(q*lower/100)+' lots')}${metric('Major Ahead boundary',upper.toFixed(1)+'%',fmt(q*upper/100)+' lots')}</div><p><small>Current execution state</small></p><h4>${status}</h4><p>Deviation: ${exe-ref>0?'+':''}${(exe-ref).toFixed(1)} percentage points (${fmt(Math.abs(exe-ref)*q/100)} lots ${exe>=ref?'ahead':'behind'}).</p>`});
+simulator('allocation-sim',[['remaining','Remaining quantity (lots)',50,10,500,10],['allocation','Ordinary VWAP allocation (%)',20,0,100,5]],(s,r)=>{let {remaining,allocation}=s;let n=Math.round(remaining*allocation/100);r.innerHTML=`<div class="stack"><span style="width:${allocation}%;background:#2563eb">${allocation?allocation+'%':''}</span><span style="width:${100-allocation}%;background:#0d9488">${allocation<100?100-allocation+'%':''}</span></div><div class="grid">${metric('Ordinary VWAP',n+' lots','Gradual execution allocation')}${metric('Reserved quantity',(remaining-n)+' lots','Future liquidity opportunities')}</div>`});
+simulator('quantity-sim',[['oldQ','Original quantity',1000,1,1e9,1,'number'],['newQ','Amended quantity',1200,1,1e9,1,'number'],['filled','Already executed',500,0,1e9,1,'number'],['threshold','Reset ratio threshold',1.5,0,0,0,'select',[1.2,1.3,1.5,2]]],(s,r)=>{let {oldQ,newQ,filled,threshold}=s;if(oldQ<=0||newQ<=0||filled<0||filled>oldQ||filled>newQ){r.textContent='Quantities must be positive, and executed quantity cannot exceed either parent quantity.';return}let ratio=newQ/oldQ,magnitude=Math.max(ratio,1/ratio);r.innerHTML=`<div class="grid">${metric('Original progress',(filled/oldQ*100).toFixed(1)+'%')}${metric('Amended progress',(filled/newQ*100).toFixed(1)+'%')}</div><p>Quantity change: ${ratio>=1?'+':''}${((ratio-1)*100).toFixed(1)}%</p><p>Change magnitude: ${magnitude.toFixed(2)}×</p><p>Remaining quantity: ${newQ-filled} lots</p><small>Illustrative decision</small><h4>${magnitude>=threshold?'Full Reset candidate':'Progress Preservation candidate'}</h4>`});
+document.getElementById('lot-bars').innerHTML=[10,20,50,100,500,1000].map(n=>`<div class="barrow"><span>${n} lots</span><div class="bar"><i style="width:${1000/n}%;${n<=20?'background:#b7791f':''}"></i></div><span>${100/n}%</span></div>`).join('');
+const tasks=[['P0','Confirm actual production Reset behavior for every amendment type.','IT / Algo Development'],['P0','Investigate whether AM and PM budgets remain independently managed under the unified volume curve.','IT / Algo Development'],['P0','Confirm behavior of quantity increase immediately before AM close, both with and without explicit AM Percentage.','IT / Algo Development'],['P0','Extract approximately one month of amendment events and calculate frequency and affected notional.','Quant / Data Analysis'],['P0','Analyze Limit Price and Max Volume amendments when execution is behind the Min Band.','Quant / Data Analysis'],['P1','Evaluate Major Behind thresholds of 1.1, 1.3, 1.5 and 2.0 times band width.','Quant / Algo Design'],['P1','Analyze quantity increase and decrease ratio distributions and identify candidate reset thresholds.','Quant / Algo Design'],['P1','Confirm End Time extension after expiry and discuss intended behavior with Lisa.','Business / Algo Design'],['P1','Confirm threshold assumptions with the relevant stakeholders, apparently including Don.','Business / Algo Design'],['P1','Analyze iWOO-enabled notional, fill ratios, price advantage and overall VWAP performance contribution.','Quant / Data Analysis'],['P1','Investigate the original customer request for continuous activity after large liquidity fills.','Business / Coverage'],['P2','Determine whether partial rescheduling or a small posting allowance is justified for Major Ahead liquidity cases.','Algo Design'],['P2','Confirm No Reset default settings for DS, High / Low and user-specific configuration.','IT / Business'],['P2','Define lot-size tolerance and small-order handling.','Algo Development'],['P2','Specify mathematical progress-preservation semantics for quantity amendments.','Algo Design / IT'],['P2','Define simultaneous-amendment precedence and regression-test coverage.','Algo Development']];
+const checklist=document.getElementById('checklist'),taskBox=checklist.querySelector('.tasks'),result=checklist.querySelector('.result');let prev='';for(let i=0;i<tasks.length;i++){let [p,t,o]=tasks[i];if(prev!==p){let h=document.createElement('h4');h.textContent=({P0:'P0 — Immediate investigation',P1:'P1 — Design validation',P2:'P2 — Detailed design'})[p];taskBox.append(h);prev=p}let label=document.createElement('label');label.className='task';label.innerHTML=`<input type="checkbox"><span>${t}<br><small>${o}</small></span>`;taskBox.append(label)}const checks=[...taskBox.querySelectorAll('input')];function update(){let n=checks.filter(c=>c.checked).length;result.innerHTML=`<small>${n} / ${tasks.length}</small><div class="bar"><i style="width:${n/tasks.length*100}%;background:#16835d"></i></div>`}checks.forEach(c=>c.addEventListener('change',update));update();document.getElementById('copy-tasks').addEventListener('click',async()=>{const text=tasks.map(([p,t,o],i)=>`- [${checks[i].checked?'x':' '}] ${p}: ${t} (${o})`).join('\n');try{await navigator.clipboard.writeText(text)}catch(e){let area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();document.execCommand('copy');area.remove()}});
+})();
+</script></body></html>
