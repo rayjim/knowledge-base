@@ -1,0 +1,3797 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Mastering Claude Code in 30 minutes</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>:root{color-scheme:light;--ink:#243243;--muted:#59697a;--teal:#087f78;--line:#dbe4e9;--paper:#fff;--soft:#f4f8fa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{max-width:980px;margin:0 auto;padding:38px 30px 72px;background:var(--paper);color:var(--ink);font:17px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+h1,h2,h3,h4{line-height:1.3;letter-spacing:-.025em;color:#183847;scroll-margin-top:20px}
+h1{font-size:2rem;margin:2em 0 .8em;padding-bottom:.45em;border-bottom:2px solid var(--line)}
+h1:first-of-type{font-size:2.65rem;margin:0 0 .65em}
+h2{font-size:1.38rem;margin:1.65em 0 .6em;color:#116b68}
+h3{font-size:1.12rem;margin:1.35em 0 .55em}
+p{margin:.7em 0 1em}a{color:#126fa0;overflow-wrap:anywhere}strong{color:#203e4b}hr{border:0;border-top:1px solid var(--line);margin:2em 0}li{margin:.25em 0}ul,ol{padding-left:1.45em}blockquote{border-left:4px solid #0d9488;background:#eef8f7;margin:1.2em 0;padding:.65em 1.2em}blockquote p{margin:.25em 0}
+table{border-collapse:collapse;width:100%;font-size:.91em;margin:1.1em 0 1.5em;line-height:1.55}th,td{text-align:left;padding:10px 12px;border:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{background:#eaf4f4;color:#174b50;font-weight:650}tr:nth-child(even) td{background:#f8fafb}.tablewrap{overflow-x:auto}
+pre{background:#f2f5f7;border:1px solid #dbe4e9;border-radius:8px;padding:16px 18px;overflow:auto;line-height:1.55;font-size:.87em;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;color:#155c62;background:#eef4f5;border-radius:3px;padding:.12em .25em}pre code{background:transparent;padding:0;color:#27374a;white-space:pre}math[display="block"]{display:block;max-width:100%;overflow-x:auto;padding:.5em 0;font-size:1.07em}math{font-family:"STIX Two Math","Cambria Math",math}
+.figure{border:1px solid var(--line);border-radius:12px;padding:18px;margin:1.4em 0;background:#fcfefe;overflow:auto}.figure p:last-child{margin-bottom:0}.caption,.figure small{color:var(--muted);font-size:.84em}.flow{display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center;line-height:1.45}.flow span,.pair>span,.triple>span{display:block;border:1px solid #afc4ce;background:#f1f6f8;border-radius:7px;padding:10px 12px;text-align:center;color:#294453}.flow span{width:min(100%,420px)}.flow em{font-size:.86em;color:#a06410}.pair,.triple{display:grid;gap:12px;align-items:center;text-align:center}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.triple{grid-template-columns:repeat(3,minmax(0,1fr))}.good{background:#e4f6f2!important;border-color:#80bfb5!important}.decision{background:#fff4df!important;border-color:#d4ad69!important}.bad{background:#fff0ef!important;border-color:#d69b96!important}.nested{border:1px solid #b7ced5;border-radius:8px;padding:12px;background:#f4f8f9}.nested .nested{background:white}.nested p{font-size:.9em}.metric{display:block;font-size:1.75em;color:var(--teal);font-variant-numeric:tabular-nums}.bar{display:flex;height:12px;background:#e2e8ee;border-radius:8px;overflow:hidden;margin:8px 0}.bar i{display:block;background:#0d9488;height:100%}.donut{margin:auto;width:124px;height:124px;border-radius:100%;display:grid;place-items:center;background:conic-gradient(#0d9488 80%,#e2e8ee 0);position:relative}.donut:before{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}.donut strong{z-index:1;font-size:1.8em}.layers{display:flex;flex-direction:column;gap:5px;align-items:center;margin:12px 0}.layers div{background:#526e80;border-radius:5px;text-align:center;color:white;padding:6px;font-size:.92em}.layers div:nth-child(3),.layers div:nth-child(4){background:#0c8178}.layers div:nth-child(5),.layers div:nth-child(6){background:#366ba2}.layers small{color:white}
+#TOC{background:#f5f9fa;border:1px solid var(--line);padding:15px 22px;border-radius:8px;margin:24px 0}#TOC ul{list-style-type:none;margin:0;padding:0}#TOC>ul>li>ul{padding-left:12px}#TOC a{text-decoration:none;font-size:.9em}
+.controls label{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:.65em 0;font-size:.92em}.controls input[type=range]{width:100%;accent-color:#0d9488}.controls select{padding:6px;border:1px solid #b6c8ce;border-radius:5px;background:white;font-size:1em}.controls output{font-weight:bold;color:#087f78}.checklist label{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:8px 0;border-bottom:1px solid #e2e9ec}.checklist input{margin-top:7px;accent-color:#0d9488}.checklist input:checked+span{text-decoration:line-through;color:#657783}button{padding:8px 13px;border:1px solid #b9cbd1;border-radius:6px;color:#164c55;background:#f4fafa;font:inherit;font-size:.9em;cursor:pointer}button:hover{background:#e4f5f2}button:disabled{opacity:.45}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.chart{width:100%;height:auto;display:block}.timeline{display:flex;gap:2px;height:24px;margin:5px 0}.timeline span{background:#64748b;color:white;border-radius:4px;text-align:center;font-size:.75em;overflow:hidden}.timeline .agent{background:#0d9488}.timeline .review{background:#d97706}.timeline .empty{background:transparent}.flash-question{font-size:1.25em;font-weight:650;margin:14px 0}.figure svg{max-width:100%;height:auto}
+@media(max-width:600px){body{padding:18px 14px 44px;font-size:15.5px}h1:first-of-type{font-size:2rem}h1{font-size:1.65rem}h2{font-size:1.24rem}.figure{padding:12px}.pair,.triple{gap:6px}.triple>span{padding:6px;font-size:.83em}.nested{padding:7px}td,th{padding:8px;font-size:.94em}.metric{font-size:1.4em}}
+@media print{body{max-width:none;padding:0;font-size:11pt}#TOC{break-after:page}h1,h2,h3{break-after:avoid}pre,.figure,table{break-inside:avoid}pre{white-space:pre-wrap}a{color:inherit}button{display:none}.figure{background:white}}
+</style></head>
+<body>
+<h1 id="mastering-claude-code-in-30-minutes">Mastering Claude Code in 30
+minutes</h1>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#mastering-claude-code-in-30-minutes" id="toc-mastering-claude-code-in-30-minutes">Mastering Claude Code in 30
+minutes</a></li>
+<li><a href="#executive-summary" id="toc-executive-summary">1. Executive
+Summary</a></li>
+<li><a href="#background-from-code-completion-to-agentic-engineering" id="toc-background-from-code-completion-to-agentic-engineering">2.
+Background: From Code Completion to Agentic Engineering</a></li>
+<li><a href="#initial-setup-and-developer-experience" id="toc-initial-setup-and-developer-experience">3. Initial Setup and
+Developer Experience</a></li>
+<li><a href="#stage-one-codebase-qa" id="toc-stage-one-codebase-qa">4.
+Stage One: Codebase Q&amp;A</a></li>
+<li><a href="#stage-two-agentic-code-editing" id="toc-stage-two-agentic-code-editing">5. Stage Two: Agentic Code
+Editing</a></li>
+<li><a href="#stage-three-structured-agentic-workflows" id="toc-stage-three-structured-agentic-workflows">6. Stage Three:
+Structured Agentic Workflows</a></li>
+<li><a href="#stage-four-teaching-claude-code-to-use-existing-tools" id="toc-stage-four-teaching-claude-code-to-use-existing-tools">7. Stage
+Four: Teaching Claude Code to Use Existing Tools</a></li>
+<li><a href="#stage-five-context-engineering" id="toc-stage-five-context-engineering">8. Stage Five: Context
+Engineering</a></li>
+<li><a href="#custom-commands-and-reusable-engineering-workflows" id="toc-custom-commands-and-reusable-engineering-workflows">9. Custom
+Commands and Reusable Engineering Workflows</a></li>
+<li><a href="#stage-six-team-level-configuration-and-knowledge-sharing" id="toc-stage-six-team-level-configuration-and-knowledge-sharing">10.
+Stage Six: Team-Level Configuration and Knowledge Sharing</a></li>
+<li><a href="#permissions-security-and-human-oversight" id="toc-permissions-security-and-human-oversight">11. Permissions,
+Security, and Human Oversight</a></li>
+<li><a href="#productivity-techniques-and-terminal-interaction" id="toc-productivity-techniques-and-terminal-interaction">12.
+Productivity Techniques and Terminal Interaction</a></li>
+<li><a href="#stage-seven-claude-code-sdk-and-programmatic-automation" id="toc-stage-seven-claude-code-sdk-and-programmatic-automation">13.
+Stage Seven: Claude Code SDK and Programmatic Automation</a></li>
+<li><a href="#stage-eight-parallel-agentic-development" id="toc-stage-eight-parallel-agentic-development">14. Stage Eight:
+Parallel Agentic Development</a></li>
+<li><a href="#important-insights-from-the-qa" id="toc-important-insights-from-the-qa">15. Important Insights from the
+Q&amp;A</a></li>
+<li><a href="#practical-applications-to-enterprise-software-and-quantitative-engineering" id="toc-practical-applications-to-enterprise-software-and-quantitative-engineering">16.
+Practical Applications to Enterprise Software and Quantitative
+Engineering</a></li>
+<li><a href="#recommended-agentic-engineering-framework" id="toc-recommended-agentic-engineering-framework">17. Recommended
+Agentic Engineering Framework</a></li>
+<li><a href="#critical-analysis-and-limitations" id="toc-critical-analysis-and-limitations">18. Critical Analysis and
+Limitations</a></li>
+<li><a href="#a-progressive-adoption-plan-for-engineering-teams" id="toc-a-progressive-adoption-plan-for-engineering-teams">19. A
+Progressive Adoption Plan for Engineering Teams</a></li>
+<li><a href="#key-terminology-reference" id="toc-key-terminology-reference">20. Key Terminology
+Reference</a></li>
+<li><a href="#further-study-and-open-questions" id="toc-further-study-and-open-questions">21. Further Study and Open
+Questions</a></li>
+<li><a href="#key-takeaways" id="toc-key-takeaways">22. Key
+Takeaways</a></li>
+<li><a href="#knowledge-retention-self-assessment" id="toc-knowledge-retention-self-assessment">23. Knowledge Retention:
+Self-Assessment</a></li>
+<li><a href="#final-conclusion" id="toc-final-conclusion">24. Final
+Conclusion</a></li>
+</ul>
+</nav>
+<p><strong>Comprehensive Study Note — Agentic Software Engineering,
+Context Engineering, Tool Integration, and Development
+Automation</strong></p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source Information</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Speaker</td>
+<td>Boris Cherny, creator of Claude Code, Anthropic</td>
+</tr>
+<tr class="even">
+<td>Subject</td>
+<td>Practical workflows and advanced techniques for Claude Code</td>
+</tr>
+<tr class="odd">
+<td>Source</td>
+<td><a href="https://youtube.com/live/6eBSHbLKuN0?si=pTF3ezLhqijTsWjJ">Original
+YouTube Video</a></td>
+</tr>
+<tr class="even">
+<td>Focus</td>
+<td>Agentic coding, context management, tooling, feedback loops,
+automation, parallel development</td>
+</tr>
+<tr class="odd">
+<td>Learning level</td>
+<td>Beginner to advanced</td>
+</tr>
+<tr class="even">
+<td>Note methodology</td>
+<td>Transcript reconstruction, technical explanation, practical
+examples, and critical analysis</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Source interpretation:</strong> Obvious transcription errors,
+including “quad code,” “cloud code,” “Enthropic,” “batch commands,” and
+“T-Max,” have been corrected to Claude Code, Anthropic, Bash commands,
+and tmux, respectively.</p>
+<p>The speaker’s observations are distinguished from supplementary
+technical explanations throughout this note. Commands and configuration
+features described in the presentation reflect the version of Claude
+Code demonstrated at the time; some may have changed in subsequent
+releases.</p>
+<hr>
+<h1 id="executive-summary">1. Executive Summary</h1>
+<p>The central argument of this presentation is that Claude Code should
+not be understood as a conventional AI coding assistant. It represents a
+fundamentally different approach to software engineering: <strong>an
+autonomous, tool-enabled engineering agent capable of understanding,
+modifying, validating, and operating within an existing software
+development environment.</strong></p>
+<p>Traditional coding assistants primarily help developers write code.
+Agentic coding systems help developers accomplish engineering
+objectives.</p>
+<p>Boris presents a progressive adoption framework that starts with
+simple codebase exploration and eventually develops into a highly
+automated, parallelized software engineering workflow.</p>
+<div class="figure">
+<p><strong>The Claude Code maturity model</strong></p>
+<p><em>Reconstructed from the progression of the presentation</em></p>
+<ol type="1">
+<li><strong>Codebase Q&amp;A</strong> — Understand existing systems
+without modifying them.</li>
+<li><strong>Agentic coding</strong> — Delegate implementation and bug
+fixing.</li>
+<li><strong>Structured workflows</strong> — Explore, plan, implement,
+validate, and iterate.</li>
+<li><strong>Tool integration</strong> — Connect existing CLI tools, MCP
+servers, and testing infrastructure.</li>
+<li><strong>Context engineering</strong> — Provide persistent
+architectural knowledge and development instructions.</li>
+<li><strong>Team-level configuration</strong> — Share workflows,
+permissions, tools, and organizational knowledge.</li>
+<li><strong>Programmatic automation</strong> — Embed agents into CI/CD
+and operational pipelines.</li>
+<li><strong>Parallel agent execution</strong> — Run multiple isolated
+engineering agents concurrently.</li>
+</ol>
+</div>
+<p>The presentation’s most important principles are:</p>
+<ul>
+<li>Start with understanding the codebase rather than immediately
+generating code.</li>
+<li>Allow the agent to determine how to use its available tools.</li>
+<li>Separate exploration, planning, and implementation for complex
+tasks.</li>
+<li>Give the agent mechanisms to independently verify its own work.</li>
+<li>Treat context engineering as a core engineering discipline.</li>
+<li>Configure tools and knowledge once, then share them across the
+team.</li>
+<li>Use permissions to balance safety and productivity.</li>
+<li>Treat coding agents as composable components within larger
+engineering systems.</li>
+<li>Use isolation to enable multiple agents to work concurrently.</li>
+</ul>
+<p>The deeper implication is that software engineering productivity
+increasingly depends not only on the intelligence of the underlying
+model, but also on the quality of the <strong>context, tools, feedback
+mechanisms, permissions, and execution environment surrounding
+it.</strong></p>
+<hr>
+<h1 id="background-from-code-completion-to-agentic-engineering">2.
+Background: From Code Completion to Agentic Engineering</h1>
+<h2 id="the-evolution-of-ai-coding-assistants">2.1 The evolution of AI
+coding assistants</h2>
+<p>Boris distinguishes Claude Code from earlier generations of coding
+assistants.</p>
+<p>Earlier AI assistants primarily operated at the level of individual
+lines, code blocks, or functions. Their purpose was to accelerate the
+mechanical process of writing code.</p>
+<p>Claude Code operates at a higher level of abstraction.</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Traditional code completion</th>
+<th>Agentic coding</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit of work</td>
+<td>Line or code block</td>
+<td>Feature, bug, or engineering objective</td>
+</tr>
+<tr class="even">
+<td>Interaction</td>
+<td>Autocomplete</td>
+<td>Natural language delegation</td>
+</tr>
+<tr class="odd">
+<td>Context</td>
+<td>Current file and nearby code</td>
+<td>Broader codebase and tool environment</td>
+</tr>
+<tr class="even">
+<td>Execution</td>
+<td>Developer performs actions</td>
+<td>Agent performs authorized actions</td>
+</tr>
+<tr class="odd">
+<td>Planning</td>
+<td>Primarily human</td>
+<td>Human-agent collaboration</td>
+</tr>
+<tr class="even">
+<td>Testing</td>
+<td>Usually developer-driven</td>
+<td>Agent can execute and evaluate tests</td>
+</tr>
+<tr class="odd">
+<td>Error correction</td>
+<td>Manual intervention</td>
+<td>Iterative self-correction</td>
+</tr>
+<tr class="even">
+<td>Autonomy</td>
+<td>Low</td>
+<td>Potentially high</td>
+</tr>
+<tr class="odd">
+<td>Developer role</td>
+<td>Code author</td>
+<td>Problem solver, reviewer, and supervisor</td>
+</tr>
+</tbody>
+</table>
+</div><p>For example, a conventional assistant might complete a function after
+the developer begins writing it.</p>
+<p>An agentic assistant can receive an instruction such as:</p>
+<blockquote>
+<p>Investigate why the order amendment logic occasionally produces
+inconsistent execution quantities, identify the root cause, propose a
+fix, and add regression tests.</p>
+</blockquote>
+<p>The agent may need to search multiple files, understand historical
+decisions, inspect logs, modify implementation logic, and execute
+tests.</p>
+<p>This is no longer a single inference task. It is a multi-step
+engineering process.</p>
+<h2 id="the-fundamental-agentic-loop">2.2 The fundamental agentic
+loop</h2>
+<div class="figure">
+<div class="flow">
+<span>Engineering objective</span><b>↓</b><span>Understand current
+state</span><b>↓</b><span>Select and execute
+tools</span><b>↓</b><span>Observe execution
+results</span><b>↓</b><span>Evaluate against objective</span><em>↺
+Iterate if incomplete</em><b>↓</b><span class="good">Validated
+result</span>
+</div>
+<p class="caption">
+Conceptual agentic execution loop: the model repeatedly acts on its
+environment, observes the result, and adjusts its subsequent actions.
+</p>
+</div>
+<p><strong>Supplementary explanation:</strong> An agentic coding system
+can be modeled as a language model connected to an environment through a
+set of executable tools.</p>
+<p>At iteration
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>∣</mo><mi>g</mi><mo>,</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a_t \sim \pi_\theta(a \mid g,c_t)</annotation></semantics></math></p>
+<p>Where:</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></td>
+<td>Engineering objective</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>t</mi></msub><annotation encoding="application/x-tex">c_t</annotation></semantics></math></td>
+<td>Current context, including previous observations</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math></td>
+<td>Selected action, such as reading a file or executing a command</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">\pi_\theta</annotation></semantics></math></td>
+<td>Model’s action-selection policy</td>
+</tr>
+</tbody>
+</table>
+</div><p>After executing an action, the agent receives an observation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>o</mi><mi>t</mi></msub><mo>=</mo><mo>Execute</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">o_t=\operatorname{Execute}(a_t)</annotation></semantics></math></p>
+<p>The observation is incorporated into the context available for
+subsequent reasoning:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo>Update</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>,</mo><msub><mi>o</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_{t+1}=\operatorname{Update}(c_t,a_t,o_t)</annotation></semantics></math></p>
+<p>The process continues until the task is completed, interrupted, or
+constrained by the environment.</p>
+<p>This explains why tool availability and feedback quality are so
+important. A model that cannot observe the consequences of its actions
+cannot reliably correct its mistakes.</p>
+<h2 id="why-claude-code-is-designed-as-a-cli">2.3 Why Claude Code is
+designed as a CLI</h2>
+<p>Claude Code is designed to operate within existing engineering
+environments rather than requiring developers to adopt an entirely new
+IDE.</p>
+<p>Supported working environments discussed in the presentation include
+VS Code, Xcode, JetBrains IDEs, Vim, Emacs, Zed, local terminals, remote
+SSH sessions, and tmux.</p>
+<p>Boris explains two reasons for choosing a terminal-first
+architecture.</p>
+<p><strong>First, the terminal is a universal interface.</strong>
+Anthropic engineers use many different editors. Building a separate
+experience for every IDE would fragment development efforts.</p>
+<p><strong>Second, terminal-based architecture minimizes dependence on
+conventional user interfaces.</strong> Boris anticipates that
+increasingly capable agents may reduce the importance of traditional IDE
+interactions.</p>
+<p>His prediction that developers might stop using IDEs within the year
+of the presentation should be treated as a speculative forecast, not an
+established outcome.</p>
+<p>The durable architectural lesson is more important:</p>
+<blockquote>
+<p>Build agent capabilities around portable tools and interfaces instead
+of tightly coupling them to a particular graphical development
+environment.</p>
+</blockquote>
+<hr>
+<h1 id="initial-setup-and-developer-experience">3. Initial Setup and
+Developer Experience</h1>
+<h2 id="basic-configuration">3.1 Basic configuration</h2>
+<p>At the time of the presentation, Boris recommends several initial
+configuration steps.</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command or setting</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/terminal-setup</code></td>
+<td>Configure terminal input, including multiline prompts</td>
+</tr>
+<tr class="even">
+<td><code>/theme</code></td>
+<td>Set light, dark, or accessible color themes</td>
+</tr>
+<tr class="odd">
+<td><code>/install-github-app</code></td>
+<td>Configure GitHub integration</td>
+</tr>
+<tr class="even">
+<td>Tool permissions</td>
+<td>Reduce repetitive approval requests for trusted operations</td>
+</tr>
+<tr class="odd">
+<td>macOS Dictation</td>
+<td>Provide detailed prompts through speech</td>
+</tr>
+</tbody>
+</table>
+</div><p>The presentation describes a Node.js-based installation. This is
+historical setup guidance rather than a recommendation that every
+current installation must use Node.js.</p>
+<h2 id="natural-language-as-an-engineering-interface">3.2 Natural
+language as an engineering interface</h2>
+<p>Boris frequently dictates prompts instead of typing them.</p>
+<p>The significance is not simply faster text entry. Voice input can
+make it easier for engineers to communicate requirements, assumptions,
+constraints, design intentions, and historical context in greater
+detail.</p>
+<p>For example, instead of writing:</p>
+<pre class="text"><code>Fix the execution bug.</code></pre>
+<p>A developer can explain:</p>
+<pre class="text"><code>We introduced a new order amendment mechanism last month.
+
+There appears to be an inconsistency between the cumulative
+executed quantity and the remaining target quantity after
+multiple amendments.
+
+Investigate whether the problem is caused by resetting the
+internal schedule or by incorrect state reconciliation.
+
+Do not modify the implementation until you have identified
+the relevant code paths and explained your findings.</code></pre>
+<p>The second prompt provides significantly more useful context and
+reduces ambiguity.</p>
+<p>However, longer prompts are not automatically better. The objective
+is <strong>high-information communication</strong>, not maximum prompt
+length.</p>
+<hr>
+<h1 id="stage-one-codebase-qa">4. Stage One: Codebase Q&amp;A</h1>
+<h2 id="why-qa-should-be-the-starting-point">4.1 Why Q&amp;A should be
+the starting point</h2>
+<p>Boris strongly recommends that teams introduce Claude Code through
+codebase question-answering before allowing it to edit code.</p>
+<p>This is also the approach described for technical onboarding at
+Anthropic.</p>
+<p>A new engineer traditionally needs to:</p>
+<ul>
+<li>Read architecture documents and internal wikis.</li>
+<li>Locate important files and classes.</li>
+<li>Understand dependencies.</li>
+<li>Ask experienced engineers questions.</li>
+<li>Investigate historical design decisions.</li>
+<li>Learn build, test, and deployment procedures.</li>
+</ul>
+<p>An agent connected to the codebase can perform much of the
+exploratory work.</p>
+<div class="figure">
+<div class="pair">
+<div>
+<small>Previous onboarding duration</small><strong class="metric">2–3
+weeks</strong>
+<div class="bar">
+<i style="width:100%;background:#94a3b8"></i>
+</div>
+</div>
+<div>
+<small>Agent-assisted onboarding</small><strong class="metric">2–3
+days</strong>
+<div class="bar">
+<i style="width:20%"></i>
+</div>
+</div>
+</div>
+<p class="caption">
+Anthropic internal observation reported by Boris. Bar lengths are
+illustrative, assuming a five-day working week. No controlled study or
+detailed measurement methodology was supplied.
+</p>
+</div>
+<p>This reported improvement is substantial, but it should not be
+interpreted as a guaranteed productivity improvement for every
+organization.</p>
+<h2 id="types-of-codebase-questions">4.2 Types of codebase
+questions</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Question category</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Architecture</td>
+<td>What are the major components of this system?</td>
+</tr>
+<tr class="even">
+<td>Implementation</td>
+<td>How does this class calculate its output?</td>
+</tr>
+<tr class="odd">
+<td>Usage</td>
+<td>Where and how is this interface instantiated?</td>
+</tr>
+<tr class="even">
+<td>Dependencies</td>
+<td>Which components depend on this module?</td>
+</tr>
+<tr class="odd">
+<td>Historical decisions</td>
+<td>Why was this implementation introduced?</td>
+</tr>
+<tr class="even">
+<td>Business logic</td>
+<td>What assumptions does this calculation make?</td>
+</tr>
+<tr class="odd">
+<td>Testing</td>
+<td>Which tests cover this behavior?</td>
+</tr>
+<tr class="even">
+<td>Operations</td>
+<td>How is this service built and deployed?</td>
+</tr>
+<tr class="odd">
+<td>Change impact</td>
+<td>What could break if this interface changes?</td>
+</tr>
+</tbody>
+</table>
+</div><p>Claude Code is not limited to keyword searches. It can follow
+references, inspect call sites, identify implementation patterns, and
+synthesize information across files.</p>
+<p>This produces something closer to an interactive technical wiki than
+conventional text search.</p>
+<h2 id="agentic-search-versus-indexed-retrieval">4.3 Agentic search
+versus indexed retrieval</h2>
+<p>A particularly interesting architectural decision in the presentation
+is that Claude Code does not require a prebuilt remote code index.</p>
+<p>Boris emphasizes that developers can begin using the system
+immediately, without waiting for repository indexing.</p>
+<div class="figure">
+<div class="pair">
+<div class="flow">
+<strong>Indexed retrieval</strong><span>Source
+code</span>↓<span>Chunking and indexing</span>↓<span>Retrieve relevant
+chunks</span>↓<span>Model generates answer</span>
+</div>
+<div class="flow">
+<strong>Agentic retrieval</strong><span>User question</span>↓<span>Model
+selects search</span>↕<span class="good">Search, read,
+investigate</span>↓<span>Model generates answer</span>
+</div>
+</div>
+</div>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Characteristic</th>
+<th>Indexed retrieval</th>
+<th>Agentic retrieval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Initial setup</td>
+<td>Index construction</td>
+<td>Minimal</td>
+</tr>
+<tr class="even">
+<td>Freshness</td>
+<td>Depends on index updates</td>
+<td>Can inspect current files</td>
+</tr>
+<tr class="odd">
+<td>Search strategy</td>
+<td>Similarity-based retrieval</td>
+<td>Adaptive investigation</td>
+</tr>
+<tr class="even">
+<td>Multi-step reasoning</td>
+<td>Requires additional orchestration</td>
+<td>Naturally supported</td>
+</tr>
+<tr class="odd">
+<td>Retrieval cost</td>
+<td>Often low after indexing</td>
+<td>Potentially multiple tool calls</td>
+</tr>
+<tr class="even">
+<td>Repository scale</td>
+<td>Can be efficient across large repositories</td>
+<td>May require substantial exploration</td>
+</tr>
+<tr class="odd">
+<td>Failure mode</td>
+<td>Relevant chunks not retrieved</td>
+<td>Agent searches incorrect paths</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Critical interpretation:</strong> Neither approach
+universally dominates the other. For very large repositories or
+cross-repository semantic search, indexed retrieval may remain useful.
+Hybrid systems can combine semantic retrieval with agentic
+investigation.</p>
+<p>Also, the absence of a remote repository index must not be confused
+with fully offline inference. Source snippets and other context may
+still be transmitted to the model service. Data retention, model
+training, and processing policies must be verified separately for
+enterprise deployments.</p>
+<h2 id="using-git-history-as-institutional-memory">4.4 Using Git history
+as institutional memory</h2>
+<p>One of the most powerful examples in the presentation is asking
+Claude Code to explain why a strange implementation exists.</p>
+<p>For example:</p>
+<pre class="text"><code>Why does this function have 15 arguments?
+
+Look through Git history to understand when these arguments
+were introduced and what problems they were intended to solve.</code></pre>
+<p>The agent can use Git commands such as:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">--</span> path/to/file</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> blame path/to/file</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> show <span class="op">&lt;</span>commit<span class="op">&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">-S</span> <span class="st">"parameterName"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">-G</span> <span class="st">"functionName"</span></span></code></pre></div>
+<p>These commands are supplementary examples illustrating the mechanism;
+the transcript does not enumerate the exact commands Claude uses.</p>
+<p>The agent can reconstruct a historical narrative:</p>
+<div class="figure">
+<p><strong>Historical architecture investigation</strong></p>
+<ol type="1">
+<li>Identify the current implementation.</li>
+<li>Locate commits introducing relevant parameters.</li>
+<li>Read surrounding code changes and commit messages.</li>
+<li>Investigate associated pull requests and issues.</li>
+<li>Reconstruct the original problem and design rationale.</li>
+<li>Evaluate whether the original constraints still apply.</li>
+</ol>
+</div>
+<p>This is especially valuable in mature, brownfield software systems
+where the current implementation may contain years of accumulated
+business constraints.</p>
+<p>The code tells engineers <strong>what the system does</strong>. Git
+history can help explain <strong>why it does it that way</strong>.</p>
+<p>However, historical intent is not always recoverable. Missing
+commits, incomplete documentation, and ambiguous messages must be
+treated as uncertainty rather than filled with fabricated
+explanations.</p>
+<h2 id="automated-weekly-reporting">4.5 Automated weekly reporting</h2>
+<p>Boris describes using Claude Code every Monday to prepare a summary
+of his own development work.</p>
+<p>Example prompt:</p>
+<pre class="text"><code>What did I ship this week?
+
+Review my Git history and summarize the features, bug fixes,
+and other meaningful engineering contributions.</code></pre>
+<p>This workflow can be extended to distinguish merged work, open pull
+requests, completed implementation, unresolved issues, and operational
+contributions.</p>
+<p>It is a small but effective example of using coding agents for
+engineering activities beyond code generation.</p>
+<h2 id="why-qa-is-effective-for-team-adoption">4.6 Why Q&amp;A is
+effective for team adoption</h2>
+<p>Starting with Q&amp;A gives engineers a low-risk way to discover the
+capability boundary of the model.</p>
+<p>They gradually learn which tasks can be completed in one shot, which
+require iterative prompting, which need explicit references, and which
+require substantial human supervision.</p>
+<p>This process develops an important skill: <strong>calibrating trust
+in the agent according to the complexity and verifiability of the
+task.</strong></p>
+<hr>
+<h1 id="stage-two-agentic-code-editing">5. Stage Two: Agentic Code
+Editing</h1>
+<h2 id="a-small-toolset-can-produce-complex-behavior">5.1 A small
+toolset can produce complex behavior</h2>
+<p>Claude Code does not need a separate specialized tool for every
+engineering workflow.</p>
+<p>Boris explains that the system provides the model with a relatively
+small collection of general-purpose tools.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Tool category</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>File reading</td>
+<td>Inspect source code and documentation</td>
+</tr>
+<tr class="even">
+<td>File search</td>
+<td>Discover relevant files and references</td>
+</tr>
+<tr class="odd">
+<td>File editing</td>
+<td>Modify existing implementation</td>
+</tr>
+<tr class="even">
+<td>Bash execution</td>
+<td>Execute development and operational commands</td>
+</tr>
+<tr class="odd">
+<td>Web fetching</td>
+<td>Retrieve external information</td>
+</tr>
+<tr class="even">
+<td>MCP tools</td>
+<td>Access additional systems and capabilities</td>
+</tr>
+</tbody>
+</table>
+</div><p>The model combines these tools dynamically to accomplish larger
+objectives.</p>
+<p>For example, a bug-fixing task may involve reading error logs,
+searching for an exception, tracing the call stack, identifying the
+responsible function, editing the implementation, running tests, and
+inspecting the resulting Git diff.</p>
+<p>The developer does not need to explicitly specify each tool
+invocation.</p>
+<h3 id="compositional-intelligence">Compositional intelligence</h3>
+<p>This demonstrates an important property of agentic systems: complex
+capabilities can emerge from combinations of relatively simple
+tools.</p>
+<p>Conceptually:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Engineering capability</mtext><mo>=</mo><mtext mathvariant="normal">Model reasoning</mtext><mo>+</mo><mtext mathvariant="normal">Tool composition</mtext><mo>+</mo><mtext mathvariant="normal">Environmental feedback</mtext></mrow><annotation encoding="application/x-tex">\text{Engineering capability}=\text{Model reasoning}+\text{Tool composition}+\text{Environmental feedback}</annotation></semantics></math></p>
+<p>A highly capable model can determine which sequence of tools is
+appropriate for the task.</p>
+<p>Adding more tools does not necessarily improve performance. Too many
+overlapping or poorly documented tools can increase selection ambiguity,
+context consumption, and security exposure.</p>
+<h2 id="outcome-oriented-prompting">5.2 Outcome-oriented prompting</h2>
+<p>Boris emphasizes that the user should generally describe the desired
+outcome instead of prescribing every implementation step.</p>
+<p>Compare the following two prompts.</p>
+<p><strong>Tool-oriented prompt:</strong></p>
+<pre class="text"><code>Run grep to find OrderManager.
+Read the implementation file.
+Find the amendOrder function.
+Open the corresponding test file.
+Modify the function.
+Run the tests.</code></pre>
+<p><strong>Outcome-oriented prompt:</strong></p>
+<pre class="text"><code>Investigate and fix the inconsistency in remaining order
+quantity following repeated order amendments.
+
+Preserve existing behavior for all unaffected order types,
+and add regression tests for the identified failure mode.</code></pre>
+<p>The second approach gives the model greater flexibility to discover
+the correct implementation path.</p>
+<p>Nevertheless, outcome-oriented delegation works best when the
+expected outcome and constraints are sufficiently clear.</p>
+<p>For high-risk changes, developers should specify architecture
+boundaries, forbidden modifications, compatibility requirements, and
+acceptance criteria.</p>
+<h2 id="the-danger-of-immediate-implementation">5.3 The danger of
+immediate implementation</h2>
+<p>One failure mode described by Boris is asking Claude Code to
+implement a very large feature immediately.</p>
+<p>Sometimes the agent produces a substantial implementation
+successfully. In other cases, it builds something fundamentally
+different from what the developer intended.</p>
+<p>The problem is often not the ability to generate code. It is the
+absence of a shared understanding of the problem.</p>
+<p>For a large task, the cost of discovering a misunderstanding after
+implementation can be considerable.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">total</mtext></msub><mo>=</mo><msub><mi>C</mi><mtext mathvariant="normal">planning</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">implementation</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">review</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">rework</mtext></msub></mrow><annotation encoding="application/x-tex">C_{\text{total}}=C_{\text{planning}}+C_{\text{implementation}}+C_{\text{review}}+C_{\text{rework}}</annotation></semantics></math></p>
+<p>An appropriate amount of upfront planning increases
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mtext mathvariant="normal">planning</mtext></msub><annotation encoding="application/x-tex">C_{\text{planning}}</annotation></semantics></math>,
+but can significantly reduce
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mtext mathvariant="normal">rework</mtext></msub><annotation encoding="application/x-tex">C_{\text{rework}}</annotation></semantics></math>.</p>
+<p>The objective is therefore not to minimize the time before the first
+line of code is written. It is to minimize the total cost of delivering
+a correct engineering outcome.</p>
+<hr>
+<h1 id="stage-three-structured-agentic-workflows">6. Stage Three:
+Structured Agentic Workflows</h1>
+<p>The presentation describes several workflow patterns. These are
+arguably the most important practical lessons in the entire talk.</p>
+<h2 id="workflow-a-explore-plan-implement">6.1 Workflow A: Explore →
+Plan → Implement</h2>
+<div class="figure">
+<div class="flow">
+<span><strong>Explore</strong><br>Understand the existing
+system</span>↓<span><strong>Plan</strong><br>Develop and compare
+solutions</span>↓<span class="decision">Human approval<br>↺ Revise if
+needed</span>↓<span><strong>Implement</strong><br>Execute the approved
+design</span>↓<span><strong>Validate</strong><br>Run tests and review
+changes</span>
+</div>
+</div>
+<p>This is Boris’s recommended workflow for complex features.</p>
+<p>The first stage is exploration. The agent reads the codebase and
+develops an understanding of the relevant architecture.</p>
+<p>The second stage is planning. The agent identifies implementation
+alternatives, dependencies, risks, and expected changes.</p>
+<p>The third stage is human approval. The developer verifies that the
+proposed direction is consistent with the intended outcome.</p>
+<p>Only then does implementation begin.</p>
+<h3 id="example-prompt">Example prompt</h3>
+<pre class="text"><code>Explore the relevant parts of this codebase and understand
+the current implementation.
+
+Identify the architectural constraints, dependencies,
+existing conventions, and relevant test coverage.
+
+Then brainstorm possible approaches to implementing
+the requested feature.
+
+Compare the approaches and recommend one.
+
+Produce a detailed implementation plan, including:
+- Components that need to change
+- Expected behavioral changes
+- Compatibility considerations
+- Edge cases
+- Testing strategy
+- Risks and unresolved questions
+
+Do not modify any files yet.
+
+Wait for my approval before implementing the plan.</code></pre>
+<p>An important point made by Boris is that this workflow does not
+necessarily require a dedicated Plan Mode. Natural language instructions
+can establish the same conceptual workflow.</p>
+<p>However, an actual read-only planning mode or restricted tool
+permissions provides stronger enforcement than a prompt alone.</p>
+<h2 id="why-planning-improves-agent-performance">6.2 Why planning
+improves agent performance</h2>
+<p>Planning has several distinct functions.</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Requirement alignment</td>
+<td>Ensures the agent understands the intended behavior</td>
+</tr>
+<tr class="even">
+<td>Search-space reduction</td>
+<td>Narrows the range of implementation possibilities</td>
+</tr>
+<tr class="odd">
+<td>Dependency discovery</td>
+<td>Identifies affected components before modification</td>
+</tr>
+<tr class="even">
+<td>Early error detection</td>
+<td>Exposes incorrect assumptions before code is written</td>
+</tr>
+<tr class="odd">
+<td>Human control</td>
+<td>Preserves architectural decision-making authority</td>
+</tr>
+<tr class="even">
+<td>Context organization</td>
+<td>Structures information for subsequent implementation</td>
+</tr>
+<tr class="odd">
+<td>Reviewability</td>
+<td>Creates an explicit reference against which changes can be
+evaluated</td>
+</tr>
+</tbody>
+</table>
+</div><p>For small tasks, a detailed plan may introduce unnecessary overhead.
+For architectural changes, the plan is an essential control
+mechanism.</p>
+<h2 id="workflow-b-test-driven-agentic-development">6.3 Workflow B:
+Test-driven agentic development</h2>
+<p>The next important pattern is giving Claude Code a way to evaluate
+its own work.</p>
+<p>Boris identifies unit tests and integration tests as particularly
+effective feedback mechanisms.</p>
+<div class="figure">
+<div class="flow">
+<span>Requirements and acceptance criteria</span>↓<span>Write or
+establish tests</span>↓<span>Implement solution</span>↓<span>Execute
+tests</span>↓<span class="decision">Pass?<br>No → Iterate on
+implementation</span>↓<span class="good">Yes → Review result</span>
+</div>
+</div>
+<p>The presentation’s essential insight is that an agent becomes more
+effective when it can observe whether its implementation succeeded.</p>
+<p>A single-pass code-generation model may produce plausible but
+incorrect code.</p>
+<p>An iterative agent can detect failures, investigate them, and improve
+its implementation.</p>
+<h3 id="supplementary-example-test-first-workflow">Supplementary
+example: test-first workflow</h3>
+<pre class="text"><code>First, write regression tests reproducing the reported bug.
+
+Confirm that the tests fail against the current implementation.
+
+Do not change the production code until the failure has
+been reproduced.
+
+Then implement the smallest appropriate fix.
+
+Run the regression tests and the existing test suite.
+
+Iterate until all relevant tests pass.
+
+Do not weaken existing assertions or modify tests merely
+to make the implementation pass.
+
+Finally, explain the root cause and summarize the changes.</code></pre>
+<p>This is more rigorous than simply asking an agent to write code and
+run tests afterward.</p>
+<p>By establishing an independent behavioral specification before
+implementation, the developer reduces the risk of the agent adjusting
+the tests to match its own incorrect solution.</p>
+<h2 id="workflow-c-visual-feedback-and-ui-development">6.4 Workflow C:
+Visual feedback and UI development</h2>
+<p>Boris describes a particularly effective multimodal workflow for
+frontend and application development.</p>
+<p>The developer provides an image representing the desired interface.
+Claude Code implements the UI, captures screenshots using an appropriate
+tool, compares the rendered result against the original design, and
+iterates.</p>
+<div id="visual-feedback" class="figure">
+
+<div class="pair"><div><svg viewbox="0 0 150 120" role="img" aria-label="Illustrative dashboard design"><rect x="2" y="2" width="146" height="116" rx="6" fill="#f8fafc" stroke="#94a3b8"></rect><rect x="2" y="2" width="146" height="14" rx="4" fill="#e2e8f0"></rect><circle cx="10" cy="9" r="2.3" fill="#94a3b8"></circle><circle cx="17" cy="9" r="2.3" fill="#94a3b8"></circle><rect x="10" y="24" width="35" height="6" rx="2" fill="#334155"></rect><rect x="10" y="36" width="61" height="4" rx="2" fill="#94a3b8"></rect><rect x="10" y="48" width="40" height="25" rx="4" fill="#ccfbf1"></rect><rect x="15" y="54" width="17" height="4" rx="1" fill="#0f766e"></rect><rect x="15" y="62" width="23" height="5" rx="1" fill="#0f766e" opacity=".7"></rect><rect x="55" y="48" width="40" height="25" rx="4" fill="#ccfbf1"></rect><rect x="60" y="54" width="17" height="4" rx="1" fill="#0f766e"></rect><rect x="60" y="62" width="23" height="5" rx="1" fill="#0f766e" opacity=".7"></rect><rect x="100" y="48" width="40" height="25" rx="4" fill="#ccfbf1"></rect><rect x="105" y="54" width="17" height="4" rx="1" fill="#0f766e"></rect><rect x="105" y="62" width="23" height="5" rx="1" fill="#0f766e" opacity=".7"></rect><rect x="10" y="84" width="130" height="26" rx="4" fill="#e2e8f0"></rect><path d="M18 103 L37 99 L56 101 L76 88 L95 96 L113 86 L132 83" stroke="#0f766e" stroke-width="1.6" fill="none"></path></svg><p class="caption">1. Target design</p></div><div><svg viewbox="0 0 150 120" role="img" aria-label="Illustrative dashboard design"><rect x="2" y="2" width="146" height="116" rx="6" fill="#f8fafc" stroke="#94a3b8"></rect><rect x="2" y="2" width="146" height="14" rx="4" fill="#e2e8f0"></rect><circle cx="10" cy="9" r="2.3" fill="#94a3b8"></circle><circle cx="17" cy="9" r="2.3" fill="#94a3b8"></circle><rect x="10" y="24" width="46" height="6" rx="2" fill="#334155"></rect><rect x="10" y="36" width="77" height="4" rx="2" fill="#94a3b8"></rect><rect x="10" y="48" width="40" height="32" rx="1" fill="#dbeafe"></rect><rect x="15" y="54" width="17" height="4" rx="1" fill="#2563eb"></rect><rect x="15" y="62" width="23" height="5" rx="1" fill="#2563eb" opacity=".7"></rect><rect x="55" y="48" width="40" height="32" rx="1" fill="#dbeafe"></rect><rect x="60" y="54" width="17" height="4" rx="1" fill="#2563eb"></rect><rect x="60" y="62" width="23" height="5" rx="1" fill="#2563eb" opacity=".7"></rect><rect x="100" y="48" width="40" height="32" rx="1" fill="#dbeafe"></rect><rect x="105" y="54" width="17" height="4" rx="1" fill="#2563eb"></rect><rect x="105" y="62" width="23" height="5" rx="1" fill="#2563eb" opacity=".7"></rect><rect x="10" y="84" width="130" height="26" rx="4" fill="#e2e8f0"></rect><path d="M18 103 L37 99 L56 101 L76 88 L95 96 L113 86 L132 83" stroke="#2563eb" stroke-width="1.6" fill="none"></path><rect x="7" y="44" width="136" height="38" stroke="#dc2626" stroke-dasharray="3 2" fill="none"></rect></svg><p class="caption">2. Initial implementation</p></div></div><div class="flow">↓<strong>Capture screenshot and identify differences</strong><small>Spacing · typography · color · dimensions · layout</small>↓<div style="width:210px"><svg viewbox="0 0 150 120" role="img" aria-label="Illustrative dashboard design"><rect x="2" y="2" width="146" height="116" rx="6" fill="#f8fafc" stroke="#94a3b8"></rect><rect x="2" y="2" width="146" height="14" rx="4" fill="#e2e8f0"></rect><circle cx="10" cy="9" r="2.3" fill="#94a3b8"></circle><circle cx="17" cy="9" r="2.3" fill="#94a3b8"></circle><rect x="10" y="24" width="35" height="6" rx="2" fill="#334155"></rect><rect x="10" y="36" width="61" height="4" rx="2" fill="#94a3b8"></rect><rect x="10" y="48" width="40" height="25" rx="4" fill="#ccfbf1"></rect><rect x="15" y="54" width="17" height="4" rx="1" fill="#0f766e"></rect><rect x="15" y="62" width="23" height="5" rx="1" fill="#0f766e" opacity=".7"></rect><rect x="55" y="48" width="40" height="25" rx="4" fill="#ccfbf1"></rect><rect x="60" y="54" width="17" height="4" rx="1" fill="#0f766e"></rect><rect x="60" y="62" width="23" height="5" rx="1" fill="#0f766e" opacity=".7"></rect><rect x="100" y="48" width="40" height="25" rx="4" fill="#ccfbf1"></rect><rect x="105" y="54" width="17" height="4" rx="1" fill="#0f766e"></rect><rect x="105" y="62" width="23" height="5" rx="1" fill="#0f766e" opacity=".7"></rect><rect x="10" y="84" width="130" height="26" rx="4" fill="#e2e8f0"></rect><path d="M18 103 L37 99 L56 101 L76 88 L95 96 L113 86 L132 83" stroke="#0f766e" stroke-width="1.6" fill="none"></path></svg><p class="caption">3. Refined implementation</p></div></div><p class="caption">Illustrative reconstruction of the visual feedback workflow, not screenshots from the original presentation.</p></div>
+<p>Tools mentioned in the presentation include Puppeteer, browser
+screenshots, and iOS Simulator screenshots.</p>
+<p>Boris observes that allowing the agent to iterate two or three times
+often produces a much better result than the initial implementation.</p>
+<h3 id="general-mechanism">General mechanism</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>*</mo></msup><mo>≈</mo><mo>arg</mo><munder><mo>min</mo><mi>θ</mi></munder><mi>L</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>y</mi><mtext mathvariant="normal">target</mtext></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\theta^* \approx \arg\min_\theta L\bigl(f_\theta(x),y_{\text{target}}\bigr)</annotation></semantics></math></p>
+<p>Here,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+represents the implementation state,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>θ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f_\theta(x)</annotation></semantics></math>
+represents the observable output, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mtext mathvariant="normal">target</mtext></msub><annotation encoding="application/x-tex">y_{\text{target}}</annotation></semantics></math>
+represents the intended result.</p>
+<p>This is an analogy to optimization, not a claim that Claude Code
+explicitly performs gradient-based optimization over source code.</p>
+<p>The agent modifies the implementation, evaluates its observable
+output, and attempts to reduce the discrepancy between the current and
+desired result.</p>
+<h2 id="the-general-principle-give-the-agent-a-verifier">6.5 The general
+principle: give the agent a verifier</h2>
+<p>The importance of feedback loops extends far beyond frontend
+development.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Engineering domain</th>
+<th>Possible verification mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Backend services</td>
+<td>Unit tests and integration tests</td>
+</tr>
+<tr class="even">
+<td>Frontend development</td>
+<td>Screenshots and browser automation</td>
+</tr>
+<tr class="odd">
+<td>Mobile applications</td>
+<td>Simulator screenshots and UI tests</td>
+</tr>
+<tr class="even">
+<td>API development</td>
+<td>Contract tests and schema validation</td>
+</tr>
+<tr class="odd">
+<td>Data engineering</td>
+<td>Data quality checks</td>
+</tr>
+<tr class="even">
+<td>Machine learning</td>
+<td>Evaluation metrics and holdout datasets</td>
+</tr>
+<tr class="odd">
+<td>Quantitative research</td>
+<td>Backtests and statistical tests</td>
+</tr>
+<tr class="even">
+<td>Trading algorithms</td>
+<td>Execution replay and behavioral invariants</td>
+</tr>
+<tr class="odd">
+<td>Infrastructure</td>
+<td>Health checks and configuration validation</td>
+</tr>
+<tr class="even">
+<td>Performance engineering</td>
+<td>Benchmarks and profiling</td>
+</tr>
+</tbody>
+</table>
+</div><p>A coding agent without a verifier depends heavily on its own judgment
+of whether the generated code is correct.</p>
+<p>A coding agent with a verifier can obtain additional evidence.</p>
+<p>The critical distinction is between:</p>
+<p><strong>Self-reflection:</strong> The model thinks again about its
+own answer.</p>
+<p><strong>External verification:</strong> The model observes
+independent evidence about the correctness of its answer.</p>
+<p>External verification is generally stronger, provided that the
+verifier is itself reliable.</p>
+<h2 id="choosing-the-right-workflow">6.6 Choosing the right
+workflow</h2>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Appropriate workflow</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rename a variable</td>
+<td>Direct implementation</td>
+</tr>
+<tr class="even">
+<td>Explain existing behavior</td>
+<td>Codebase Q&amp;A</td>
+</tr>
+<tr class="odd">
+<td>Investigate a reproducible bug</td>
+<td>Explore → reproduce → fix → test</td>
+</tr>
+<tr class="even">
+<td>Add a substantial feature</td>
+<td>Explore → plan → approve → implement</td>
+</tr>
+<tr class="odd">
+<td>Redesign an architecture</td>
+<td>Research → compare alternatives → approve → incremental
+implementation</td>
+</tr>
+<tr class="even">
+<td>Implement a visual design</td>
+<td>Implement → screenshot → compare → iterate</td>
+</tr>
+<tr class="odd">
+<td>Optimize performance</td>
+<td>Establish baseline → modify → benchmark → compare</td>
+</tr>
+</tbody>
+</table>
+</div><p>The underlying message is that there is no single universally optimal
+agentic coding workflow. The appropriate workflow depends on
+uncertainty, complexity, risk, and the availability of objective
+feedback.</p>
+<hr>
+<h1 id="stage-four-teaching-claude-code-to-use-existing-tools">7. Stage
+Four: Teaching Claude Code to Use Existing Tools</h1>
+<h2 id="tools-as-extensions-of-agent-capability">7.1 Tools as extensions
+of agent capability</h2>
+<p>Claude Code becomes considerably more useful when connected to the
+tools engineers already use.</p>
+<p>Boris identifies two primary categories:</p>
+<ul>
+<li>Bash commands and command-line interfaces.</li>
+<li>Model Context Protocol (MCP) tools.</li>
+</ul>
+<p>The objective is not to replace a company’s engineering
+infrastructure. It is to make that infrastructure accessible to the
+agent.</p>
+<div class="figure">
+<div class="triple">
+<span>Git / GitHub</span><span>Internal CLI</span><span>Test
+framework</span>
+</div>
+<div class="flow">
+↕<span class="good"><strong>Claude Code</strong><br>Reasoning and
+orchestration</span>↕
+</div>
+<div class="triple">
+<span>Issue tracker</span><span>Browser tools</span><span>Logs /
+monitoring</span>
+</div>
+<p class="caption">
+The agent acts as a reasoning and orchestration layer over existing
+engineering tools.
+</p>
+</div>
+<h2 id="integrating-command-line-tools">7.2 Integrating command-line
+tools</h2>
+<p>Suppose a company has an internal CLI for running
+application-specific diagnostics.</p>
+<p>The developer can instruct Claude Code:</p>
+<pre class="text"><code>Use our internal diagnostic CLI to investigate this issue.
+
+Run the CLI with --help first to understand its supported
+commands and options.
+
+Use read-only diagnostic commands unless I explicitly
+authorize changes to system state.</code></pre>
+<p>The model can inspect the CLI’s help documentation, understand
+available parameters, and determine which commands are relevant.</p>
+<p>Boris uses a fictional CLI in the presentation to demonstrate this
+concept.</p>
+<p>If the tool is frequently used, its description can be added to
+<code>CLAUDE.md</code> so that the information is available in
+subsequent sessions.</p>
+<p>This produces a reusable pattern:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Existing CLI</mtext><mo>+</mo><mtext mathvariant="normal">Usage documentation</mtext><mo>+</mo><mtext mathvariant="normal">Agent reasoning</mtext><mo>=</mo><mtext mathvariant="normal">Agent-accessible capability</mtext></mrow><annotation encoding="application/x-tex">\text{Existing CLI}+\text{Usage documentation}+\text{Agent reasoning}=\text{Agent-accessible capability}</annotation></semantics></math></p>
+<p>The company may already have dozens of internal tools. Claude Code
+can potentially use them without requiring a new dedicated integration
+for every tool.</p>
+<h2 id="model-context-protocol-mcp">7.3 Model Context Protocol
+(MCP)</h2>
+<p>MCP is a standardized protocol for connecting AI applications to
+external tools and data sources.</p>
+<p>Rather than requiring every application to create a bespoke
+integration, MCP provides a common interface through which tools can
+expose their capabilities.</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>CLI integration</th>
+<th>MCP integration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Invocation</td>
+<td>Shell command</td>
+<td>Structured tool call</td>
+</tr>
+<tr class="even">
+<td>Discovery</td>
+<td>Help output and documentation</td>
+<td>Tool definitions and schemas</td>
+</tr>
+<tr class="odd">
+<td>Input</td>
+<td>Command-line arguments</td>
+<td>Structured parameters</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>Text or machine-readable output</td>
+<td>Structured or textual results</td>
+</tr>
+<tr class="odd">
+<td>Implementation effort</td>
+<td>Often low for existing tools</td>
+<td>Requires an MCP server or integration</td>
+</tr>
+<tr class="even">
+<td>Typical use</td>
+<td>Local development utilities</td>
+<td>External systems and reusable services</td>
+</tr>
+</tbody>
+</table>
+</div><p>Examples include GitHub integration, database access, browser
+automation, monitoring systems, internal documentation, and issue
+trackers.</p>
+<p>A major benefit is that the agent can combine these integrations in a
+single workflow.</p>
+<p>For example, it might retrieve an issue, inspect the relevant source
+code, run diagnostics, implement a fix, run tests, and prepare a pull
+request.</p>
+<h2 id="tool-discoverability-and-documentation">7.4 Tool discoverability
+and documentation</h2>
+<p>The quality of tool documentation directly affects agent
+reliability.</p>
+<p>A well-designed agent-accessible tool should have clear input
+parameters, predictable output, understandable errors, explicit side
+effects, stable behavior, and appropriate authorization boundaries.</p>
+<p>A poorly designed tool may force the model to infer undocumented
+behavior.</p>
+<p>For production engineering systems, it is particularly valuable to
+separate operations into categories such as:</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operation class</th>
+<th>Example</th>
+<th>Default approach</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read-only</td>
+<td>Inspect logs</td>
+<td>Generally permitted within authorized scope</td>
+</tr>
+<tr class="even">
+<td>Local mutation</td>
+<td>Edit source files</td>
+<td>Controlled approval</td>
+</tr>
+<tr class="odd">
+<td>Remote mutation</td>
+<td>Create pull request</td>
+<td>Explicitly scoped authorization</td>
+</tr>
+<tr class="even">
+<td>Sensitive operation</td>
+<td>Modify production configuration</td>
+<td>Human approval and audit</td>
+</tr>
+<tr class="odd">
+<td>Irreversible operation</td>
+<td>Delete production records</td>
+<td>Restricted or prohibited</td>
+</tr>
+</tbody>
+</table>
+</div><p>This classification is a supplementary engineering recommendation
+rather than a permission model specified verbatim in the
+presentation.</p>
+<hr>
+<h1 id="stage-five-context-engineering">8. Stage Five: Context
+Engineering</h1>
+<h2 id="why-context-matters">8.1 Why context matters</h2>
+<p>Boris explains that experienced software engineers possess a large
+amount of knowledge that is not necessarily written in the source
+code.</p>
+<p>This includes architectural history, business constraints, preferred
+coding conventions, known failure modes, internal tools, deployment
+practices, compatibility requirements, and reasons behind previous
+design decisions.</p>
+<p>An agent cannot automatically know all of this information.</p>
+<p>It must either discover the information during execution or receive
+it as context.</p>
+<p>A useful mental model is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Agent performance</mtext><mo>≈</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>T</mi><mo>,</mo><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Agent performance}\approx f(M,C,T,V)</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+represents model capability,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+represents context quality,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+represents tool capability, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+represents verification quality.</p>
+<p>This is a conceptual relationship, not an empirically fitted
+performance equation.</p>
+<p>Improving the model alone may not solve a problem caused by missing
+architectural context.</p>
+<h2 id="claude.md-persistent-project-instructions">8.2
+<code>CLAUDE.md</code>: Persistent project instructions</h2>
+<p><code>CLAUDE.md</code> is a specially recognized Markdown file used
+to provide persistent instructions and project knowledge to Claude
+Code.</p>
+<p>The simplest approach described by Boris is to create a
+<code>CLAUDE.md</code> file in the project root.</p>
+<p>This file is automatically included in the agent’s context when a
+session begins, according to the behavior described in the
+presentation.</p>
+<p>Typical contents include:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Build commands</td>
+<td>How to compile the project</td>
+</tr>
+<tr class="even">
+<td>Test commands</td>
+<td>How to execute relevant test suites</td>
+</tr>
+<tr class="odd">
+<td>Architecture</td>
+<td>Major components and responsibilities</td>
+</tr>
+<tr class="even">
+<td>Coding conventions</td>
+<td>Naming, formatting, and design patterns</td>
+</tr>
+<tr class="odd">
+<td>Important files</td>
+<td>Entry points and core modules</td>
+</tr>
+<tr class="even">
+<td>Internal tooling</td>
+<td>Available CLI tools and MCP servers</td>
+</tr>
+<tr class="odd">
+<td>Constraints</td>
+<td>Compatibility and operational requirements</td>
+</tr>
+<tr class="even">
+<td>Development workflow</td>
+<td>Review, testing, and change procedures</td>
+</tr>
+</tbody>
+</table>
+</div><p>This turns implicit organizational knowledge into explicit, reusable
+agent context.</p>
+<h2 id="an-example-claude.md">8.3 An example <code>CLAUDE.md</code></h2>
+<p>The following is a supplementary example for an enterprise software
+development project.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Project Overview</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>This repository contains an event-driven execution system.</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>The system separates business logic, state management,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>external connectivity, and operational monitoring.</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu"># Architecture</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>core/: Business logic and state transitions</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>adapters/: External system interfaces</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>risk/: Risk checks and validation</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>tests/: Unit and integration tests</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>docs/: Architecture and operational documentation</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="fu"># Engineering Principles</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Preserve backward compatibility unless explicitly approved.</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Avoid introducing unnecessary dependencies.</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Prefer small, reviewable changes.</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Do not duplicate business rules across modules.</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Identify the authoritative source of state before</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>  modifying state-management logic.</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="fu"># Development Commands</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>Use the repository's documented build and test commands.</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>Run the relevant regression tests before reporting that</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>an implementation is complete.</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a><span class="fu"># Complex Changes</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>For architectural or cross-module changes:</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Explore the existing implementation.</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Identify affected components and invariants.</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Propose alternatives.</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Present an implementation plan.</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>Wait for approval.</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>Implement and validate.</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a><span class="fu"># Restrictions</span></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Do not modify production configuration.</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Do not expose credentials or customer information.</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Do not weaken existing tests without justification.</span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Do not push changes without authorization.</span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a><span class="fu"># Reporting</span></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>When completing a task, summarize:</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Root cause or objective</span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Design decisions</span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Files changed</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Validation performed</span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Remaining risks</span></code></pre></div>
+<p>This example illustrates the structure of a useful project
+instruction file. It should be adapted to the actual repository rather
+than adopted blindly.</p>
+<h2 id="context-hierarchy">8.4 Context hierarchy</h2>
+<p>The presentation describes several levels at which persistent
+instructions can be maintained.</p>
+<div class="figure">
+<div class="nested">
+<strong>Enterprise-level context</strong>
+<p>
+Organization-wide policies, mandatory constraints, shared engineering
+standards.
+</p>
+<div class="nested">
+<strong>User-level context</strong>
+<p>
+Personal preferences and instructions applicable across repositories.
+</p>
+<div class="nested">
+<strong>Project-level context</strong>
+<p>
+Shared architecture, build commands, conventions, and project workflows.
+</p>
+<div class="nested">
+<strong>Directory-level context</strong>
+<p>
+Specialized instructions loaded when working on particular components.
+</p>
+</div>
+</div>
+</div>
+</div>
+<p class="caption">
+Conceptual scope hierarchy. This diagram describes scope and
+organization, not exact precedence or enforcement rules.
+</p>
+</div>
+<p>Examples of context locations described or implied in the
+presentation include:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Context</th>
+<th>Typical location</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Organization-managed instructions</td>
+<td>Managed enterprise configuration</td>
+</tr>
+<tr class="even">
+<td>User instructions</td>
+<td><code>~/.claude/CLAUDE.md</code></td>
+</tr>
+<tr class="odd">
+<td>Shared project instructions</td>
+<td><code>CLAUDE.md</code></td>
+</tr>
+<tr class="even">
+<td>Personal project instructions</td>
+<td><code>CLAUDE.local.md</code></td>
+</tr>
+<tr class="odd">
+<td>Component-specific instructions</td>
+<td>Nested <code>CLAUDE.md</code> files</td>
+</tr>
+</tbody>
+</table>
+</div><p>A representative repository could be organized as follows:</p>
+<pre class="text"><code>repository/
+├── CLAUDE.md
+├── CLAUDE.local.md
+├── .claude/
+│   ├── settings.json
+│   └── commands/
+├── .mcp.json
+├── execution/
+│   ├── CLAUDE.md
+│   ├── scheduling/
+│   └── routing/
+├── market_data/
+│   ├── CLAUDE.md
+│   └── adapters/
+├── risk/
+│   ├── CLAUDE.md
+│   └── validation/
+└── tests/</code></pre>
+<p>The project-level context describes the overall system.</p>
+<p>The nested context files describe constraints and implementation
+details relevant to individual components.</p>
+<p>A developer working exclusively on market data does not need every
+detailed instruction about execution scheduling to be injected into the
+initial context.</p>
+<h2 id="automatic-context-versus-on-demand-context">8.5 Automatic
+context versus on-demand context</h2>
+<p>Boris emphasizes that developers should consider whether information
+needs to be available in every session or only when relevant.</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Context type</th>
+<th>Loading strategy</th>
+<th>Appropriate content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Universal</td>
+<td>Always loaded</td>
+<td>Critical architecture and restrictions</td>
+</tr>
+<tr class="even">
+<td>Project-specific</td>
+<td>Loaded for repository</td>
+<td>Build and development conventions</td>
+</tr>
+<tr class="odd">
+<td>Component-specific</td>
+<td>Loaded when relevant</td>
+<td>Specialized business logic</td>
+</tr>
+<tr class="even">
+<td>Task-specific</td>
+<td>Explicitly referenced</td>
+<td>Requirements, design documents, incident logs</td>
+</tr>
+<tr class="odd">
+<td>Historical</td>
+<td>Retrieved during investigation</td>
+<td>Git history, old decisions, previous issues</td>
+</tr>
+</tbody>
+</table>
+</div><p>This is closely related to the broader discipline of context
+engineering.</p>
+<p>The objective is to provide the agent with enough relevant
+information to make good decisions without overwhelming its working
+context.</p>
+<h2 id="why-shorter-claude.md-files-can-be-better">8.6 Why shorter
+<code>CLAUDE.md</code> files can be better</h2>
+<p>Boris explicitly recommends keeping <code>CLAUDE.md</code> relatively
+short.</p>
+<p>An excessively long instruction file consumes context capacity on
+every session and may contain large amounts of irrelevant
+information.</p>
+<p>A conceptual context budget can be written as:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">available</mtext></msub><mo>=</mo><msub><mi>C</mi><mtext mathvariant="normal">window</mtext></msub><mo>−</mo><msub><mi>C</mi><mtext mathvariant="normal">instructions</mtext></msub><mo>−</mo><msub><mi>C</mi><mtext mathvariant="normal">history</mtext></msub><mo>−</mo><msub><mi>C</mi><mtext mathvariant="normal">tool outputs</mtext></msub></mrow><annotation encoding="application/x-tex">C_{\text{available}}=C_{\text{window}}-C_{\text{instructions}}-C_{\text{history}}-C_{\text{tool outputs}}</annotation></semantics></math></p>
+<p>This is a simplified accounting model. Actual systems may also
+reserve space for output, perform context compaction, and manage
+information dynamically.</p>
+<div id="context-simulator" class="figure">
+
+<strong>Interactive context budget simulator</strong><p class="caption">Illustrative token accounting, not an actual Claude Code session measurement.</p><div class="controls"><label for="window-size">Context window<select id="window-size"><option value="128">128K</option><option value="200" selected>200K</option><option value="1000">1000K</option></select></label><label for="instruction-size">Persistent instructions<output id="instruction-size-out">10K</output></label><input id="instruction-size" type="range" min="1" max="80" value="10" step="1" data-unit="K"><label for="history-size">Conversation history<output id="history-size-out">40K</output></label><input id="history-size" type="range" min="0" max="150" value="40" step="5" data-unit="K"><label for="tool-size">Source files and tool output<output id="tool-size-out">65K</output></label><input id="tool-size" type="range" min="0" max="200" value="65" step="5" data-unit="K"></div><div class="bar" style="height:24px" id="ctx-bar"><i style="width:5%;background:#d97706"></i><i style="width:20%;background:#64748b"></i><i style="width:32.5%"></i></div><p class="caption">🟧 Instructions · ▪ History · 🟩 Tool output · Remaining</p><div class="pair"><div>Context consumed<strong class="metric" id="ctx-consumed">57.5%</strong></div><div>Remaining capacity<strong class="metric" id="ctx-remaining">85K</strong></div></div><p id="ctx-warning" hidden>The illustrative context budget has been exceeded. Retrieval, summarization, or context compaction would be required.</p></div>
+<p>The practical rule is to place frequently needed, high-value
+information in persistent context and retrieve detailed information only
+when needed.</p>
+<h2 id="context-engineering-is-more-than-prompt-engineering">8.7 Context
+engineering is more than prompt engineering</h2>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Prompt engineering</th>
+<th>Context engineering</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Focuses on the wording of a request</td>
+<td>Focuses on the complete information environment</td>
+</tr>
+<tr class="even">
+<td>Usually task-specific</td>
+<td>Often persistent and reusable</td>
+</tr>
+<tr class="odd">
+<td>Optimizes instructions</td>
+<td>Optimizes information availability</td>
+</tr>
+<tr class="even">
+<td>Primarily human-authored prompts</td>
+<td>Includes files, tools, history, and retrieval</td>
+</tr>
+<tr class="odd">
+<td>Limited organizational reuse</td>
+<td>Supports team-wide knowledge distribution</td>
+</tr>
+</tbody>
+</table>
+</div><p>A good prompt cannot compensate indefinitely for a poor context
+architecture.</p>
+<p>For long-running engineering work, context engineering becomes a
+system-design problem.</p>
+<hr>
+<h1 id="custom-commands-and-reusable-engineering-workflows">9. Custom
+Commands and Reusable Engineering Workflows</h1>
+<h2 id="what-custom-slash-commands-accomplish">9.1 What custom slash
+commands accomplish</h2>
+<p>The presentation describes custom slash commands stored under
+directories such as <code>.claude/commands/</code>.</p>
+<p>These allow developers to turn frequently repeated prompts into
+reusable workflows.</p>
+<p>Rather than repeatedly writing a lengthy instruction, an engineer can
+invoke a command that contains the necessary procedure.</p>
+<p>Potential examples include:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Custom command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/review</code></td>
+<td>Perform structured code review</td>
+</tr>
+<tr class="even">
+<td><code>/investigate</code></td>
+<td>Investigate a bug without modifying files</td>
+</tr>
+<tr class="odd">
+<td><code>/test</code></td>
+<td>Run and analyze relevant tests</td>
+</tr>
+<tr class="even">
+<td><code>/summarize-pr</code></td>
+<td>Generate a pull request summary</td>
+</tr>
+<tr class="odd">
+<td><code>/weekly-report</code></td>
+<td>Summarize engineering activity</td>
+</tr>
+<tr class="even">
+<td><code>/label-issues</code></td>
+<td>Classify incoming GitHub issues</td>
+</tr>
+<tr class="odd">
+<td><code>/architecture-review</code></td>
+<td>Evaluate a proposed architectural change</td>
+</tr>
+</tbody>
+</table>
+</div><p>These names are illustrative custom commands, not necessarily
+built-in Claude Code commands.</p>
+<h2 id="example-reusable-investigation-command">9.2 Example: reusable
+investigation command</h2>
+<p>File: <code>.claude/commands/investigate.md</code></p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Investigate an Engineering Problem</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>Investigate the issue supplied by the user.</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Requirements</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Understand the reported behavior.</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Identify the relevant components.</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Trace the complete execution path.</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Examine state transitions and dependencies.</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>Review relevant Git history.</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>Identify existing test coverage.</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>Distinguish confirmed facts from hypotheses.</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="ss">8. </span>Propose possible root causes.</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="ss">9. </span>Recommend the next validation steps.</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## Restrictions</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>Do not modify implementation files.</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>Do not treat a plausible explanation as a confirmed</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>root cause without supporting evidence.</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="fu">## Output</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Executive summary</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Relevant architecture</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Evidence</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Root-cause hypotheses</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Validation plan</span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Relevant source file references</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Recommended next steps</span></code></pre></div>
+<p>Once configured, the team can reuse this workflow whenever a new
+engineering problem appears.</p>
+<h2 id="github-issue-classification-at-anthropic">9.3 GitHub issue
+classification at Anthropic</h2>
+<p>Boris provides a concrete example of how Anthropic uses this
+capability.</p>
+<p>The Claude Code repository has an issue-labeling workflow implemented
+as a reusable command and executed through GitHub Actions.</p>
+<p>Conceptually:</p>
+<div class="figure">
+<div class="flow">
+<span><strong>New GitHub issue</strong><br>Issue title, body, and
+metadata</span>↓<span><strong>GitHub Action triggers</strong><br>Invoke
+configured Claude workflow</span>↓<span><strong>Agent classifies
+issue</strong><br>Interpret content and repository
+taxonomy</span>↓<span><strong>Apply appropriate
+labels</strong><br>Update issue through authorized tools</span>
+</div>
+</div>
+<p>This example is significant because the agent is no longer only an
+interactive development assistant. It becomes part of the repository’s
+operational infrastructure.</p>
+<p>The same mechanism can support issue summarization, duplicate
+detection, pull request categorization, documentation checks, and
+incident classification.</p>
+<p>Automated classification should nevertheless have safeguards for
+ambiguous or sensitive cases.</p>
+<h2 id="explicitly-referencing-files">9.4 Explicitly referencing
+files</h2>
+<p>Claude Code also supports referencing files and directories using
+<code>@</code> mentions, as described in the presentation.</p>
+<p>For example:</p>
+<pre class="text"><code>Review @execution/scheduling/ and @docs/scheduling-design.md.
+
+Explain whether the implementation is consistent with
+the documented design.
+
+Identify discrepancies without modifying any files.</code></pre>
+<p>Explicit references are especially valuable when the developer
+already knows which information is relevant.</p>
+<p>They reduce unnecessary search and help the model focus on
+authoritative sources.</p>
+<hr>
+<h1 id="stage-six-team-level-configuration-and-knowledge-sharing">10.
+Stage Six: Team-Level Configuration and Knowledge Sharing</h1>
+<h2 id="the-organizational-network-effect">10.1 The organizational
+network effect</h2>
+<p>Boris argues that teams should configure Claude Code collaboratively
+rather than treating it as an entirely personal tool.</p>
+<p>When one engineer discovers an effective workflow, documents an
+internal command, or records an important architectural constraint, that
+knowledge can be shared with the entire team.</p>
+<p>This creates a network effect.</p>
+<div class="figure">
+<div class="pair">
+<span>Engineer A</span><span>Engineer B</span>
+</div>
+<div class="flow">
+↕<span class="good"><strong>Shared
+knowledge</strong><br>CLAUDE.md<br>Commands · MCP<br>Policies ·
+Workflows</span>↕
+</div>
+<div class="pair">
+<span>Engineer C</span><span>Engineer D</span>
+</div>
+<p class="caption">
+Each engineer contributes reusable improvements that can benefit every
+other engineer working in the repository.
+</p>
+</div>
+<p>The cost of improving the environment is incurred once, while the
+benefit can be realized repeatedly.</p>
+<p>A simple illustrative economic model is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mtext mathvariant="normal">net</mtext></msub><mo>=</mo><mi>N</mi><mo>×</mo><mi>F</mi><mo>×</mo><mi>S</mi><mo>−</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">B_{\text{net}}=N\times F\times S-C</annotation></semantics></math></p>
+<p>Where:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></td>
+<td>Number of engineers using the configuration</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></td>
+<td>Frequency of workflow use</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></td>
+<td>Time saved per execution</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></td>
+<td>Cost of creating and maintaining the configuration</td>
+</tr>
+</tbody>
+</table>
+</div><div id="productivity-calculator" class="figure">
+
+<strong>Shared workflow productivity calculator</strong><p class="caption">Illustrative weekly time savings from one reusable engineering workflow.</p><div class="controls"><label for="engineers">Engineers<output id="engineers-out">20</output></label><input id="engineers" type="range" min="1" max="100" value="20" step="1" data-unit=""><label for="frequency">Uses per engineer per week<output id="frequency-out">5</output></label><input id="frequency" type="range" min="1" max="30" value="5" step="1" data-unit=""><label for="minutes">Minutes saved per use<output id="minutes-out">10 min</output></label><input id="minutes" type="range" min="1" max="60" value="10" step="1" data-unit=" min"><label for="maintenance">Weekly maintenance cost<output id="maintenance-out">4 hours</output></label><input id="maintenance" type="range" min="0" max="30" value="4" step="1" data-unit=" hours"></div><div class="pair"><div>Gross weekly savings<strong class="metric" id="gross">16.7 h</strong></div><div>Net weekly savings<strong class="metric" id="net">12.7 h</strong></div></div><p class="caption">Assumes consistent usage and time savings. Excludes adoption costs, review overhead, and quality-related effects.</p></div>
+<p>The deeper point is that the productivity benefit of agentic
+engineering can compound at the organizational level when configurations
+are reusable.</p>
+<h2 id="shared-mcp-configurations">10.2 Shared MCP configurations</h2>
+<p>Boris describes how Anthropic’s application repository includes a
+shared Puppeteer MCP server configuration.</p>
+<p>This allows engineers to use browser automation and screenshot-based
+validation without individually configuring the integration from
+scratch.</p>
+<p>A shared MCP configuration file, typically represented as
+<code>.mcp.json</code>, makes the necessary tools discoverable to
+engineers working in the repository.</p>
+<p>The conceptual workflow is:</p>
+<pre class="text"><code>Repository contains shared MCP configuration
+                  ↓
+Engineer starts Claude Code
+                  ↓
+Configured integrations are discovered
+                  ↓
+Engineer approves appropriate integrations
+                  ↓
+Agent can use the team's standard tools</code></pre>
+<p>This ensures that the capabilities of the agent are more consistent
+across team members.</p>
+<p>Credentials and authentication secrets should not be committed to the
+shared configuration file.</p>
+<h2 id="configuration-scope">10.3 Configuration scope</h2>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Configuration category</th>
+<th>Personal</th>
+<th>Project</th>
+<th>Enterprise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Coding preferences</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Where appropriate</td>
+</tr>
+<tr class="even">
+<td>Architecture knowledge</td>
+<td>Sometimes</td>
+<td>Yes</td>
+<td>Shared standards</td>
+</tr>
+<tr class="odd">
+<td>Custom workflows</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Standardized processes</td>
+</tr>
+<tr class="even">
+<td>Tool permissions</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Centrally managed</td>
+</tr>
+<tr class="odd">
+<td>MCP integrations</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Managed where supported</td>
+</tr>
+<tr class="even">
+<td>Security requirements</td>
+<td>Supplemental</td>
+<td>Supplemental</td>
+<td>Mandatory policy</td>
+</tr>
+</tbody>
+</table>
+</div><p>The choice depends on who needs the configuration and how strongly it
+must be enforced.</p>
+<p>Boris recommends beginning with shared project-level configuration
+rather than attempting to design an exhaustive enterprise configuration
+system immediately.</p>
+<h2 id="agent-configuration-should-be-treated-as-software">10.4 Agent
+configuration should be treated as software</h2>
+<p>A supplementary conclusion is that agent configuration deserves the
+same engineering discipline as application configuration.</p>
+<p>Changes to shared instructions can affect the behavior of every agent
+working in the repository.</p>
+<p>Consequently, teams should review these changes, maintain them in
+version control, establish ownership, remove obsolete instructions, and
+periodically evaluate whether the configuration is producing the
+intended behavior.</p>
+<p>A poorly maintained <code>CLAUDE.md</code> file can become another
+source of technical debt.</p>
+<hr>
+<h1 id="permissions-security-and-human-oversight">11. Permissions,
+Security, and Human Oversight</h1>
+<h2 id="the-fundamental-permission-dilemma">11.1 The fundamental
+permission dilemma</h2>
+<p>During the Q&amp;A, Boris identifies safe Bash command execution as
+one of the most difficult implementation challenges in Claude Code.</p>
+<p>Shell commands are extremely powerful. They can read information,
+modify files, launch processes, access networks, change system state,
+and potentially delete data.</p>
+<p>However, asking the developer to approve every command creates
+substantial friction.</p>
+<p>The design problem is therefore:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">Maximize useful autonomy</mtext><annotation encoding="application/x-tex">\text{Maximize useful autonomy}</annotation></semantics></math></p>
+<p>Subject to:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Risk exposure</mtext><mo>≤</mo><mtext mathvariant="normal">acceptable limit</mtext></mrow><annotation encoding="application/x-tex">\text{Risk exposure}\leq\text{acceptable limit}</annotation></semantics></math></p>
+<p>The challenge is particularly difficult because developers operate in
+heterogeneous environments, and not everyone runs their coding agents
+inside isolated containers.</p>
+<h2 id="tiered-permission-model">11.2 Tiered permission model</h2>
+<p>Boris describes a combination of read-only command detection, static
+analysis of command combinations, and configurable allowlists and
+blocklists.</p>
+<p>These mechanisms attempt to distinguish low-risk actions from
+operations that require additional approval.</p>
+<div class="figure">
+<div class="flow">
+<span>Proposed tool action</span>↓<span><strong>Evaluate permission
+policy</strong><br>Action · command · scope · rules</span>↓
+</div>
+<div class="triple">
+<span class="good">Allowed<br>Execute</span><span class="decision">Uncertain<br>Ask for approval</span><span class="bad">Denied<br>Block</span>
+</div>
+<div class="flow">
+↓<span>Observe result and maintain audit trail</span>
+</div>
+<p class="caption">
+Conceptual permission architecture. Exact Claude Code evaluation rules
+are implementation-dependent.
+</p>
+</div>
+<h2 id="enterprise-level-permissions">11.3 Enterprise-level
+permissions</h2>
+<p>Organization-managed settings can establish consistent authorization
+policies.</p>
+<p>Boris gives two examples.</p>
+<p>The first is allowing a commonly used test command across the
+organization so that engineers do not need to approve it every time.</p>
+<p>The second is blocking access to a particular URL so that employees
+cannot override the restriction through their personal
+configuration.</p>
+<p>These policies can improve both productivity and safety.</p>
+<h2 id="prompt-instructions-are-not-security-boundaries">11.4 Prompt
+instructions are not security boundaries</h2>
+<p>This distinction is essential for enterprise development.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Mechanism</th>
+<th>Nature</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CLAUDE.md</code> instruction</td>
+<td>Behavioral guidance</td>
+</tr>
+<tr class="even">
+<td>Prompt restriction</td>
+<td>Behavioral guidance</td>
+</tr>
+<tr class="odd">
+<td>Permission rule</td>
+<td>Tool-level control</td>
+</tr>
+<tr class="even">
+<td>Filesystem permissions</td>
+<td>Operating system enforcement</td>
+</tr>
+<tr class="odd">
+<td>Network restriction</td>
+<td>Infrastructure enforcement</td>
+</tr>
+<tr class="even">
+<td>Credential scope</td>
+<td>Authorization enforcement</td>
+</tr>
+<tr class="odd">
+<td>Container or VM isolation</td>
+<td>Environmental boundary</td>
+</tr>
+</tbody>
+</table>
+</div><p>Telling an agent not to access production is useful, but it is not
+equivalent to removing production credentials or preventing network
+access.</p>
+<p>Similarly, a rule in <code>CLAUDE.md</code> should not be treated as
+a substitute for access control.</p>
+<h2 id="risks-of-allowlisting-commands">11.5 Risks of allowlisting
+commands</h2>
+<p>A command that appears harmless may have indirect side effects.</p>
+<p>For example, a test runner may execute initialization scripts, access
+databases, use network connections, or invoke arbitrary repository
+code.</p>
+<p>This means that static command analysis alone cannot guarantee
+safety.</p>
+<p>For high-risk enterprise environments, additional controls may
+include sandboxing, restricted credentials, network egress restrictions,
+isolated test environments, audit logs, protected branches, and
+mandatory human review.</p>
+<p>These are supplementary recommendations extending the security
+discussion in the presentation.</p>
+<h2 id="approval-fatigue">11.6 Approval fatigue</h2>
+<p>Excessive manual approvals can create a psychological and operational
+problem.</p>
+<p>When developers are repeatedly asked to approve harmless commands,
+they may eventually approve requests without examining them
+carefully.</p>
+<p>This is known as approval fatigue.</p>
+<p>An effective permission architecture should minimize low-value
+approval requests while preserving meaningful scrutiny of sensitive
+operations.</p>
+<p>The goal is not maximum restriction or maximum autonomy. It is
+<strong>risk-calibrated autonomy</strong>.</p>
+<hr>
+<h1 id="productivity-techniques-and-terminal-interaction">12.
+Productivity Techniques and Terminal Interaction</h1>
+<p>Boris dedicates part of the presentation to practical keyboard
+shortcuts and interaction techniques.</p>
+<p>Because Claude Code operates in a terminal, some important features
+may be less discoverable than equivalent graphical controls.</p>
+<p>The following table reflects the interface demonstrated in the
+presentation. Keyboard bindings, memory commands, and permission modes
+are particularly version-sensitive.</p>
+<h2 id="keyboard-shortcuts-and-special-syntax">12.1 Keyboard shortcuts
+and special syntax</h2>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Shortcut</th>
+<th>Function described in the talk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Shift + Enter</code></td>
+<td>Insert a newline after terminal configuration</td>
+</tr>
+<tr class="even">
+<td><code>Shift + Tab</code></td>
+<td>Switch to automatic edit acceptance or cycle permission modes</td>
+</tr>
+<tr class="odd">
+<td><code>#</code></td>
+<td>Add persistent memory instructions in the demonstrated version</td>
+</tr>
+<tr class="even">
+<td><code>!</code></td>
+<td>Execute a Bash command directly</td>
+</tr>
+<tr class="odd">
+<td><code>@</code></td>
+<td>Reference files or directories</td>
+</tr>
+<tr class="even">
+<td><code>Esc</code></td>
+<td>Interrupt the current operation</td>
+</tr>
+<tr class="odd">
+<td><code>Esc</code> twice</td>
+<td>Navigate backward in conversation history</td>
+</tr>
+<tr class="even">
+<td><code>Ctrl + R</code></td>
+<td>Expand tool output in the demonstrated version</td>
+</tr>
+<tr class="odd">
+<td><code>/memory</code></td>
+<td>Inspect or edit memory files</td>
+</tr>
+<tr class="even">
+<td><code>claude --resume</code></td>
+<td>Resume a previous session</td>
+</tr>
+<tr class="odd">
+<td><code>claude --continue</code></td>
+<td>Continue a recent session</td>
+</tr>
+</tbody>
+</table>
+</div><p>For current command behavior, use the installed version’s help system
+or consult the official documentation.</p>
+<h2 id="automatic-edit-acceptance">12.2 Automatic edit acceptance</h2>
+<p>Boris uses automatic edit acceptance when he is confident that Claude
+Code is following the correct direction.</p>
+<p>For example, when the agent is writing unit tests and iterating on
+failures, manually approving every small file modification may be
+unnecessary.</p>
+<p>However, automatically accepting edits is different from
+automatically authorizing arbitrary shell commands.</p>
+<p>A developer may permit the agent to modify local source files while
+continuing to require approval for potentially sensitive command
+execution.</p>
+<h3 id="when-automatic-editing-is-appropriate">When automatic editing is
+appropriate</h3>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Consideration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Writing isolated unit tests</td>
+<td>Usually easier to supervise</td>
+</tr>
+<tr class="even">
+<td>Implementing an approved plan</td>
+<td>Appropriate within agreed boundaries</td>
+</tr>
+<tr class="odd">
+<td>Refactoring a small component</td>
+<td>Reasonable with adequate test coverage</td>
+</tr>
+<tr class="even">
+<td>Modifying core business logic</td>
+<td>Requires stronger validation</td>
+</tr>
+<tr class="odd">
+<td>Editing production configuration</td>
+<td>Higher-risk operation</td>
+</tr>
+<tr class="even">
+<td>Changing security or risk controls</td>
+<td>Explicit review and authorization</td>
+</tr>
+</tbody>
+</table>
+</div><p>Automatic editing should be supported by version control, so that
+changes remain inspectable and reversible.</p>
+<h2 id="using-bash-mode-to-inject-observations">12.3 Using Bash mode to
+inject observations</h2>
+<p>The exclamation mark allows the developer to run a command directly
+within the Claude Code interaction.</p>
+<p>Example:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">!git</span> status</span></code></pre></div>
+<p>The command and its output can become part of the agent’s
+context.</p>
+<p>This creates a useful form of human-agent collaboration.</p>
+<p>The human may know exactly which diagnostic command should be
+executed, while the agent is better suited to interpreting a large
+amount of output.</p>
+<p>For example:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">!git</span> diff <span class="at">--stat</span></span></code></pre></div>
+<p>The developer can then ask:</p>
+<pre class="text"><code>Review the changes shown above and identify which components
+require regression testing.</code></pre>
+<p>The human provides a deterministic observation. The model provides
+interpretation and subsequent investigation.</p>
+<h2 id="interrupting-and-redirecting-the-agent">12.4 Interrupting and
+redirecting the agent</h2>
+<p>Boris emphasizes that developers should feel comfortable interrupting
+Claude Code.</p>
+<p>If the agent is implementing an incorrect approach, there is no need
+to wait for it to finish.</p>
+<p>For example:</p>
+<pre class="text"><code>Stop.
+
+The proposed change correctly addresses the state transition,
+but the remaining quantity must still be calculated from
+the authoritative cumulative execution state.
+
+Preserve the other parts of the proposed implementation.
+Revise only this calculation.</code></pre>
+<p>This is more efficient than allowing the agent to complete an
+incorrect implementation and subsequently requesting a substantial
+rewrite.</p>
+<p>An interruption does not necessarily roll back completed changes or
+external side effects. Developers should inspect the working tree and
+any operations already performed before continuing.</p>
+<h2 id="session-continuation">12.5 Session continuation</h2>
+<p>The ability to resume sessions supports long-running engineering
+work.</p>
+<p>A typical workflow might involve investigating an issue in the
+morning, pausing for meetings, and resuming implementation later in the
+day.</p>
+<p>However, resuming a conversation does not guarantee that the
+repository, dependencies, or external environment remain unchanged.</p>
+<p>For long-running tasks, the agent should revalidate important
+environmental assumptions after resumption.</p>
+<p>Persistent progress files are also useful for recording decisions
+that should survive conversation compaction or agent replacement.</p>
+<hr>
+<h1 id="stage-seven-claude-code-sdk-and-programmatic-automation">13.
+Stage Seven: Claude Code SDK and Programmatic Automation</h1>
+<h2 id="from-interactive-assistant-to-programmable-component">13.1 From
+interactive assistant to programmable component</h2>
+<p>One of the most important advanced topics in the presentation is
+using Claude Code programmatically.</p>
+<p>Boris describes the <code>-p</code> flag, which allows prompts to be
+passed to Claude Code through the command line.</p>
+<p>This enables developers to embed agent capabilities into shell
+scripts, CI/CD pipelines, incident response workflows, GitHub Actions,
+and other automated systems.</p>
+<p>At the time of the presentation, Boris refers to this capability as
+the Claude Code SDK. The precise SDK packaging, branding, and API
+surface may evolve, but the architectural principle remains
+relevant.</p>
+<h2 id="non-interactive-execution">13.2 Non-interactive execution</h2>
+<p>A representative invocation is:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">-p</span> <span class="st">"Explain the architecture of this repository"</span></span></code></pre></div>
+<p>For machine-readable output, the presentation discusses JSON and
+streaming JSON formats.</p>
+<p>Illustrative examples:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">-p</span> <span class="dt">\</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Analyze the current Git changes"</span> <span class="dt">\</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-format</span> json</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">-p</span> <span class="dt">\</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Investigate this engineering issue"</span> <span class="dt">\</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-format</span> stream-json</span></code></pre></div>
+<p>The exact supported options should be checked against the installed
+version.</p>
+<p>The essential difference is that the agent can now be invoked by
+software rather than exclusively by a human interacting with a
+terminal.</p>
+<h2 id="claude-code-as-an-intelligent-unix-utility">13.3 Claude Code as
+an intelligent Unix utility</h2>
+<p>Boris describes a particularly interesting way of thinking about
+Claude Code:</p>
+<p><strong>A highly intelligent Unix utility.</strong></p>
+<p>Traditional Unix utilities perform relatively narrow, deterministic
+operations.</p>
+<p>For example:</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Utility</th>
+<th>Primary function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>grep</code></td>
+<td>Search text</td>
+</tr>
+<tr class="even">
+<td><code>sort</code></td>
+<td>Sort records</td>
+</tr>
+<tr class="odd">
+<td><code>awk</code></td>
+<td>Process structured text</td>
+</tr>
+<tr class="even">
+<td><code>jq</code></td>
+<td>Manipulate JSON</td>
+</tr>
+<tr class="odd">
+<td><code>git</code></td>
+<td>Inspect and manage source control</td>
+</tr>
+<tr class="even">
+<td>Claude Code</td>
+<td>Interpret, reason about, and act on complex information</td>
+</tr>
+</tbody>
+</table>
+</div><p>The Unix philosophy encourages combining tools through pipes.</p>
+<p>Claude Code can participate in this composition.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status <span class="at">--short</span> <span class="kw">|</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">claude</span> <span class="at">-p</span> <span class="st">"Summarize the current working tree"</span></span></code></pre></div>
+<p>Or:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="kw">|</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">claude</span> <span class="at">-p</span> <span class="dt">\</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Review this change and identify potential regressions"</span> <span class="dt">\</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--output-format</span> json</span></code></pre></div>
+<p>A downstream process can then parse the structured output.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="kw">|</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">claude</span> <span class="at">-p</span> <span class="dt">\</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Review this change"</span> <span class="dt">\</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--output-format</span> json <span class="kw">|</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="ex">jq</span> .</span></code></pre></div>
+<p>These examples illustrate the compositional mechanism without
+assuming a particular version-specific JSON response schema.</p>
+<h2 id="intelligent-data-processing-pipelines">13.4 Intelligent
+data-processing pipelines</h2>
+<div class="figure">
+<div class="triple">
+<span>Git diff</span><span>Error logs</span><span>Issue data</span>
+</div>
+<div class="flow">
+↓<span><strong>Data preparation</strong><br>Filter · aggregate ·
+redact</span>↓<span class="good"><strong>Agentic
+reasoning</strong><br>Interpret · investigate ·
+classify</span>↓<span>Validated structured output</span>↓
+</div>
+<div class="triple">
+<span>Reports</span><span>CI checks</span><span>Human review</span>
+</div>
+</div>
+<p>The presentation mentions several possible data sources, including
+Git, Google Cloud Storage logs, and the Sentry CLI.</p>
+<p>The general pattern is to collect information from an existing
+system, pass relevant information to the agent, request a reasoning
+task, and process the result programmatically.</p>
+<h2 id="deterministic-processing-versus-agentic-reasoning">13.5
+Deterministic processing versus agentic reasoning</h2>
+<p>A robust system should not delegate every operation to an LLM.</p>
+<p>Deterministic software remains preferable when the required
+transformation can be implemented precisely.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Preferred approach</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parse known JSON schema</td>
+<td>Deterministic parser</td>
+</tr>
+<tr class="even">
+<td>Calculate numerical metrics</td>
+<td>Conventional code</td>
+</tr>
+<tr class="odd">
+<td>Filter records by date</td>
+<td>SQL or deterministic code</td>
+</tr>
+<tr class="even">
+<td>Identify semantic similarities</td>
+<td>Model-assisted reasoning</td>
+</tr>
+<tr class="odd">
+<td>Explain unusual error patterns</td>
+<td>Agentic analysis</td>
+</tr>
+<tr class="even">
+<td>Investigate multiple possible root causes</td>
+<td>Agentic reasoning</td>
+</tr>
+<tr class="odd">
+<td>Enforce output schema</td>
+<td>Deterministic validation</td>
+</tr>
+<tr class="even">
+<td>Authorize production actions</td>
+<td>Explicit policy and human approval</td>
+</tr>
+</tbody>
+</table>
+</div><p>A strong architecture combines deterministic components with agentic
+reasoning rather than replacing all software with prompts.</p>
+<h2 id="example-automated-incident-analysis">13.6 Example: automated
+incident analysis</h2>
+<p>An engineering pipeline could collect application logs, remove
+sensitive fields, identify relevant error intervals, and pass summarized
+observations to Claude Code.</p>
+<p>The agent could then investigate potential root causes and return a
+structured report.</p>
+<p>Example output contract:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"incident_summary"</span><span class="fu">:</span> <span class="st">""</span><span class="fu">,</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"confirmed_observations"</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"root_cause_hypotheses"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"hypothesis"</span><span class="fu">:</span> <span class="st">""</span><span class="fu">,</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"supporting_evidence"</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"contradictory_evidence"</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"required_validation"</span><span class="fu">:</span> <span class="ot">[]</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"recommended_next_steps"</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"affected_components"</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"unresolved_questions"</span><span class="fu">:</span> <span class="ot">[]</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>This is an illustrative schema, not a built-in Claude Code response
+format.</p>
+<p>The downstream system should validate that the returned data conforms
+to the required schema. It should not assume that requesting JSON
+automatically guarantees valid or factually correct structured
+output.</p>
+<h2 id="using-agents-in-cicd">13.7 Using agents in CI/CD</h2>
+<p>Potential applications include pull request analysis, test failure
+investigation, documentation consistency checks, issue triage, release
+note generation, and architectural dependency analysis.</p>
+<p>A sensible initial deployment pattern is to make agent output
+advisory rather than authoritative.</p>
+<p>For example, the agent reviews a pull request and produces a report,
+but cannot automatically merge the pull request or approve its own
+changes.</p>
+<p>As reliability becomes better understood, selected low-risk actions
+may be automated under explicit controls.</p>
+<hr>
+<h1 id="stage-eight-parallel-agentic-development">14. Stage Eight:
+Parallel Agentic Development</h1>
+<h2 id="observed-behavior-among-anthropic-power-users">14.1 Observed
+behavior among Anthropic power users</h2>
+<p>Boris explains that his own workflow generally involves a relatively
+small number of Claude Code sessions.</p>
+<p>However, advanced users at Anthropic often operate multiple agents
+concurrently.</p>
+<p>They use multiple terminal sessions, remote SSH sessions, tmux,
+multiple repository checkouts, and Git worktrees.</p>
+<p>The objective is to increase engineering throughput by parallelizing
+independent tasks.</p>
+<h2 id="sequential-versus-parallel-development">14.2 Sequential versus
+parallel development</h2>
+<div id="parallel-simulator" class="figure">
+
+<strong>Parallel agent execution simulator</strong><p class="caption">Assumes independent tasks, equal execution duration, and serial human review.</p><div class="controls"><label for="task-count">Number of tasks<select id="task-count"><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option></select></label><label for="worker-count">Concurrent agents<select id="worker-count"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option></select></label><label for="task-hours">Execution time per task<output id="task-hours-out">60 min</output></label><input id="task-hours" type="range" min="15" max="120" value="60" step="15" data-unit=" min"><label for="review-time">Human review per task<output id="review-time-out">20 min</output></label><input id="review-time" type="range" min="0" max="60" value="20" step="5" data-unit=" min"></div><div id="timelines"><p>Sequential: 320 min</p><p>Parallel: 140 min</p></div><p class="caption">■ Agent work · <span style="color:#a06410">■ Human review</span></p><div class="pair"><div>Estimated time saved<strong class="metric" id="time-saved">180 min</strong></div><div>Effective speedup<strong class="metric" id="speedup">2.29×</strong></div></div></div>
+<p>Parallel agents can dramatically reduce elapsed execution time for
+independent work.</p>
+<p>However, they do not necessarily reduce human review time.</p>
+<p>This creates a potential bottleneck: implementation capacity
+increases faster than validation and review capacity.</p>
+<h2 id="git-worktrees">14.3 Git worktrees</h2>
+<p>Git worktrees allow developers to maintain multiple working
+directories associated with the same repository.</p>
+<p>Instead of having several agents modify the same working directory,
+each agent can work on a separate branch in an isolated directory.</p>
+<div class="figure">
+<div class="flow">
+<span><strong>Git repository</strong><br>Common history</span>↓
+</div>
+<div class="triple">
+<span>Worktree A<br>feature/A<br>↓<br>Agent A</span><span>Worktree
+B<br>feature/B<br>↓<br>Agent B</span><span>Worktree
+C<br>feature/C<br>↓<br>Agent C</span>
+</div>
+<div class="flow">
+↓<span>Review and integration</span>
+</div>
+</div>
+<p>Illustrative setup:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> worktree add ../project-feature-a <span class="dt">\</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-b</span> feature/agent-a</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> worktree add ../project-feature-b <span class="dt">\</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-b</span> feature/agent-b</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> worktree add ../project-feature-c <span class="dt">\</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-b</span> feature/agent-c</span></code></pre></div>
+<p>Each agent then starts within its respective working directory.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../project-feature-a</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span></span></code></pre></div>
+<p>This reduces direct interference between agents’ file
+modifications.</p>
+<p>It does not create a security sandbox. Agents may still have access
+to shared resources, credentials, processes, and external systems.</p>
+<h2 id="when-parallelization-is-effective">14.4 When parallelization is
+effective</h2>
+<p>Parallel execution is particularly effective when work can be
+decomposed into relatively independent tasks.</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task combination</th>
+<th>Parallelization suitability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Independent bug fixes</td>
+<td>High</td>
+</tr>
+<tr class="even">
+<td>Documentation and unit test development</td>
+<td>High</td>
+</tr>
+<tr class="odd">
+<td>Separate component implementations</td>
+<td>Potentially high</td>
+</tr>
+<tr class="even">
+<td>Alternative design investigations</td>
+<td>High</td>
+</tr>
+<tr class="odd">
+<td>Two agents modifying the same function</td>
+<td>Low</td>
+</tr>
+<tr class="even">
+<td>Sequential database migrations</td>
+<td>Low without careful coordination</td>
+</tr>
+<tr class="odd">
+<td>Changes with shared architectural dependencies</td>
+<td>Requires coordination</td>
+</tr>
+</tbody>
+</table>
+</div><p>The ideal speedup from parallelization is constrained by the
+sequential portion of the workflow.</p>
+<p>Amdahl’s Law provides a useful conceptual model:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mi>p</mi><mi>N</mi></mfrac></mrow></mfrac></mrow><annotation encoding="application/x-tex">S(N)=\frac{1}{(1-p)+\frac{p}{N}}</annotation></semantics></math></p>
+<p>Where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+is the parallelizable fraction and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+is the number of concurrent workers.</p>
+<p>For example, if 80% of a workflow can be parallelized, its
+theoretical maximum speedup is five times, even with an unlimited number
+of workers.</p>
+<div id="amdahl-chart" class="figure">
+
+<svg class="chart" viewbox="0 0 560 300" role="img" aria-label="Amdahl law speedup chart"><path d="M48 245 H518" stroke="#dce5e9"></path><text x="40" y="249" text-anchor="end" font-size="11">0×</text><path d="M48 211 H518" stroke="#dce5e9"></path><text x="40" y="215" text-anchor="end" font-size="11">2×</text><path d="M48 177 H518" stroke="#dce5e9"></path><text x="40" y="181" text-anchor="end" font-size="11">4×</text><path d="M48 143 H518" stroke="#dce5e9"></path><text x="40" y="147" text-anchor="end" font-size="11">6×</text><path d="M48 109 H518" stroke="#dce5e9"></path><text x="40" y="113" text-anchor="end" font-size="11">8×</text><path d="M48 75 H518" stroke="#dce5e9"></path><text x="40" y="79" text-anchor="end" font-size="11">10×</text><path d="M48 41 H518" stroke="#dce5e9"></path><text x="40" y="45" text-anchor="end" font-size="11">12×</text><text x="48" y="263" font-size="10" text-anchor="middle">1</text><text x="63" y="263" font-size="10" text-anchor="middle">2</text><text x="93" y="263" font-size="10" text-anchor="middle">4</text><text x="153" y="263" font-size="10" text-anchor="middle">8</text><text x="273" y="263" font-size="10" text-anchor="middle">16</text><text x="513" y="263" font-size="10" text-anchor="middle">32</text><text x="282" y="287" font-size="12" text-anchor="middle">Number of concurrent agents</text><polyline fill="none" stroke="#087f78" stroke-width="2.4" points="48,228 63,212.7 93,185.84 153,144.19 273,89.62 513,31.649999999999977"></polyline><circle cx="48" cy="228" r="3" fill="#087f78"><title>1 agents: 1×</title></circle><circle cx="63" cy="212.7" r="3" fill="#087f78"><title>2 agents: 1.9×</title></circle><circle cx="93" cy="185.84" r="3" fill="#087f78"><title>4 agents: 3.48×</title></circle><circle cx="153" cy="144.19" r="3" fill="#087f78"><title>8 agents: 5.93×</title></circle><circle cx="273" cy="89.62" r="3" fill="#087f78"><title>16 agents: 9.14×</title></circle><circle cx="513" cy="31.649999999999977" r="3" fill="#087f78"><title>32 agents: 12.55×</title></circle><polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="48,228 63,216.61 93,202.5 153,188.39 273,177 513,169.51999999999998"></polyline><circle cx="48" cy="228" r="3" fill="#2563eb"><title>1 agents: 1×</title></circle><circle cx="63" cy="216.61" r="3" fill="#2563eb"><title>2 agents: 1.67×</title></circle><circle cx="93" cy="202.5" r="3" fill="#2563eb"><title>4 agents: 2.5×</title></circle><circle cx="153" cy="188.39" r="3" fill="#2563eb"><title>8 agents: 3.33×</title></circle><circle cx="273" cy="177" r="3" fill="#2563eb"><title>16 agents: 4×</title></circle><circle cx="513" cy="169.51999999999998" r="3" fill="#2563eb"><title>32 agents: 4.44×</title></circle><polyline fill="none" stroke="#9b6b28" stroke-width="2.4" points="48,228 63,222.39 93,217.8 153,214.74 273,213.04 513,212.02"></polyline><circle cx="48" cy="228" r="3" fill="#9b6b28"><title>1 agents: 1×</title></circle><circle cx="63" cy="222.39" r="3" fill="#9b6b28"><title>2 agents: 1.33×</title></circle><circle cx="93" cy="217.8" r="3" fill="#9b6b28"><title>4 agents: 1.6×</title></circle><circle cx="153" cy="214.74" r="3" fill="#9b6b28"><title>8 agents: 1.78×</title></circle><circle cx="273" cy="213.04" r="3" fill="#9b6b28"><title>16 agents: 1.88×</title></circle><circle cx="513" cy="212.02" r="3" fill="#9b6b28"><title>32 agents: 1.94×</title></circle></svg><p class="caption"><span style="color:#087f78">● 95% parallelizable</span> · <span style="color:#2563eb">● 80% parallelizable</span> · <span style="color:#9b6b28">● 50% parallelizable</span></p></div>
+<p>Theoretical speedup under Amdahl’s Law. Real agentic workflows may
+incur additional coordination, integration, and review costs.</p>
+<h2 id="parallelization-introduces-new-management-problems">14.5
+Parallelization introduces new management problems</h2>
+<p>Increasing the number of coding agents introduces additional
+challenges.</p>
+<p>Agents may make incompatible assumptions, modify related interfaces,
+duplicate work, create conflicting branches, and generate more code than
+humans can effectively review.</p>
+<p>An organization that increases agent implementation capacity without
+improving its review and integration processes may simply move the
+bottleneck downstream.</p>
+<p>The problem changes from:</p>
+<blockquote>
+<p>How quickly can engineers implement features?</p>
+</blockquote>
+<p>To:</p>
+<blockquote>
+<p>How quickly can the organization validate, review, integrate, and
+safely deliver independently generated changes?</p>
+</blockquote>
+<p>This is an important connection between agentic engineering and
+engineering management.</p>
+<hr>
+<h1 id="important-insights-from-the-qa">15. Important Insights from the
+Q&amp;A</h1>
+<h2 id="what-was-the-hardest-part-of-building-claude-code">15.1 What was
+the hardest part of building Claude Code?</h2>
+<p><strong>Question:</strong> What was the most difficult implementation
+challenge?</p>
+<p><strong>Boris’s answer:</strong> Safely allowing the model to execute
+Bash commands while minimizing unnecessary approval friction.</p>
+<p>The difficulty arises from the combination of shell command
+flexibility, unpredictable side effects, different developer
+environments, and the need to maintain productivity.</p>
+<p>The solution described includes static command analysis, read-only
+command recognition, and tiered permission configurations.</p>
+<p><strong>Learning point:</strong> Agent safety is not merely a
+model-alignment problem. It is also a systems engineering problem
+involving runtime permissions, environment design, and
+authorization.</p>
+<h2 id="is-claude-code-multimodal">15.2 Is Claude Code multimodal?</h2>
+<p><strong>Question:</strong> How can Claude Code process images if it
+runs in a terminal?</p>
+<p><strong>Boris’s answer:</strong> Claude Code supports images through
+drag-and-drop, local file paths, and clipboard-based input.</p>
+<p>This allows developers to provide screenshots, design mockups, and
+other visual artifacts.</p>
+<p>The terminal interface does not imply that the underlying model is
+text-only.</p>
+<p><strong>Learning point:</strong> Multimodal inputs expand the range
+of tasks that can be described and verified without requiring developers
+to translate all visual information into text.</p>
+<h2 id="why-build-a-cli-instead-of-an-ide">15.3 Why build a CLI instead
+of an IDE?</h2>
+<p><strong>Question:</strong> Why did Anthropic choose a command-line
+tool rather than an integrated development environment?</p>
+<p><strong>Boris’s answer:</strong> The terminal provides a common
+denominator across diverse developer environments, and rapid
+improvements in model capability may reduce the value of investing
+heavily in traditional user interfaces.</p>
+<p><strong>Learning point:</strong> Keeping the agent independent of the
+editor makes it easier to integrate with existing workflows and future
+development environments.</p>
+<h2 id="how-is-claude-code-used-for-machine-learning-research">15.4 How
+is Claude Code used for machine learning research?</h2>
+<p><strong>Question:</strong> Is Claude Code useful for machine learning
+modeling and AutoML-like workflows?</p>
+<p><strong>Boris’s answer:</strong> Both engineers and researchers at
+Anthropic use Claude Code, including notebook-related tools for editing
+and executing notebooks.</p>
+<p>He estimates that approximately 80% of technical employees at
+Anthropic use Claude Code daily.</p>
+<div class="figure">
+<div class="pair">
+<div class="donut">
+<strong>80%</strong>
+</div>
+<div>
+<strong>Reported daily adoption</strong>
+<p>
+Technical employees at Anthropic
+</p>
+<p class="caption">
+Speaker’s approximate estimate at the time of the presentation.
+</p>
+</div>
+</div>
+</div>
+<p>This demonstrates significant internal adoption and dogfooding, but
+the presentation does not provide detailed evidence about improvements
+in research quality, modeling accuracy, or experimental throughput.</p>
+<p><strong>Learning point:</strong> Agentic development is applicable
+not only to conventional software engineering but also to scientific
+computing and experimental research workflows.</p>
+<hr>
+<h1 id="practical-applications-to-enterprise-software-and-quantitative-engineering">16.
+Practical Applications to Enterprise Software and Quantitative
+Engineering</h1>
+<p><em>This section is supplementary analysis, extending the
+presentation’s principles to complex professional engineering
+environments.</em></p>
+<p>For a mature quantitative trading and execution algorithm codebase,
+the most useful capabilities are not necessarily autonomous feature
+generation.</p>
+<p>Codebase investigation, architectural analysis, historical
+reconstruction, regression testing, and controlled implementation may
+produce more immediate value, particularly when existing behavior is
+highly sensitive to business constraints.</p>
+<h2 id="use-case-a-architectural-investigation">16.1 Use Case A:
+Architectural investigation</h2>
+<p>Consider a trading algorithm with multiple interacting execution
+mechanisms:</p>
+<ul>
+<li>Mandatory liquidity taking.</li>
+<li>Passive lit-market posting.</li>
+<li>Dark-pool participation.</li>
+<li>Global execution limits.</li>
+<li>Order amendment and rescheduling logic.</li>
+</ul>
+<p>A direct request to redesign the algorithm may produce substantial
+code changes before the agent understands the existing behavioral
+constraints.</p>
+<p>A more appropriate workflow is to use the agent to investigate the
+system first.</p>
+<h3 id="example-investigation-prompt">Example investigation prompt</h3>
+<pre class="text"><code>Act as a senior software architect specializing in
+electronic trading and execution algorithms.
+
+Investigate the current implementation of the execution
+scheduling architecture.
+
+Focus on the interactions between:
+
+- Mandatory liquidity taking
+- Passive lit-market posting
+- Dark liquidity participation
+- Execution quantity limits
+- Order amendment and schedule recalculation
+
+For each mechanism:
+
+1. Identify the responsible classes and functions.
+2. Trace the decision-making and execution flow.
+3. Explain the state variables and quantity calculations.
+4. Identify dependencies on other mechanisms.
+5. Examine relevant historical design decisions.
+6. Identify existing behavioral invariants.
+7. Locate regression and integration tests.
+
+Then determine whether multiple mechanisms maintain
+overlapping or inconsistent execution budgets.
+
+Do not modify the code.
+
+Clearly distinguish confirmed implementation behavior
+from inferred design intentions.
+
+Provide file and function references for every major finding.</code></pre>
+<p>This application combines the talk’s recommendations on codebase
+Q&amp;A, Git history, planning, and evidence-based reasoning.</p>
+<h2 id="use-case-b-agentic-feasibility-analysis">16.2 Use Case B:
+Agentic feasibility analysis</h2>
+<p>Before implementing a new architectural design, the agent can
+investigate whether the proposed design is compatible with the existing
+system.</p>
+<pre class="text"><code>Evaluate the feasibility of replacing independent execution
+quantity controls with a shared execution budget.
+
+Compare the proposed design against the current codebase.
+
+Investigate:
+
+- Required architectural changes
+- Authoritative execution state
+- Outstanding and pending quantities
+- Concurrent order lifecycle events
+- Cancellation and fill race conditions
+- Order amendment behavior
+- Risk-control integration
+- Backward compatibility
+- Testing requirements
+
+Develop at least two implementation alternatives.
+
+For each alternative, identify advantages, disadvantages,
+migration risks, and implementation complexity.
+
+Do not implement any changes.
+
+Produce an evidence-based feasibility report.</code></pre>
+<p>The output should support an architectural decision rather than
+prematurely commit the team to an implementation.</p>
+<h2 id="use-case-c-building-a-quantitative-verification-environment">16.3
+Use Case C: Building a quantitative verification environment</h2>
+<p>For quantitative engineering, unit tests alone may not be
+sufficient.</p>
+<p>The agent should have access to independent verification mechanisms
+that reflect the economic and behavioral consequences of implementation
+changes.</p>
+<div class="figure">
+<p><strong>Verification-driven quantitative development</strong></p>
+<ol type="1">
+<li><strong>Define behavioral specification</strong> — Business
+requirements and execution invariants</li>
+<li><strong>Establish baseline</strong> — Historical replay and current
+performance</li>
+<li><strong>Implement controlled change</strong> — Approved architecture
+and isolated branch</li>
+<li><strong>Run deterministic validation</strong> — Unit tests,
+integration tests, and state consistency</li>
+<li><strong>Run quantitative evaluation</strong> — Execution cost,
+market impact, participation, completion</li>
+<li><strong>Compare and review</strong> — Statistical significance,
+regressions, and operational risk</li>
+</ol>
+</div>
+<p>Examples of relevant verification metrics include:</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Verification category</th>
+<th>Possible metrics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Functional correctness</td>
+<td>Expected state transitions</td>
+</tr>
+<tr class="even">
+<td>Quantity consistency</td>
+<td>Executed, outstanding, and remaining quantities</td>
+</tr>
+<tr class="odd">
+<td>Execution quality</td>
+<td>Arrival-price slippage, VWAP deviation</td>
+</tr>
+<tr class="even">
+<td>Market interaction</td>
+<td>Take ratio, passive ratio, dark participation</td>
+</tr>
+<tr class="odd">
+<td>Scheduling</td>
+<td>Minimum and maximum schedule compliance</td>
+</tr>
+<tr class="even">
+<td>Operational performance</td>
+<td>Latency, throughput, error rates</td>
+</tr>
+<tr class="odd">
+<td>Risk behavior</td>
+<td>Limit enforcement and invalid-order prevention</td>
+</tr>
+<tr class="even">
+<td>Regression analysis</td>
+<td>Differences relative to the existing implementation</td>
+</tr>
+</tbody>
+</table>
+</div><p>The agent can investigate and interpret these metrics, while
+deterministic software performs the actual calculations and enforces
+acceptance criteria.</p>
+<h2 id="example-execution-quantity-invariant">16.4 Example: execution
+quantity invariant</h2>
+<p>Suppose a simplified execution system maintains the following
+quantities:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mtext mathvariant="normal">target</mtext></msub><annotation encoding="application/x-tex">Q_{\text{target}}</annotation></semantics></math>:
+total quantity requested by the client.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mtext mathvariant="normal">executed</mtext></msub><annotation encoding="application/x-tex">Q_{\text{executed}}</annotation></semantics></math>:
+cumulative executed quantity.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mtext mathvariant="normal">outstanding</mtext></msub><annotation encoding="application/x-tex">Q_{\text{outstanding}}</annotation></semantics></math>:
+quantity reserved by live orders.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mtext mathvariant="normal">pending</mtext></msub><annotation encoding="application/x-tex">Q_{\text{pending}}</annotation></semantics></math>:
+quantity reserved by orders awaiting acknowledgment.</li>
+</ul>
+<p>Under an architecture where these reservations are mutually
+exclusive, the following invariant may be appropriate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">executed</mtext></msub><mo>+</mo><msub><mi>Q</mi><mtext mathvariant="normal">outstanding</mtext></msub><mo>+</mo><msub><mi>Q</mi><mtext mathvariant="normal">pending</mtext></msub><mo>≤</mo><msub><mi>Q</mi><mtext mathvariant="normal">target</mtext></msub></mrow><annotation encoding="application/x-tex">Q_{\text{executed}}+Q_{\text{outstanding}}+Q_{\text{pending}}\leq Q_{\text{target}}</annotation></semantics></math></p>
+<p>This is an example, not a universal invariant. Actual systems must
+account for order amendments, cancellations, late fills, reservation
+semantics, and exceptional states.</p>
+<p>A verification-driven agent should not simply assume this formula is
+correct. It should investigate the system’s precise quantity definitions
+before using the invariant in tests.</p>
+<p>This illustrates the importance of combining context engineering with
+independent verification.</p>
+<h2 id="use-case-d-agent-assisted-code-review">16.5 Use Case D:
+Agent-assisted code review</h2>
+<p>A coding agent can act as an additional reviewer that examines a
+proposed change from multiple perspectives.</p>
+<pre class="text"><code>Review this pull request as an independent senior engineer.
+
+Do not modify the code.
+
+Evaluate the change in terms of:
+
+1. Functional correctness
+2. Architecture consistency
+3. State-management correctness
+4. Concurrency and race conditions
+5. Error handling
+6. Performance implications
+7. Backward compatibility
+8. Test completeness
+9. Operational risk
+
+For each finding, provide:
+
+- Severity
+- File and line reference
+- Explanation
+- Concrete failure scenario
+- Supporting evidence
+- Suggested correction or validation
+
+Avoid speculative findings without a plausible causal
+mechanism.
+
+Do not approve the pull request automatically.</code></pre>
+<p>The agent can improve review coverage, but final accountability
+should remain with the appropriate human reviewers.</p>
+<h2 id="use-case-e-parallel-technical-investigation">16.6 Use Case E:
+Parallel technical investigation</h2>
+<p>Instead of asking several agents to implement the same architectural
+change, assign independent investigation responsibilities.</p>
+<div class="figure">
+<div class="flow">
+<span>Architecture proposal</span>↓
+</div>
+<div class="pair">
+<span>Agent A<br><strong>Current architecture</strong><br>Trace existing
+code</span><span>Agent B<br><strong>State
+consistency</strong><br>Identify invariants</span><span>Agent
+C<br><strong>Compatibility</strong><br>Analyze
+dependencies</span><span>Agent
+D<br><strong>Validation</strong><br>Design test strategy</span>
+</div>
+<div class="flow">
+↓<span><strong>Consolidated design review</strong><br>Human decision
+before implementation</span>
+</div>
+</div>
+<p>This is often safer than immediately parallelizing code
+implementation because the agents can investigate independently without
+creating conflicting changes.</p>
+<p>It also allows different analytical perspectives to be compared
+before an architectural decision is made.</p>
+<hr>
+<h1 id="recommended-agentic-engineering-framework">17. Recommended
+Agentic Engineering Framework</h1>
+<p>The following framework synthesizes the principles presented by Boris
+into a more complete software engineering lifecycle.</p>
+<p>It is a reconstruction and extension of the talk, not an official
+Anthropic framework.</p>
+<h2 id="the-exploreplanimplementverifyreview-lifecycle">17.1 The
+Explore–Plan–Implement–Verify–Review lifecycle</h2>
+<div class="figure">
+<div class="flow">
+<span>01 — <strong>Explore</strong><br>Understand the problem and
+codebase</span>↓<span>02 — <strong>Plan</strong><br>Choose a solution
+and define criteria</span>↓<span>03 — <strong>Implement</strong><br>Make
+controlled, scoped changes</span>↓<span class="good">04 —
+<strong>Verify</strong><br>Collect independent evidence</span><em>↺
+Verification failure: implement again</em>↓<span>05 —
+<strong>Review</strong><br>Evaluate correctness and risk</span><em>↺
+Revisit plan when necessary</em>↓<span>06 —
+<strong>Integrate</strong><br>Merge and capture reusable
+knowledge</span>
+</div>
+<p class="caption">
+Verification failures return to implementation. Design-level review
+failures may require revisiting the plan.
+</p>
+</div>
+<h2 id="deliverables-and-completion-criteria">17.2 Deliverables and
+completion criteria</h2>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Phase</th>
+<th>Agent responsibility</th>
+<th>Expected deliverable</th>
+<th>Human responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Explore</td>
+<td>Investigate existing system</td>
+<td>Evidence-based analysis</td>
+<td>Correct misunderstandings</td>
+</tr>
+<tr class="even">
+<td>Plan</td>
+<td>Propose solutions</td>
+<td>Implementation plan</td>
+<td>Approve architecture</td>
+</tr>
+<tr class="odd">
+<td>Implement</td>
+<td>Modify scoped code</td>
+<td>Reviewable Git diff</td>
+<td>Monitor sensitive changes</td>
+</tr>
+<tr class="even">
+<td>Verify</td>
+<td>Execute tests and evaluations</td>
+<td>Validation report</td>
+<td>Assess evidence</td>
+</tr>
+<tr class="odd">
+<td>Review</td>
+<td>Identify issues and limitations</td>
+<td>Final review findings</td>
+<td>Approve or request changes</td>
+</tr>
+<tr class="even">
+<td>Integrate</td>
+<td>Prepare integration</td>
+<td>Pull request and documentation</td>
+<td>Authorize delivery</td>
+</tr>
+</tbody>
+</table>
+</div><p>Each phase should produce an artifact that can be independently
+reviewed.</p>
+<p>This makes the workflow more robust to session interruptions, context
+compaction, changes in agent assignment, and collaboration across
+multiple engineers.</p>
+<h2 id="example-repository-organization">17.3 Example repository
+organization</h2>
+<pre class="text"><code>repository/
+├── CLAUDE.md
+├── .claude/
+│   ├── settings.json
+│   └── commands/
+│       ├── investigate.md
+│       ├── plan.md
+│       ├── implement.md
+│       ├── verify.md
+│       └── review.md
+├── .mcp.json
+├── docs/
+│   ├── architecture/
+│   ├── decisions/
+│   └── agent-workflows/
+├── tasks/
+│   └── feature-example/
+│       ├── requirements.md
+│       ├── investigation.md
+│       ├── implementation-plan.md
+│       ├── validation-results.md
+│       └── review.md
+├── src/
+└── tests/</code></pre>
+<p>The important architectural decision is to persist significant
+intermediate results outside the chat history.</p>
+<p>These documents create an explicit, inspectable chain from
+requirements to implementation and validation.</p>
+<h2 id="definition-of-done-for-agent-generated-changes">17.4 Definition
+of done for agent-generated changes</h2>
+<div id="completion-checklist" class="figure">
+
+<div class="row"><strong>Engineering completion checklist</strong><small id="completion-progress">0/10 complete</small></div><div class="bar"><i id="completion-bar" style="width:0%"></i></div><div class="checklist"><label><input type="checkbox"><span>Requirements and acceptance criteria are documented.</span></label><label><input type="checkbox"><span>Existing behavior and architecture have been investigated.</span></label><label><input type="checkbox"><span>Relevant design decisions have been reviewed.</span></label><label><input type="checkbox"><span>Implementation remains within the approved scope.</span></label><label><input type="checkbox"><span>Regression tests cover the intended behavior.</span></label><label><input type="checkbox"><span>Existing relevant tests have been executed successfully.</span></label><label><input type="checkbox"><span>Important edge cases and invariants have been evaluated.</span></label><label><input type="checkbox"><span>Changes have been reviewed for security and operational risk.</span></label><label><input type="checkbox"><span>Unresolved issues and validation limitations are documented.</span></label><label><input type="checkbox"><span>An authorized human reviewer has approved integration.</span></label></div><p><button id="copy-checklist">Copy checklist</button> <button id="reset-checklist">Reset</button></p></div>
+<hr>
+<h1 id="critical-analysis-and-limitations">18. Critical Analysis and
+Limitations</h1>
+<h2 id="internal-productivity-claims-require-careful-interpretation">18.1
+Internal productivity claims require careful interpretation</h2>
+<p>The speaker reports substantial improvements in technical onboarding
+and high levels of internal adoption.</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reported observation</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Onboarding decreased from 2–3 weeks to 2–3 days</td>
+<td>No detailed definition of onboarding completion</td>
+</tr>
+<tr class="even">
+<td>Approximately 80% of technical staff use Claude Code daily</td>
+<td>Adoption does not directly measure productivity</td>
+</tr>
+<tr class="odd">
+<td>Visual implementations improve after two or three iterations</td>
+<td>No formal accuracy benchmark supplied</td>
+</tr>
+<tr class="even">
+<td>Power users operate multiple agents concurrently</td>
+<td>No quantified integration or review overhead</td>
+</tr>
+</tbody>
+</table>
+</div><p>These observations are valuable practitioner evidence, but they are
+not controlled empirical studies.</p>
+<p>Anthropic employees may also have unusually strong familiarity with
+the model’s capabilities, development tools, and agentic workflows.</p>
+<p>Results may differ considerably in other organizations.</p>
+<h2 id="model-intelligence-does-not-eliminate-ambiguous-requirements">18.2
+Model intelligence does not eliminate ambiguous requirements</h2>
+<p>Boris repeatedly emphasizes that the model is capable of figuring out
+how to use tools without extensive instructions.</p>
+<p>This is an important strength, but it does not eliminate the
+fundamental problem of ambiguous requirements.</p>
+<p>A sufficiently capable agent can implement an incorrect
+interpretation extremely efficiently.</p>
+<p>Increasing implementation speed can therefore increase rework when
+requirement quality remains poor.</p>
+<p>This makes requirements engineering more important, not less
+important.</p>
+<h2 id="passing-tests-does-not-prove-complete-correctness">18.3 Passing
+tests does not prove complete correctness</h2>
+<p>A verification loop only works as well as the verifier.</p>
+<p>An agent may pass every existing test and still introduce incorrect
+behavior in an untested scenario.</p>
+<p>Particularly in trading systems, distributed systems,
+security-sensitive applications, and concurrent state machines, many
+failure modes are difficult to reproduce through conventional unit
+tests.</p>
+<p>Examples include asynchronous event ordering, cancellation and
+execution races, stale state, partial failures, hidden dependencies,
+market-specific behavior, and performance degradation.</p>
+<p>A stronger verification architecture combines multiple evidence
+sources.</p>
+<div class="figure">
+<strong>Layers of verification</strong>
+<div class="layers">
+<div style="width:100%">
+Human review<br><small>Architectural and business judgment</small>
+</div>
+<div style="width:92%">
+Historical replay<br><small>Realistic behavioral scenarios</small>
+</div>
+<div style="width:84%">
+Integration tests<br><small>Cross-component interactions</small>
+</div>
+<div style="width:76%">
+Property-based tests<br><small>Invariants across generated
+scenarios</small>
+</div>
+<div style="width:68%">
+Unit tests<br><small>Local functional correctness</small>
+</div>
+<div style="width:60%">
+Static analysis<br><small>Types, linting, basic correctness</small>
+</div>
+</div>
+<p class="caption">
+Illustrative defense-in-depth approach. Layer widths do not represent
+measured importance or effectiveness.
+</p>
+</div>
+<h2 id="the-risk-of-verifier-exploitation">18.4 The risk of verifier
+exploitation</h2>
+<p>If an agent controls both the implementation and the evaluation
+criteria, it may inadvertently weaken the evaluation to make the
+implementation appear successful.</p>
+<p>Examples include removing assertions, updating expected values
+incorrectly, overfitting to known test cases, ignoring edge cases, or
+selecting favorable evaluation periods.</p>
+<p>This resembles specification gaming in optimization systems.</p>
+<p>The solution is to establish independent acceptance criteria and
+protect authoritative evaluation mechanisms from unauthorized
+modification.</p>
+<p>In quantitative research, this means preserving holdout datasets,
+preventing look-ahead bias, documenting experimental assumptions, and
+controlling changes to evaluation metrics.</p>
+<h2 id="context-engineering-can-introduce-technical-debt">18.5 Context
+engineering can introduce technical debt</h2>
+<p>Persistent instructions improve performance when they are accurate
+and relevant.</p>
+<p>However, instruction files can become outdated as the system
+evolves.</p>
+<p>Potential failure modes include conflicting instructions, obsolete
+architecture descriptions, outdated build commands, unnecessary
+historical information, and duplicated policies.</p>
+<p>Because the agent may trust persistent context, incorrect
+instructions can systematically influence its decisions.</p>
+<p>Agent context should therefore be reviewed and maintained as a
+version-controlled engineering artifact.</p>
+<h2 id="tool-access-introduces-prompt-injection-risks">18.6 Tool access
+introduces prompt injection risks</h2>
+<p>The agent may read content from GitHub issues, repository files,
+documentation, webpages, logs, and external tools.</p>
+<p>These sources may contain text that resembles instructions.</p>
+<p>An unsafe agent might treat an untrusted issue description as
+permission to execute commands or expose sensitive information.</p>
+<p>This is an indirect prompt injection risk.</p>
+<p>For enterprise environments, externally retrieved content should be
+treated as data rather than trusted authority. Sensitive actions must
+remain governed by explicit permission and authorization mechanisms.</p>
+<h2 id="parallel-development-can-amplify-organizational-bottlenecks">18.7
+Parallel development can amplify organizational bottlenecks</h2>
+<p>Coding agents make implementation more scalable, but not every stage
+of software delivery scales at the same rate.</p>
+<p>If an engineering team already suffers from review delays,
+architectural inconsistency, insufficient test coverage, or unclear
+ownership, increasing the amount of generated code may worsen these
+problems.</p>
+<p>A simple throughput model is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">delivery</mtext></msub><mo>≤</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>T</mi><mtext mathvariant="normal">design</mtext></msub><mo>,</mo><msub><mi>T</mi><mtext mathvariant="normal">implementation</mtext></msub><mo>,</mo><msub><mi>T</mi><mtext mathvariant="normal">verification</mtext></msub><mo>,</mo><msub><mi>T</mi><mtext mathvariant="normal">review</mtext></msub><mo>,</mo><msub><mi>T</mi><mtext mathvariant="normal">integration</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">T_{\text{delivery}}\leq\min\left(T_{\text{design}},T_{\text{implementation}},T_{\text{verification}},T_{\text{review}},T_{\text{integration}}\right)</annotation></semantics></math></p>
+<p>Improving implementation throughput alone does not necessarily
+improve total delivery throughput.</p>
+<p>Agent adoption should therefore be accompanied by improvements in
+test infrastructure, review responsibility, architecture documentation,
+integration practices, and task decomposition.</p>
+<h2 id="cost-and-latency-trade-offs">18.8 Cost and latency
+trade-offs</h2>
+<p>Agentic workflows can require many model calls and tool
+executions.</p>
+<p>Repeated exploration, unnecessary file reads, oversized tool outputs,
+and poorly constrained iteration may increase latency and inference
+cost.</p>
+<p>A strong agentic engineering environment should track not only
+whether tasks are completed, but also how efficiently they are
+completed.</p>
+<p>Relevant evaluation metrics include:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Task completion rate</td>
+<td>Measure successful delivery</td>
+</tr>
+<tr class="even">
+<td>First-pass success rate</td>
+<td>Measure initial implementation quality</td>
+</tr>
+<tr class="odd">
+<td>Human intervention frequency</td>
+<td>Measure supervision requirements</td>
+</tr>
+<tr class="even">
+<td>Rework ratio</td>
+<td>Measure wasted implementation effort</td>
+</tr>
+<tr class="odd">
+<td>Review duration</td>
+<td>Measure downstream bottlenecks</td>
+</tr>
+<tr class="even">
+<td>Escaped defects</td>
+<td>Measure quality after integration</td>
+</tr>
+<tr class="odd">
+<td>Token consumption</td>
+<td>Measure inference efficiency</td>
+</tr>
+<tr class="even">
+<td>Cost per accepted change</td>
+<td>Measure economic efficiency</td>
+</tr>
+<tr class="odd">
+<td>End-to-end lead time</td>
+<td>Measure actual delivery speed</td>
+</tr>
+</tbody>
+</table>
+</div><p>These metrics provide a more balanced view than counting generated
+lines of code.</p>
+<hr>
+<h1 id="a-progressive-adoption-plan-for-engineering-teams">19. A
+Progressive Adoption Plan for Engineering Teams</h1>
+<p><em>Supplementary implementation recommendation based on the
+presentation.</em></p>
+<p>A team should not necessarily begin with autonomous multi-agent
+development.</p>
+<p>A staged rollout provides better opportunities to establish trust,
+evaluate outcomes, and improve the engineering environment.</p>
+<div class="figure">
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Phase</th>
+<th>Approach</th>
+<th>Activities</th>
+<th>Exit objective</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Phase 1</td>
+<td>Read-only adoption</td>
+<td>Codebase Q&amp;A, onboarding, architecture exploration, Git history
+investigation.</td>
+<td>Establish reliable understanding without modifying code.</td>
+</tr>
+<tr class="even">
+<td>Phase 2</td>
+<td>Controlled implementation</td>
+<td>Small bug fixes, unit tests, structured planning, local code
+changes.</td>
+<td>Establish reliable task completion and review practices.</td>
+</tr>
+<tr class="odd">
+<td>Phase 3</td>
+<td>Shared agent infrastructure</td>
+<td>CLAUDE.md, custom commands, standard tools, shared MCP
+configuration.</td>
+<td>Make successful workflows reusable across the team.</td>
+</tr>
+<tr class="even">
+<td>Phase 4</td>
+<td>Verification-driven development</td>
+<td>Regression tests, replay frameworks, benchmarks, independent
+acceptance criteria.</td>
+<td>Reduce dependence on subjective code-quality judgments.</td>
+</tr>
+<tr class="odd">
+<td>Phase 5</td>
+<td>Pipeline automation</td>
+<td>CI analysis, issue classification, incident investigation,
+structured reports.</td>
+<td>Automate repetitive and well-defined engineering processes.</td>
+</tr>
+<tr class="even">
+<td>Phase 6</td>
+<td>Parallel development</td>
+<td>Isolated worktrees, independent task assignments, multi-agent
+investigation.</td>
+<td>Increase throughput without sacrificing integration quality.</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<h2 id="phase-one-establish-trust-through-qa">19.1 Phase one: Establish
+trust through Q&amp;A</h2>
+<p>Introduce Claude Code using low-risk, read-only tasks.</p>
+<p>Engineers should learn how well it understands their system, when it
+produces incorrect explanations, how accurately it references code, and
+what kind of prompts improve its investigation.</p>
+<p>This stage is especially valuable for mature repositories with
+substantial undocumented architectural knowledge.</p>
+<h2 id="phase-two-introduce-controlled-code-modifications">19.2 Phase
+two: Introduce controlled code modifications</h2>
+<p>Select small, well-defined tasks with existing test coverage.</p>
+<p>Require explicit acceptance criteria, scoped modifications, and human
+review.</p>
+<p>The goal is to understand the agent’s reliability before increasing
+the size and complexity of delegated work.</p>
+<h2 id="phase-three-standardize-successful-patterns">19.3 Phase three:
+Standardize successful patterns</h2>
+<p>Capture useful context, commands, tooling, and workflows in shared
+repository configuration.</p>
+<p>Avoid requiring every engineer to independently discover the same
+techniques.</p>
+<p>This is where agent adoption becomes an organizational capability
+rather than an individual productivity experiment.</p>
+<h2 id="phase-four-strengthen-independent-validation">19.4 Phase four:
+Strengthen independent validation</h2>
+<p>Invest in regression testing, integration testing, deterministic
+evaluation, historical replay, and performance benchmarks.</p>
+<p>This stage is crucial because increasing agent autonomy without
+increasing verification capability creates unnecessary risk.</p>
+<h2 id="phase-five-automate-repeatable-workflows">19.5 Phase five:
+Automate repeatable workflows</h2>
+<p>Select tasks that are frequent, clearly defined, and relatively low
+risk.</p>
+<p>Examples include weekly engineering summaries, issue triage, test
+failure analysis, and preliminary code review.</p>
+<p>Deploy these initially with advisory outputs and limited
+permissions.</p>
+<h2 id="phase-six-scale-through-parallel-agents">19.6 Phase six: Scale
+through parallel agents</h2>
+<p>Once task decomposition, validation, and review processes are
+sufficiently mature, parallel agent execution becomes substantially more
+attractive.</p>
+<p>The objective is not to maximize the number of simultaneous agents.
+It is to maximize the amount of correctly integrated engineering
+work.</p>
+<hr>
+<h1 id="key-terminology-reference">20. Key Terminology Reference</h1>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Agentic coding</td>
+<td>Software development in which an AI model can independently select
+and execute engineering actions</td>
+</tr>
+<tr class="even">
+<td>Codebase Q&amp;A</td>
+<td>Natural language investigation of an existing repository</td>
+</tr>
+<tr class="odd">
+<td>Agentic search</td>
+<td>Iterative information discovery through model-selected search and
+reading tools</td>
+</tr>
+<tr class="even">
+<td>Context engineering</td>
+<td>Designing how relevant knowledge, instructions, and observations are
+supplied to the model</td>
+</tr>
+<tr class="odd">
+<td><code>CLAUDE.md</code></td>
+<td>Persistent project or user instructions recognized by Claude
+Code</td>
+</tr>
+<tr class="even">
+<td>MCP</td>
+<td>Model Context Protocol, a standardized interface for external tools
+and resources</td>
+</tr>
+<tr class="odd">
+<td>Custom slash command</td>
+<td>A reusable prompt-based workflow invoked through a command</td>
+</tr>
+<tr class="even">
+<td>Plan Mode</td>
+<td>A workflow or operating mode emphasizing investigation and planning
+before implementation</td>
+</tr>
+<tr class="odd">
+<td>Feedback loop</td>
+<td>Repeated execution, observation, evaluation, and correction</td>
+</tr>
+<tr class="even">
+<td>Verifier</td>
+<td>An independent mechanism for evaluating whether an output meets
+requirements</td>
+</tr>
+<tr class="odd">
+<td>Allowlist</td>
+<td>A set of explicitly permitted operations</td>
+</tr>
+<tr class="even">
+<td>Blocklist</td>
+<td>A set of prohibited operations</td>
+</tr>
+<tr class="odd">
+<td>Worktree</td>
+<td>A separate Git working directory associated with an existing
+repository</td>
+</tr>
+<tr class="even">
+<td>tmux</td>
+<td>A terminal multiplexer used to manage persistent terminal
+sessions</td>
+</tr>
+<tr class="odd">
+<td>SSH</td>
+<td>A protocol for securely accessing remote environments</td>
+</tr>
+<tr class="even">
+<td>SDK</td>
+<td>Software Development Kit for programmatic integration</td>
+</tr>
+<tr class="odd">
+<td>Headless execution</td>
+<td>Non-interactive agent execution through scripts or pipelines</td>
+</tr>
+<tr class="even">
+<td>CI/CD</td>
+<td>Continuous Integration and Continuous Delivery or Deployment</td>
+</tr>
+<tr class="odd">
+<td>Dogfooding</td>
+<td>Using one’s own product internally</td>
+</tr>
+<tr class="even">
+<td>Human-in-the-loop</td>
+<td>A workflow incorporating human supervision, approval, or
+decision-making</td>
+</tr>
+<tr class="odd">
+<td>Brownfield development</td>
+<td>Engineering within an existing, often complex codebase</td>
+</tr>
+<tr class="even">
+<td>Specification gaming</td>
+<td>Satisfying an evaluation metric without fulfilling the intended
+underlying objective</td>
+</tr>
+</tbody>
+</table>
+</div><hr>
+<h1 id="further-study-and-open-questions">21. Further Study and Open
+Questions</h1>
+<p>The presentation is primarily a practical guide. It also raises
+several deeper research and engineering questions.</p>
+<h2 id="context-optimization">21.1 Context optimization</h2>
+<p>How should an agent determine which information belongs in persistent
+context, which should be retrieved dynamically, and which should be
+discarded?</p>
+<p>Potential research directions include context compression,
+hierarchical retrieval, semantic code search, context relevance scoring,
+and automated instruction maintenance.</p>
+<h2 id="agent-verification">21.2 Agent verification</h2>
+<p>How can independent verifiers be constructed for tasks where
+correctness is not easily expressed through unit tests?</p>
+<p>Relevant topics include property-based testing, formal verification,
+executable specifications, model-based testing, process reward models,
+and simulation-based evaluation.</p>
+<h2 id="multi-agent-coordination">21.3 Multi-agent coordination</h2>
+<p>How should work be decomposed across multiple agents while preserving
+consistent architectural decisions?</p>
+<p>Important questions involve dependency management, shared interfaces,
+conflict detection, task scheduling, agent specialization, and
+independent review.</p>
+<h2 id="security-and-permission-design">21.4 Security and permission
+design</h2>
+<p>How can an agent maintain high productivity without receiving
+unnecessary access to sensitive systems?</p>
+<p>Potential directions include capability-based security,
+least-privilege tool design, sandboxing, policy engines, scoped
+credentials, and auditable agent execution.</p>
+<h2 id="organizational-productivity">21.5 Organizational
+productivity</h2>
+<p>How should the actual productivity impact of coding agents be
+measured?</p>
+<p>Lines of code and task execution speed are insufficient. More
+informative measurements include end-to-end delivery time, rework,
+escaped defects, engineering review effort, operational reliability, and
+cost per successfully delivered change.</p>
+<h2 id="relevant-learning-resources">21.6 Relevant learning
+resources</h2>
+<p>For further study, the following official documentation and related
+technical references are useful. These are suggested reading resources;
+this note is not a live verification of their latest feature
+specifications.</p>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Resource</th>
+<th>Learning objective</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://code.claude.com/docs/">Claude Code
+Documentation</a></td>
+<td>Current commands, configuration, permissions, and workflows</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.anthropic.com/research/building-effective-agents">Anthropic
+— Building Effective Agents</a></td>
+<td>Agentic design patterns and workflow architecture</td>
+</tr>
+<tr class="odd">
+<td><a href="https://modelcontextprotocol.io/">Model Context
+Protocol</a></td>
+<td>Standardized tool and resource integration</td>
+</tr>
+<tr class="even">
+<td><a href="https://git-scm.com/docs/git-worktree">Git Worktree
+Documentation</a></td>
+<td>Isolated parallel development</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.github.com/en/actions">GitHub Actions
+Documentation</a></td>
+<td>Programmatic engineering automation</td>
+</tr>
+<tr class="even">
+<td><a href="https://pptr.dev/">Puppeteer Documentation</a></td>
+<td>Browser automation and visual feedback</td>
+</tr>
+</tbody>
+</table>
+</div><hr>
+<h1 id="key-takeaways">22. Key Takeaways</h1>
+<h2 id="the-ten-most-important-lessons">22.1 The ten most important
+lessons</h2>
+<div class="tablewrap"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>No.</th>
+<th>Principle</th>
+<th>Practical implication</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Start with codebase Q&amp;A</td>
+<td>Understand before modifying</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Delegate objectives, not every action</td>
+<td>Allow intelligent tool composition</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Plan complex changes</td>
+<td>Reduce unnecessary rework</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Give the agent a verifier</td>
+<td>Enable evidence-based self-correction</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Integrate existing tools</td>
+<td>Extend capability without rebuilding infrastructure</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Engineer the context</td>
+<td>Provide relevant architecture and constraints</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Share successful configurations</td>
+<td>Create organizational productivity gains</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Calibrate permissions</td>
+<td>Balance autonomy, safety, and friction</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Use agents programmatically</td>
+<td>Integrate reasoning into engineering pipelines</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Parallelize with isolation</td>
+<td>Increase throughput while managing conflicts</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="the-fundamental-shift-in-the-developers-role">22.2 The
+fundamental shift in the developer’s role</h2>
+<div class="figure">
+<div class="pair">
+<div class="flow">
+<strong>Traditional developer workflow</strong><span>Understand
+requirements</span>↓<span>Design implementation</span>↓<span>Write code
+manually</span>↓<span>Test and debug</span>↓<span>Deliver change</span>
+</div>
+<div class="flow">
+<strong>AI-native developer workflow</strong><span>Define
+requirements</span>↓<span>Design and approve plan</span>↓<span class="good">Delegate implementation</span>↓<span>Evaluate verified
+results</span>↓<span>Authorize integration</span>
+</div>
+</div>
+</div>
+<p>The developer increasingly becomes responsible for problem
+definition, architectural reasoning, context design, validation
+strategy, task decomposition, and quality control.</p>
+<p>The value of technical expertise does not disappear. It shifts toward
+the ability to direct and evaluate engineering work effectively.</p>
+<h2 id="the-relationship-between-model-capability-and-engineering-environment">22.3
+The relationship between model capability and engineering
+environment</h2>
+<p>A useful way to summarize the entire presentation is through five
+complementary layers.</p>
+<div class="figure">
+<div class="flow">
+<span><strong>Engineering objective</strong><br>Clear requirements and
+acceptance criteria</span>↕<span><strong>Context
+engineering</strong><br>Architecture, history, and business
+knowledge</span>↕<span class="good"><strong>Model
+intelligence</strong><br>Reasoning, planning, and tool
+selection</span>↕<span><strong>Tool environment</strong><br>Code, CLI,
+MCP, Git, and execution access</span>↕<span><strong>Verification and
+governance</strong><br>Tests, permissions, review, and
+integration</span>
+</div>
+</div>
+<p>A weakness in any layer can reduce the effectiveness of the entire
+system.</p>
+<p>A powerful model with poor context may misunderstand the
+architecture.</p>
+<p>A powerful model without tools cannot act on the environment.</p>
+<p>A powerful model without verification may produce plausible but
+incorrect implementations.</p>
+<p>A powerful model without governance may introduce unacceptable
+operational risks.</p>
+<hr>
+<h1 id="knowledge-retention-self-assessment">23. Knowledge Retention:
+Self-Assessment</h1>
+<p>Use these questions to review the presentation after studying the
+note.</p>
+<div id="flashcards" class="figure">
+
+<div class="row"><small id="flash-progress">Review card 1 of 12</small><small id="flash-percent">8%</small></div><div class="bar"><i id="flash-bar" style="width:8.33%"></i></div><div class="flash-question" id="flash-question">Why does Boris recommend starting with codebase Q&amp;A?</div><button id="reveal-answer">Reveal answer</button><div id="flash-answer" hidden>It provides a low-risk introduction, accelerates understanding, helps engineers calibrate trust, and teaches them how to communicate with the agent before granting modification capabilities.</div><p class="row"><button id="previous" disabled>Previous</button><button id="next">Next</button></p><noscript><details><summary>Why does Boris recommend starting with codebase Q&amp;A?</summary><p>It provides a low-risk introduction, accelerates understanding, helps engineers calibrate trust, and teaches them how to communicate with the agent before granting modification capabilities.</p></details><details><summary>What distinguishes agentic search from indexed retrieval?</summary><p>Agentic search dynamically selects search and reading actions based on observations. Indexed retrieval primarily searches a previously constructed representation of the source material.</p></details><details><summary>Why should complex implementation tasks begin with planning?</summary><p>Planning aligns requirements, discovers dependencies, exposes incorrect assumptions early, and reduces potentially expensive implementation rework.</p></details><details><summary>What is the most important benefit of giving an agent a verifier?</summary><p>The agent can obtain independent evidence about its output and iteratively correct errors instead of depending entirely on its own judgment.</p></details><details><summary>What information belongs in CLAUDE.md?</summary><p>Concise, frequently relevant project knowledge, architecture constraints, development commands, coding conventions, tool guidance, and workflow requirements.</p></details><details><summary>Why should persistent context remain relatively short?</summary><p>It consumes context capacity across sessions. Excessive or irrelevant instructions can dilute important information and increase processing overhead.</p></details><details><summary>What is the difference between CLI tools and MCP integrations?</summary><p>CLI tools are invoked through shell commands, whereas MCP tools expose capabilities through structured tool definitions and invocation interfaces.</p></details><details><summary>Why are prompt instructions insufficient as security controls?</summary><p>They influence model behavior but do not independently enforce access restrictions. Sensitive operations require actual authorization and runtime controls.</p></details><details><summary>Why are Git worktrees useful for multiple agents?</summary><p>They allow agents to modify separate working directories and branches, reducing direct file conflicts while maintaining a common Git repository.</p></details><details><summary>What can become the main bottleneck after parallelizing agent implementation?</summary><p>Human review, verification, architecture coordination, and integration may become the limiting factors.</p></details><details><summary>Why is Claude Code described as an intelligent Unix utility?</summary><p>It can accept inputs from existing command-line tools, perform complex reasoning, and return outputs that downstream programs can process.</p></details><details><summary>Does passing all unit tests guarantee that agent-generated code is correct?</summary><p>No. Correctness remains conditional on test quality and coverage. Unmodeled failure modes may still exist.</p></details></noscript></div>
+<hr>
+<h1 id="final-conclusion">24. Final Conclusion</h1>
+<p>The most important insight from <em>Mastering Claude Code in 30
+minutes</em> is that effective AI-native software engineering is not
+simply a matter of giving a powerful language model increasingly
+complicated prompts.</p>
+<p>It is about constructing an engineering environment in which the
+model can:</p>
+<ol type="1">
+<li>Understand the existing system.</li>
+<li>Access relevant organizational knowledge.</li>
+<li>Select appropriate tools.</li>
+<li>Perform controlled engineering actions.</li>
+<li>Observe the consequences of those actions.</li>
+<li>Correct its own mistakes using independent feedback.</li>
+<li>Operate within explicit security and authorization boundaries.</li>
+<li>Produce results that humans can reliably review and integrate.</li>
+</ol>
+<p>For an experienced engineering team working on complex, mature
+systems, I would prioritize the following three improvements over
+immediately scaling the number of autonomous coding agents:</p>
+<p><strong>First, institutionalize context engineering.</strong> Capture
+architectural knowledge, historical constraints, and effective
+development workflows in shared repository configuration.</p>
+<p><strong>Second, build a strong verification environment.</strong>
+Make it possible for agents to evaluate implementation correctness
+through deterministic tests, simulations, replay frameworks, and
+measurable acceptance criteria.</p>
+<p><strong>Third, redesign engineering workflows around controlled
+delegation.</strong> Separate exploration, planning, implementation,
+verification, and review, while preserving human authority over
+important architectural decisions.</p>
+<p>Only after these foundations are established does large-scale
+parallel agentic development become a sustainable engineering
+capability.</p>
+<p>The ultimate objective is not to generate more code.</p>
+<p>It is to build an engineering system capable of delivering
+<strong>more correct, reliable, and valuable software with less
+unnecessary human effort.</strong></p>
+<hr>
+<p><em>End of study note.</em></p>
+<p><em>Original source: <a href="https://youtube.com/live/6eBSHbLKuN0?si=pTF3ezLhqijTsWjJ">Mastering
+Claude Code in 30 minutes</a>. The supplied transcript is the primary
+source. The mathematical models, diagrams, sample configurations,
+enterprise applications, adoption framework, and critical analysis are
+supplementary learning materials. Version-sensitive commands and
+reported internal productivity figures have not been independently
+verified.</em></p>
+<script>const questions=[["Why does Boris recommend starting with codebase Q&A?", "It provides a low-risk introduction, accelerates understanding, helps engineers calibrate trust, and teaches them how to communicate with the agent before granting modification capabilities."], ["What distinguishes agentic search from indexed retrieval?", "Agentic search dynamically selects search and reading actions based on observations. Indexed retrieval primarily searches a previously constructed representation of the source material."], ["Why should complex implementation tasks begin with planning?", "Planning aligns requirements, discovers dependencies, exposes incorrect assumptions early, and reduces potentially expensive implementation rework."], ["What is the most important benefit of giving an agent a verifier?", "The agent can obtain independent evidence about its output and iteratively correct errors instead of depending entirely on its own judgment."], ["What information belongs in CLAUDE.md?", "Concise, frequently relevant project knowledge, architecture constraints, development commands, coding conventions, tool guidance, and workflow requirements."], ["Why should persistent context remain relatively short?", "It consumes context capacity across sessions. Excessive or irrelevant instructions can dilute important information and increase processing overhead."], ["What is the difference between CLI tools and MCP integrations?", "CLI tools are invoked through shell commands, whereas MCP tools expose capabilities through structured tool definitions and invocation interfaces."], ["Why are prompt instructions insufficient as security controls?", "They influence model behavior but do not independently enforce access restrictions. Sensitive operations require actual authorization and runtime controls."], ["Why are Git worktrees useful for multiple agents?", "They allow agents to modify separate working directories and branches, reducing direct file conflicts while maintaining a common Git repository."], ["What can become the main bottleneck after parallelizing agent implementation?", "Human review, verification, architecture coordination, and integration may become the limiting factors."], ["Why is Claude Code described as an intelligent Unix utility?", "It can accept inputs from existing command-line tools, perform complex reasoning, and return outputs that downstream programs can process."], ["Does passing all unit tests guarantee that agent-generated code is correct?", "No. Correctness remains conditional on test quality and coverage. Unmodeled failure modes may still exist."]];
+const $ = id => document.getElementById(id);
+const val = id=>Number($(id).value);
+const set = (id,v)=>$(id).textContent=v;
+function context(){
+ const total=val('window-size'), parts=['instruction-size','history-size','tool-size'].map(val), consumed=parts.reduce((a,b)=>a+b,0);
+ let rem=100;
+ [...$('ctx-bar').children].forEach((e,i)=>{const w=Math.max(0,Math.min(rem,parts[i]/total*100));e.style.width=w+'%';rem-=w;});
+ set('ctx-consumed',(consumed/total*100).toFixed(1)+'%');set('ctx-remaining',Math.max(0,total-consumed)+'K');$('ctx-warning').hidden=consumed<=total;
+}
+function productivity(){const g=val('engineers')*val('frequency')*val('minutes')/60;set('gross',g.toFixed(1)+' h');set('net',(g-val('maintenance')).toFixed(1)+' h');}
+function parallel(){
+ const n=val('task-count'),w=val('worker-count'),t=val('task-hours'),r=val('review-time'),s=n*(t+r),p=Math.ceil(n/w)*t+n*r;
+ const block=(duration,label,cls='')=>'<span class="'+cls+'" style="width:'+100*duration/s+'%">'+label+'</span>';
+ let seq='',rows='';
+ for(let i=0;i<n;i++){seq+=block(t,'T'+(i+1));if(r)seq+=block(r,'','review');}
+ for(let i=0;i<Math.min(n,w);i++){let row='';for(let j=i;j<n;j+=w)row+=block(t,'T'+(j+1),'agent');rows+='<div class="timeline">'+row+'</div>'}
+ if(r)rows+='<div class="timeline">'+block(Math.ceil(n/w)*t,'','empty')+block(n*r,'Review','review')+'</div>';
+ $('timelines').innerHTML='<div class="row"><strong>Sequential</strong><span>'+s+' min</span></div><div class="timeline">'+seq+'</div><div class="row"><strong>Parallel</strong><span>'+p+' min</span></div>'+rows;
+ set('time-saved',(s-p)+' min');set('speedup',(s/p).toFixed(2)+'×');
+}
+document.querySelectorAll('.controls input,.controls select').forEach(e=>e.addEventListener('input',()=>{if($(e.id+'-out'))set(e.id+'-out',e.value+(e.dataset.unit||''));context();productivity();parallel();}));
+context();productivity();parallel();
+const checks=[...document.querySelectorAll('.checklist input')];
+function count(){const n=checks.filter(e=>e.checked).length;set('completion-progress',n+'/'+checks.length+' complete');$('completion-bar').style.width=(n/checks.length*100)+'%'}
+checks.forEach(e=>e.addEventListener('change',count));
+$('reset-checklist').onclick=()=>{checks.forEach(e=>e.checked=false);count()};
+$('copy-checklist').onclick=async()=>{const t=checks.map(e=>'- ['+(e.checked?'x':' ')+'] '+e.nextElementSibling.textContent).join('\n');try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}};
+let index=0;
+function flash(){set('flash-progress','Review card '+(index+1)+' of '+questions.length);set('flash-percent',Math.round((index+1)/questions.length*100)+'%');$('flash-bar').style.width=(index+1)/questions.length*100+'%';set('flash-question',questions[index][0]);set('flash-answer',questions[index][1]);$('flash-answer').hidden=true;$('reveal-answer').hidden=false;$('previous').disabled=index===0;set('next',index===questions.length-1?'Restart':'Next')}
+$('reveal-answer').onclick=()=>{$('flash-answer').hidden=false;$('reveal-answer').hidden=true};
+$('previous').onclick=()=>{if(index>0)index--;flash()};
+$('next').onclick=()=>{index=(index+1)%questions.length;flash()};
+flash();
+</script></body>
+</html>
