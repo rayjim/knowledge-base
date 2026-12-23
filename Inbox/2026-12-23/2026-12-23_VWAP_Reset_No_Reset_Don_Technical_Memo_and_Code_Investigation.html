@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2026-12-23 | VWAP Reset / No Reset — Don Technical Discussion</title>
+<style>
+:root{--paper:#fff;--bg:#f3f5f8;--ink:#18263a;--muted:#59697b;--line:#dce3eb;--navy:#183b62;--blue:#eaf2ff;--green:#e8f5ec;--amber:#fff3db}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",Arial,sans-serif;line-height:1.75}main{max-width:1100px;margin:auto;padding:30px 20px 70px}header{background:#173552;color:white;padding:36px;border-radius:16px}h1{font-size:clamp(24px,4vw,36px);line-height:1.25;margin:10px 0 15px}header p{color:#dbe7f3;margin:0}h2{font-size:23px;line-height:1.4;margin:0 0 16px;color:var(--navy)}h3{font-size:18px;line-height:1.4;margin:25px 0 8px}h4{margin:18px 0 6px}section,nav{background:var(--paper);padding:27px 30px;border:1px solid var(--line);border-radius:12px;margin:20px 0}nav a{display:inline-block;margin:4px 16px 4px 0;color:var(--navy);text-decoration:none}p{margin:9px 0}ul,ol{padding-left:23px}li{margin:5px 0}.small{font-size:13px;color:var(--muted)}.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}.decided{background:var(--green);color:#16623c}.open{background:var(--amber);color:#815300}.verify{background:var(--blue);color:#204d8b}.callout{padding:15px 18px;border-radius:8px;background:var(--blue);border-left:4px solid #507ab1;margin:15px 0}.warning{background:var(--amber);border-color:#c58a2d}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:630px;margin:12px 0}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}th{background:#e9eef5;color:var(--navy);font-weight:700}tr:last-child td{border-bottom:0}.steps{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:20px 0}.step{flex:1;min-width:155px;background:#eaf2ff;border-radius:9px;border:1px solid #cbdcf2;padding:16px}.arrow{align-self:center;color:#5e7898;font-size:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;margin:15px 0}.tile{border:1px solid var(--line);border-radius:9px;padding:17px}.tile strong{display:block;color:var(--navy);margin-bottom:4px}code{background:#edf2f7;padding:2px 5px;border-radius:4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#12263b;color:#e6eef9;padding:22px;border-radius:10px;font-size:13px;line-height:1.6}button{border:0;background:#224d7c;color:white;font:inherit;border-radius:7px;padding:8px 16px;cursor:pointer}label{display:block;padding:7px 0}input{accent-color:#224d7c;margin-right:7px}footer{color:var(--muted);font-size:13px}a{color:#21568c}@media(max-width:600px){main{padding:14px 10px 40px}header,section,nav{padding:20px}.arrow{display:none}.step{min-width:100%}}@media print{body{background:white}main{padding:0}section{break-inside:auto;margin:12px 0}header{background:#173552!important;color:white!important}button,nav{display:none}tr,.tile,.step{break-inside:avoid}}
+</style></head><body><main>
+<header><div>ALGO DEV · EQUITY EXECUTION · 2026-12-23</div><h1>VWAP Reset / No Reset<br>Don Technical Discussion</h1><p>会议纪要 · 规则设计 · Release Plan · Wiki &amp; Codebase Investigation</p></header>
+<nav aria-label="目录"><a href="#summary">核心结论</a><a href="#ahead">Ahead / I Would</a><a href="#reset">Reset 规则</a><a href="#limit">Limit Away</a><a href="#volume">MaxVol</a><a href="#release">Release Plan</a><a href="#data">数据调查</a><a href="#todo">Coding Agent TODO</a><a href="#prompt">Agent Prompt</a></nav>
+<section id="summary"><h2>1. Executive Summary</h2><p>本次会议围绕 VWAP 的 Reset / No Reset 自动化规则，主要讨论订单修改、I Would、Limit Away、MaxVol、Session / Auction Allocation 和 2027 年初的分阶段发布。</p>
+<div class="grid"><div class="tile"><strong>小幅 Ahead</strong>无 I Would 情况下，以 Max Bound + Mix Ahead allowance 为保留进度的边界。</div><div class="tile"><strong>I Would</strong>暂保留现行 Auto Reschedule 规则，调查 3 分钟等待是否合理。</div><div class="tile"><strong>January workaround</strong>No Reset 暂保持 Y 是较有力的方案，需验证临近 AM Close 大幅增量的风险。</div><div class="tile"><strong>March redesign</strong>将 Schedule Reset、Auction Budget 和其它条件统一处理。</div></div>
+<div class="callout"><strong>最重要的设计区别：</strong>Schedule Reset（重新绘制执行曲线）与 Volume Counter Reset（重设 MaxVol 统计期间及计数）不能视为同一个动作。它们有不同的业务目的、触发条件和风险。</div>
+<p class="small">阅读说明：绿色＝会议明确方向或阶段性共识；黄色＝未决、待数据支持；蓝色＝现状或解释需要通过代码/Wiki 验证。以下基于原始录音整理，未访问公司源码或 Wiki，不把建议当成既有实现。</p></section>
+
+<section id="ahead"><h2>2. Ahead / I Would：进度记忆规则</h2>
+<h3>2.1 No I Would：Small Ahead</h3>
+<p><span class="tag decided">会议方向</span> 小幅 Ahead 定义应考虑正常 Max Bound 与 Mix Ahead 的叠加，防止正常 Dark/Lit fills 本身触发无意义的 Reset。</p>
+<div class="callout"><strong>概念判断：</strong>Executed Progress ≤ Max Bound + Mix Ahead Allowance → 在适用的 Amend / Reschedule 情景中保留进度。高于该边界 → 进入大幅 Ahead 的 Reset 判断。具体 allowance 的取值、单位和比较基准需核查。</div>
+<p>保留 Ahead 之后，进度可能高于允许的当前执行曲线，因而出现暂时不发单（ダンマリ）。这是保留记忆的自然结果，不一定是系统异常；需要区分正常等待与过长等待。会议提及约 7–8 buckets、甚至约 15 分钟的上限数量级，但不是已确认的固定参数。</p>
+<h3>2.2 I Would：独立判断</h3>
+<p><span class="tag decided">暂保留现行规则</span> 原因是 I Would 填单可能造成显著 Ahead，且短期内可能连续触发；若每次 fill 都立即重拉曲线，可能反复释放正常执行预算。</p>
+<div class="steps"><div class="step"><b>I Would fills</b><br>正常曲线之外的进度增长</div><div class="arrow">›</div><div class="step"><b>越界判定</b><br>讨论提到约 8 分钟后的 Max Bound</div><div class="arrow">›</div><div class="step"><b>等待约 3 分钟</b><br>观察连续 I Would fills</div><div class="arrow">›</div><div class="step"><b>Auto Reschedule</b><br>触发细节待代码验证</div></div>
+<ul><li>只有越界才启动等待，还是任意 I Would fill 都启动？会议倾向前者，需查实现。</li><li>3 分钟原本是为等待连续 I Would fills 稳定下来，并非由统一优化模型推导。</li><li>可研究固定等待、按 Duration 比例的等待及预测 idle duration；会议未选定新阈值。</li><li>如果 I Would 从 ON 改为 OFF 且实际已经 Ahead，倾向立即 Reset，不再等待原来的 3 分钟。若没有 Ahead，不能从录音确认必然 Reset。</li></ul>
+<p class="small">录音位置：约 02:57–15:56、27:12–28:38。「ウッド／アユド」结合上下文暂统一为 I Would，正式产品名和参数名由 Wiki/源码确认。</p></section>
+
+<section id="reset"><h2>3. Schedule Reset / No Reset 规则矩阵</h2>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>会议方向</th><th>调查重点</th></tr></thead><tbody>
+<tr><td>普通 Amend / Reschedule，Small Ahead</td><td><span class="tag decided">保留</span> No I Would 时采用 Max Bound + Mix Ahead。</td><td>使用变更前还是变更后的曲线？比较 executed、budget、outstanding 中哪一个？</td></tr>
+<tr><td>大幅 Ahead（No I Would）</td><td><span class="tag decided">Reset 方向</span> 正常情况下该情形本身较少。</td><td>具体触发路径、重画起点及重复触发控制。</td></tr>
+<tr><td>I Would Ahead</td><td><span class="tag decided">暂保留</span> 现行超前与等待逻辑。</td><td>8-min lookahead、3-min timer 及边界条件。</td></tr>
+<tr><td>I Would ON → OFF</td><td><span class="tag decided">Ahead 时立即 Reset</span></td><td>无 fill、无 Ahead、已有 timer 的情况是否走不同分支。</td></tr>
+<tr><td>Urgency / Volume Curve Amend</td><td><span class="tag verify">需核查</span> 会议认为涉及策略曲线变化，应独立处理；有关「全部 Reset」上下文需确认。</td><td>具体参数映射，曲线重算是否等同于遗忘进度。</td></tr>
+<tr><td>Limit / Passive VWAP / Price Cap 导致大幅 Behind</td><td><span class="tag open">Reset 方向</span> 最小偏离阈值仍待验证。</td><td>约束期间是否冻结进度；解除时如何释放预算。</td></tr>
+<tr><td>Pause / Resume；Manual Split</td><td><span class="tag decided">偏离在容许幅内则 No Reset</span></td><td>以 Pause 或 Manual 操作之前原始曲线为基准，超出容许幅则再判断 Reset。</td></tr>
+<tr><td>End Time Amend</td><td><span class="tag verify">调查</span> 正常执行期间缩短、延长，与已结束后重新延长需分开。</td><td>样本数、旧新 curve 与 End Time 状态。</td></tr>
+<tr><td>Switch Load（Front / Back Load）</td><td><span class="tag decided">倾向保留进度</span> Back→Front 应允许 catch-up；Front→Back 可暂时等待。</td><td>自动切换是否改变 Max Bound、与 I Would 是否相互作用。</td></tr>
+</tbody></table></div>
+<h3>3.1 Behind 阈值</h3><p>会议提到一般 Behind 判断候选为 Minimum Bound − 1（录音有 1%/1 band 等不一致表达），以及 center 2% 的讨论。对于长期 Limit Away，若偏离阈值过窄可能触发频繁重画；不应在未确认单位、上下文和实际数据前写入正式规则。</p>
+<h3>3.2 设计建议（非最终决策）</h3><p>将 Event、Deviation Reference、Severity、Memory Decision 和实际 Reschedule 分开定义。既允许曲线重算而保留进度，也允许有条件地重新锚定曲线；避免 reset → 释放预算 → 再次 Ahead → 再 reset。</p>
+<p class="small">录音位置：约 15:38–17:48、27:12–33:27、59:55–62:45。</p></section>
+
+<section id="limit"><h2>4. Limit Away / Price Cap / Passive VWAP</h2>
+<h3>4.1 现状与主要风险</h3><ul><li>讨论中描述：Limit price 比市场 best 更 passive，连续持续固定时间后触发 Limit Away Reschedule；现行等待究竟为 3、5 或 10 分钟需查。</li><li>现行固定时间逻辑可能并不参考 Minimum Bound。若全天 Limit Away，可能定期重画、缩减 posting、撤改单，影响队列位置。</li><li>No Reset=N 时，重画基于剩余量，造成后段连续交易与 auction allocation 的变化；如果 PM Close% 被应用于 remaining quantity，就偏离客户原本的 parent-order allocation。</li><li>No Reset=Y 时，长期价格约束可能让预算累积；价格回归可成交范围后，Catch-up 可能过大。</li></ul>
+<h3>4.2 新规则方向</h3><p>短时间约束且进度仍在允许范围内，不需要仅因为时间经过就频繁 Reset；如果实际发生大幅 Behind，则考虑重新安排执行。待确认的是时间门槛、偏离门槛及二者关系。</p>
+<h3>4.3 Auction Allocation 与 Reset</h3>
+<div class="callout"><strong>目标语义：</strong>如果客户明确指定 auction percentage，先按 Parent Quantity 确定该 Auction 的目标量，然后扣除已成交、已分配量及适用约束，再对其余量按 Volume Curve 排期。不得未经确认把 parent percentage 反复应用在每次 Reschedule 的剩余量上。</div>
+<p>该语义还需明确 Amend 后 Parent Quantity 的定义、已完成 auction 的处理，以及多个 auction allocation 的冲突优先级。</p>
+<h3>4.4 Passive VWAP</h3><p>会议提到以 best 限价、在某一时点解除限制后产生大幅 Behind 的用例；实际使用较少，可能还有客户定制（如 small-lot）的间接使用。正式启用情况待 Wiki/配置/交易数据核查。</p>
+<p class="small">录音位置：约 18:41–22:40、28:38–31:15、33:53–44:28。</p></section>
+
+<section id="volume"><h2>5. MaxVol / Volume Cap：统计窗口与 Reset 解耦</h2>
+<h3>5.1 问题机制</h3><p>如果 MaxVol 按订单开始以来的累积成交量和市场量计算，那么过去未用掉的参与率余量可能在临近结束、大幅 Quantity Increase 之后集中释放。</p>
+<div class="callout"><b>会议例子：</b>Parent Quantity 从 1,000 lots 增加到 3,000 lots；此前 participation rate 仅 5%，MaxVol 25%。若继续使用全天累计市场量，新增剩余量可能在短时间内高比例执行；25% 的累计约束并不必然意味着每个短窗口都 ≤25%。</div>
+<p>如果在 Amend 时将 Volume Counter 重新锚定到修改后期间，能限制历史未用预算的集中释放，但可能导致新增订单无法全部执行，尤其是接近 End Time、市场量有限时。</p>
+<div class="grid"><div class="tile"><strong>Schedule Reset</strong>重新定义 Reference / Min / Max 曲线与剩余执行路径。</div><div class="tile"><strong>Volume Counter Reset</strong>改变 MaxVol 的成交量 / 市场量统计起点及剩余 cap budget。</div></div>
+<h3>5.2 候选规则：尚需 IT / TS / Don 再确认</h3>
+<div class="tablewrap"><table><thead><tr><th>事件与状态</th><th>Schedule</th><th>Volume Counter</th><th>状态</th></tr></thead><tbody>
+<tr><td>Quantity Increase，MaxVol 有效</td><td>依据增量及 Schedule Reset 规则独立判断</td><td>考虑从 Amend 后重新计算 MaxVol</td><td><span class="tag open">待明确增量阈值及 scope</span></td></tr>
+<tr><td>MaxVol 提高，原 cap 未达到（如 20→25%）</td><td>保留</td><td>保留历史统计，避免凭空丢失历史 market volume</td><td><span class="tag decided">会议方向</span></td></tr>
+<tr><td>MaxVol 提高，原 cap 已达到</td><td>独立判断，不默认与 counter 同步</td><td>考虑只对修改后的量应用新 cap</td><td><span class="tag open">候选</span></td></tr>
+<tr><td>MaxVol 降低（如 25→10%）</td><td>独立判断</td><td>会议提出可能要 reset；原 cap 未 hit、修改后已经超过新 cap 等分支仍未决定</td><td><span class="tag open">未决</span></td></tr>
+<tr><td>Limit Amend / MaxVol Amend 现行逻辑</td><td>必须查看调用链</td><td>录音称当前部分修改事件可能重置计数窗口；具体计数 scope 待查</td><td><span class="tag verify">现状验证</span></td></tr>
+<tr><td>Full-day / Overnight / 定制请求</td><td>策略独立</td><td>是否需要保留全日市场量，由参数/custom 决定</td><td><span class="tag open">未决</span></td></tr>
+</tbody></table></div>
+<h3>5.3 Close 与 Continuous Session</h3><p>会议倾向对 Closing Auction 单独设置 MaxVol scope，不能简单把全部历史市场量作为收盘竞价的预算；其他 auctions 与 continuous 的统计规则需再定义。特别要验证临近 15:25 的增量是否能够利用此前全天累积的 cap 余量集中执行。</p><p>IS / Inline 可能共享 MaxVol 模块，不能只从 VWAP 推断普遍行为。新增规则需要评估复用模块的影响。</p>
+<p class="small">录音位置：约 46:02–59:38。该部分有明显往返讨论，不应视为完成规格。</p></section>
+
+<section id="release"><h2>6. Release Plan 与过渡期风险</h2>
+<div class="grid"><div class="tile"><strong>2027 年 1 月</strong>Take / Finish Up 改进；拟暂保持 No Reset=Y。<br>需评估 AM Close 前大幅增株及 warning 可行性。1 月 8 日后进一步讨论 Posting / Limit placement。</div><div class="tile"><strong>2027 年 2 月</strong>MaxVol 改进及相关工作，具体日期和范围需核查计划。</div><div class="tile"><strong>2027 年 3 月</strong>Reset / No Reset 新规则；希望同步解决 auction allocation 的 parent-basis 问题，并协调香港 merge / Guardian 剩余工作。</div></div>
+<h3>1 月至 3 月：两种风险的取舍</h3>
+<div class="tablewrap"><table><thead><tr><th>临时策略</th><th>好处</th><th>风险</th></tr></thead><tbody><tr><td>No Reset=Y（倾向）</td><td>保持既有 auction/limit 行为，降低广泛行为变更</td><td>AM Close 前 Quantity Increase 会使午前预算突增；Aggressive Take 可能造成 market impact。</td></tr><tr><td>No Reset=N</td><td>减轻临近 session close 的既定曲线追赶压力</td><td>可能增加多次 Limit Away Reschedule 后的 allocation 改变及 auction budget 偏差。</td></tr></tbody></table></div>
+<p>如增量风险的发生率极低，暂维持 Y 并评估 warning 是会议倾向，尚待数据和发布审查。例：11:25 订单由 100 lots 增至 1,000 lots，若 AM 目标为 500 lots、之前仅执行 30 lots，则可能需要在最后 5 分钟追赶 470 lots；此为会议说明性的情景而非实盘统计。</p>
+<p class="small">录音位置：约 17:48–26:39、44:01–46:02、63:41–65:30。</p></section>
+
+<section id="data"><h2>7. 数据调查（优先、尽量简单）</h2>
+<h3>P0：AM Close 前 Quantity Increase</h3><p>统计窗口以 JST、普通日本股票上午交易时段为例，截止 11:30；需明示历史样本日期范围、订单计数口径及数量增幅的单位。录音没有清楚说 20/30/50 的单位，先确认是相对增幅百分比还是数量/lot，不能擅自确定。</p>
+<div class="tablewrap"><table><thead><tr><th>开始时间</th><th>≥20</th><th>≥30</th><th>≥50</th><th>分母</th></tr></thead><tbody><tr><td>10:30–11:30</td><td>Count / Notional</td><td>Count / Notional</td><td>Count / Notional</td><td>同期间全体订单 Count / Notional</td></tr><tr><td>11:00–11:30</td><td>同上</td><td>同上</td><td>同上</td><td>同上</td></tr><tr><td>11:20–11:30</td><td>同上</td><td>同上</td><td>同上</td><td>同上</td></tr></tbody></table></div>
+<ul><li>窗口与阈值均为嵌套集合；不可将各行列直接相加。</li><li>同时报告 amend-event count 与 unique parent-order count；建议另列 incremental notional 与 amended parent notional，保证分母口径一致。</li><li>如数据允许，进一步看事件发生时 actual executed 与旧/新 AM Target 的差，估算潜在 Catch-up。先做发生率分析，再决定是否追加复杂研究。</li></ul>
+<h3>P1：Limit Away episode 和 I Would timer</h3><ul><li>先确认现有代码固定时间条件，再统计 Limit Away 连续持续时间；包括起点、首次恢复可交易点、跨 session 和订单结束截尾。</li><li>基础输出：3/5/10 分钟以上的 episode 数量与占比、有多少 parent 反复 Away；按需要补充 30 分钟等长尾。</li><li>若可还原 original curve，保留不被 Reschedule 覆盖的偏差基准，计算 maximum behind；否则标记无法可靠还原，避免用 reset 后的偏差误导。</li><li>I Would：统计 1/3/5/10 分钟内再次触发、超前程度与 idle duration，确认现有 3 分钟是否合理。</li></ul>
+</section>
+
+<section id="todo"><h2>8. Coding Agent 调查 TODO · Wiki + Codebase</h2><p>先调查，不修改生产逻辑。每项都要求同时给出规格文档与真实代码证据，不能仅依赖符号名称猜测。</p>
+<div class="tablewrap"><table><thead><tr><th>优先级 / 问题</th><th>Wiki 调查</th><th>Codebase 调查 / 验证</th></tr></thead><tbody>
+<tr><td><b>P0 · Reset / No Reset</b></td><td>VWAP 参数语义、Low Touch 与 High Touch 默认值、1/3 月变更规格</td><td>从 Amend handler 到 rescheduler、curve generator；查 Y/N 映射、调用链、reference 与 executed baseline。</td></tr>
+<tr><td><b>P0 · AM Close / Finish Up</b></td><td>Take、Finish Up 和 session allocation 的新旧规格；warning/validation</td><td>复现 11:25 增量；比较 Y/N，计算 AM continuous 与 auction budget、Catch-up rate；查 warning 插入点。</td></tr>
+<tr><td><b>P0 · MaxVol Counter</b></td><td>参与率定义、market volume scope、MaxVol amend、Limit amend；Full-day/auction 规则</td><td>查 numerator/denominator、session 和 start/reset anchor、own fill double-counting 防护、actual/pending/outstanding budget；确认 cap hit 的数据来源与更新时序。</td></tr>
+<tr><td><b>P0 · Augmented Qty / Cap Amend</b></td><td>Quantity increase、cap 上调/下调、cap hit 定义及历史决议</td><td>列出 Quantity Increase × hit/not-hit × cap increase/decrease 的触发矩阵；检查 counter-reset 与 schedule-reset 是否耦合、共享 IS/Inline 影响。</td></tr>
+<tr><td><b>P0 · Auction Allocation</b></td><td>AM/PM Open、AM/PM Close percentage 与客人输入语义</td><td>找 allocation 基数（parent/remaining）；连续多次重画、completed auction、15:20 增量、15:25 前及 Close 交叉验证。</td></tr>
+<tr><td><b>P1 · I Would Auto Reschedule</b></td><td>I Would、Mix Ahead、Max Bound、auto reschedule、等待时间的历史说明</td><td>8-minute lookahead 是否真实；3-min timer 的起点、重启、取消、到期重判；ON→OFF 时走哪个 branch。</td></tr>
+<tr><td><b>P1 · Limit Away</b></td><td>Limit Away Reschedule、Price Cap 与 Passive VWAP 的规格</td><td>实际固定时间、market best 判定（side-aware）、恢复条件、Minimum Bound、周期性重触发及 cancel/repost 行为。</td></tr>
+<tr><td><b>P1 · Pause/Resume, Manual Split</b></td><td>用户操作触发规则</td><td>原 curve snapshot、允许偏差、manual fill 是否计入、状态转换及多次 pause。</td></tr>
+<tr><td><b>P1 · End Time / Curve / Urgency Amend</b></td><td>参数语义、缩短/延长及 finished order reopen</td><td>事件类型、前后曲线如何对比、是否强制重建或忘记进度；检查同步修改。</td></tr>
+<tr><td><b>P2 · Switch Load / Custom</b></td><td>Front/Back Load、自定义客户设置、低频 Passive VWAP 用例</td><td>自动切换是否改变 Max/Min；检查 I Would 交互、configuration overrides 与共享组件。</td></tr>
+<tr><td><b>P2 · Release dependencies</b></td><td>Jira / release notes / Guardian / HK merge</td><td>区分当前生产分支、1 月待发布分支、2/3 月未合入逻辑；输出 feature flag、回归点与依赖。</td></tr>
+</tbody></table></div>
+<h3>最低测试场景清单</h3>
+<div id="checks">
+<label><input type="checkbox">No I Would：small ahead / exactly at boundary / just above boundary。</label>
+<label><input type="checkbox">I Would：single fill below threshold、crossing threshold、multiple fills、timer expiry、ON→OFF。</label>
+<label><input type="checkbox">Limit Away：短暂、持续、反复触发、接近 Close 与恢复成交。</label>
+<label><input type="checkbox">AM Close 前 100→1,000 lots，No Reset Y/N，新旧 Take / Finish Up。</label>
+<label><input type="checkbox">Quantity Increase 1,000→3,000 lots，原累计 participation 5%、MaxVol 25%。</label>
+<label><input type="checkbox">MaxVol increase/decrease：旧 cap hit 与未 hit；新 cap 是否已被超过。</label>
+<label><input type="checkbox">Auction percentage 指定、多次 Reschedule、AM 已完成、Close 独立 cap。</label>
+<label><input type="checkbox">Pause/Resume、Manual Split、End Time shorten/extend、Front↔Back Load。</label>
+<label><input type="checkbox">同一时刻多个 Amend、pending fills、cancel in flight；避免重复重置或计数遗漏。</label>
+</div>
+<p class="small">勾选仅用于当前页面的检查进度，不会修改公司系统。</p></section>
+
+<section id="prompt"><h2>9. Copy-ready English Prompt for Coding Agent</h2><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('agentPrompt').innerText).then(()=>{this.textContent='Copied'}).catch(()=>{this.textContent='Select and copy the prompt below'})">Copy prompt</button>
+<pre id="agentPrompt">Act as a senior equity execution algorithm engineer. Investigate the existing VWAP Reset / No Reset behavior in both our internal Wiki (including Confluence/Jira if accessible) and the actual codebase.
+
+BACKGROUND
+A technical discussion with Don on 2026-12-23 considered automatic memory/reset decisions for VWAP, I Would ahead, Limit Away, Quantity Increase, MaxVol, session/auction allocation and the January–March 2027 release sequence. The meeting memo above is a working interpretation, not an approved specification. Verify all terminology, parameters, thresholds, defaults and current behavior; do not assume that meeting proposals are implemented.
+
+OBJECTIVE
+Reconstruct the current behavior and identify contradictions between business expectations, documentation, implementation and tests. Keep Schedule Reset (execution curve / progress memory) separate from Volume Counter Reset (MaxVol measurement period / budget). Investigation only: do not change implementation, configuration, Wiki or Jira.
+
+INVESTIGATION
+1. Find all Reset / No Reset definitions, settings, default mappings and entry points. Trace low-touch and high-touch differences, normal reschedule, order amend, quantity, limit, end-time, urgency and volume-curve changes. Identify pre/post-amend reference points and the exact reset versus memory-preserving actions.
+2. Check Small Ahead without I Would: whether the boundary is Max Bound + Mix Ahead allowance, how units are defined, and what happens at and beyond equality. Trace the executed quantity, outstanding orders and any budget accounting used for the decision.
+3. Check I Would Auto Reschedule: verify the approximately eight-minute lookahead and three-minute waiting rule discussed in the meeting. Locate the timer start/restart/cancel/expiry behavior and re-check conditions; investigate the I Would ON-to-OFF transition with and without actual ahead progress. Find the original rationale and tests.
+4. Investigate Limit Away, Price Cap, Passive VWAP: verify the actual fixed waiting duration (3/5/10 minutes were discussed), price-versus-best condition, minimum-bound rule, restoration events, repeated reschedule, outstanding cancellation/reposting and catch-up behavior. Determine whether original-curve behind can be reconstructed independently of reschedule.
+5. Reproduce the January risk: near AM Close, an increase from 100 to 1,000 lots at 11:25, under No Reset=Y and N. Compare the old/new Take and Finish Up logic, AM target, continuous take quantity, auction budget and posting behavior. Find whether a warning can be added safely and where. Do not propose implementing it before quantifying risk.
+6. Investigate auction percentages: parent quantity versus remaining quantity at each reschedule, already-completed auctions, AM/PM open/close and closing allocation. Verify whether explicit auction quantities remain stable after multiple Limit Away reschedules and quantity amendments.
+7. Trace MaxVol counting in VWAP, IS and Inline: exact numerator and denominator, market print eligibility, start/reset/session anchors, own fills, dark fills, pending/outstanding consideration, hit status and precision/lot rounding. Identify the shared module and its callers. Confirm interactions with Limit Amend.
+8. Build a decision matrix for quantity increase and MaxVol amend, separating schedule reset and volume counter reset. Cover MaxVol raise/lower, old cap hit/not-hit, new cap already breached/not breached, simultaneous parameter amendments, and quantity decrease where relevant. Reproduce 1,000→3,000 lots with cumulative participation 5% and MaxVol 25%; show whether historical unused market volume enables very high short-window participation. Identify the trade-off if counts begin from amend time.
+9. Investigate whether Closing Auction MaxVol is independent of continuous/session/full-day volumes. Examine late-day amendments (e.g. 15:20, pre-close boundary) and any full-day or overnight/custom setting. Verify market-phase handling in code, not by assumption.
+10. Investigate Pause/Resume, Manual Split, End Time shorten/extend/reopen, and Switch Load (Front→Back and Back→Front), including I Would interactions. Identify the original-curve snapshot and memory policy in each case.
+11. Check release status and dependencies: production baseline, January Take/Finish Up, February MaxVol, March reset/auction work, Guardian and Hong Kong merge. Distinguish approved tickets, proposed work, merged commits and deployed behavior.
+12. Identify the data/log sources and simplest queries for the AM-close quantity-increase analysis: 10:30/11:00/11:20 through 11:30 JST, increment thresholds 20/30/50 (confirm the unit before querying), unique orders, amend counts, notional and matching population denominators. Also identify Limit Away duration and I Would repeat-trigger histograms. Do not fabricate results if logs are inaccessible.
+
+REQUIRED OUTPUT
+Produce a self-contained Markdown technical investigation report.
+- Executive summary: the most material findings and unresolved decisions.
+- Wiki evidence: exact page title, accessible URL, section, revision/update date and relevant statement.
+- Code evidence: repository, branch, commit hash, file path, symbol and line range; include a concise call-chain or pseudocode where helpful.
+- For each rule: current behavior, documented behavior, meeting intention, discrepancy, risk and recommendation. Label each as Verified / Inferred / Unknown / Proposed, and indicate whether it is production, unreleased or custom.
+- Reset matrix: event, precondition, reference-curve handling, schedule reset (Y/N/conditional), volume-counter reset (Y/N/conditional), child order action, reason and source.
+- Tests: concrete inputs and expected/actual behavior; distinguish tests run from proposed tests. Include boundary and repeated/simultaneous event cases.
+- Data availability and minimal query plan; explain denominators and missing fields.
+- Open questions for IT / TS / Don, prioritized by release risk.
+
+CONSTRAINTS
+Read-only. Do not leak proprietary code outside approved internal tools. If a Wiki page, branch, log or configuration is unavailable, report that limitation explicitly. Do not invent class names, parameters, URLs, counts or implementation details. Do not infer deployed behavior merely from a unit test or development branch. Prefer a focused investigation over a speculative redesign.</pre></section>
+<footer><p>来源：2026-12-23《取引ルール整理会議.txt》，录音约 67 分钟。录音中的语音识别误差已结合 Equity Algo 上下文做有限术语归一化；不确定的具体单位、参数名、默认值、release scope 与发言人身份均保留为待验证。此处增加的数据实验与 Coding Agent 清单属于调查建议，不是已获批准的开发规格。</p></footer>
+</main></body></html>
