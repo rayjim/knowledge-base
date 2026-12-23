@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IT Vendor 调查 Memo — 与田中さん的访谈</title><style>
+:root{color-scheme:light;--ink:#203047;--muted:#53657b;--line:#dce4ed;--accent:#244c70}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Hiragino Sans','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:980px;margin:32px auto;padding:46px 56px;background:white;border:1px solid var(--line);border-radius:14px}
+h1{font-size:30px;line-height:1.35;letter-spacing:-.02em;margin:0 0 24px;color:#172f49}
+h2{font-size:23px;line-height:1.5;margin-top:40px;padding-bottom:8px;border-bottom:2px solid #c9daea;color:#173e64}
+h3{font-size:19px;line-height:1.5;margin-top:28px;color:#284b6b}
+p{margin:12px 0}ul,ol{padding-left:1.65em;margin:10px 0}li{margin:5px 0}strong{font-weight:650}hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;line-height:1.65}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f7;color:#244c70}tr:nth-child(even){background:#f7f9fc}.table-wrap{overflow-x:auto}
+.flow{border:1px solid var(--line);border-radius:12px;padding:20px;background:#f8fafc;margin:22px 0}
+.node{max-width:590px;margin:auto;padding:14px;border:1px solid #b8cde0;border-radius:8px;text-align:center;background:#fff}.node span{display:block;color:var(--muted);font-size:14px}.arrow{text-align:center;color:#527797;font-size:24px;line-height:1.35}
+.badge{display:inline-block;padding:2px 10px;border-radius:16px;font-size:13px;font-weight:650;white-space:nowrap}.success{background:#e1f3e7;color:#21623c}.warning{background:#fff0d5;color:#8b580b}.danger{background:#fde5e3;color:#a32c26}.info{background:#e1effc;color:#23588d}
+.risks,.checklist{border:1px solid var(--line);border-radius:12px;padding:10px 18px;margin:20px 0}.risk{display:flex;align-items:flex-start;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.risk:last-child{border-bottom:none}.risk>.badge{min-width:45px;text-align:center}.risk p{margin:4px 0 0}
+.progresshead{display:flex;justify-content:space-between;align-items:center;padding:8px 0}.progresshead span{color:var(--muted)}progress{width:100%;height:10px;accent-color:#16834d}.checklist label{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.checklist label:last-child{border-bottom:none}.checklist input{margin-top:7px;width:18px;height:18px;accent-color:#16834d;flex-shrink:0}.checklist small{display:block;font-size:14px;color:var(--muted)}
+@media(max-width:700px){body{background:#fff}main{margin:0;padding:22px 16px;border:0;border-radius:0}h1{font-size:25px}h2{font-size:20px}table{min-width:500px}.risk{gap:10px}.flow{padding:12px}}
+@media print{body{background:white;font-size:11pt}main{margin:0;padding:0;max-width:none;border:0}h2,h3{break-after:avoid}tr,.risk,.node,.checklist label{break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0}}
+</style></head><body><main><h1 id="it-vendor-调查-memo-与田中さん的访谈">IT Vendor 调查 Memo —
+与田中さん的访谈</h1>
+<p><strong>主题：</strong> Algo IT Vendor
+现状、人员能力、任务分配、成本效益及未来组织建设<br />
+<strong>访谈对象：</strong> 田中さん<br />
+<strong>访谈性质：</strong> 信息收集及现状调查，非正式人员考核或 Vendor
+调整决策<br />
+<strong>资料来源：</strong> Tanaka-san.txt（约30分钟会议录音）</p>
+<hr />
+<h2 id="executive-summary">1. Executive Summary</h2>
+<p>本次访谈的主要目的，是了解目前 Algo IT 团队中各 Vendor
+的实际工作内容、技术能力、人员特点、管理方式及组织上的潜在风险，为今后的预算制定、人员扩充和资源配置提供依据。</p>
+<p>主要发现如下：</p>
+<ul>
+<li>目前对正式员工的工作内容和能力已有较充分的了解，但对 Vendor
+人员缺乏系统性的认识。</li>
+<li>Vendor 基本按照 Jira Ticket 进行动态任务分配，没有严格按照 Algo
+Strategy 划分负责人。</li>
+<li>国井さん拥有较深的 Algo
+业务知识和系统知识，能够主动发现设计及实现中的潜在问题，是目前重要的知识依赖点。</li>
+<li>重松さん具有较强的工作推进能力和责任感，太田君则具有良好的技术潜力及成长性。</li>
+<li>部分资深 Vendor 虽然拥有较长的 Algo
+开发经验，但主要承担指示执行型工作，独立发现问题和进行系统性设计的能力有限。</li>
+<li>ACN
+的整体开发产出与其较高的人员成本是否匹配，值得进一步调查。不过，加藤さん在
+CI/CD 和自动化方面的贡献获得了较高评价。</li>
+<li>田中さん承担了大量技术判断、任务协调、规格制定和 Review
+工作，存在潜在的管理及技术瓶颈。</li>
+<li>下一阶段建议针对重点 Vendor 开展访谈，并建立客观的 Skill Matrix
+和人员依赖关系图。</li>
+</ul>
+<h2 id="调查背景与目的">2. 调查背景与目的</h2>
+<h3 id="当前存在的信息差">2.1 当前存在的信息差</h3>
+<p>目前 Bao 对 Algo 正式员工的情况相对了解，原因包括：</p>
+<ul>
+<li>共同参加每日 Scrum Meeting。</li>
+<li>经常进行技术讨论和业务沟通。</li>
+<li>能够了解每位员工的负责领域、工作量以及技术特点。</li>
+<li>可以对管理层提出的人员和资源配置问题作出一定程度的判断。</li>
+</ul>
+<p>相比之下，对 Vendor
+的认知主要来自田中さん等人的间接评价，缺少第一手信息。</p>
+<p>目前难以充分回答以下问题：</p>
+<ul>
+<li>每位 Vendor 实际负责什么工作？</li>
+<li>各人的技术能力和业务知识处于什么水平？</li>
+<li>哪些人能够独立承担复杂开发？</li>
+<li>哪些人主要承担执行型工作？</li>
+<li>当前 Vendor 人数是否合理？</li>
+<li>如果增加预算，应该补充什么类型的人才？</li>
+<li>如果某个 Vendor 提出人员替换方案，应该如何判断其可行性？</li>
+</ul>
+<h3 id="本次调查并非以削减成本为目的">2.2
+本次调查并非以削减成本为目的</h3>
+<p>会议中特别强调，Algo
+目前属于重点发展领域，整体方向更倾向于增加投入，而非立即缩减人员。</p>
+<p>Cost Cutting 只是未来可能出现的管理场景之一。</p>
+<p>本次调查的实际目的包括：</p>
+<ol type="1">
+<li>提高 Vendor 组织和能力的透明度。</li>
+<li>为未来预算申请和人员增加提供依据。</li>
+<li>判断现有资源是否符合业务发展的需要。</li>
+<li>提前识别关键人员依赖风险。</li>
+<li>为未来 Vendor 的调整、替换或工作范围转移做好准备。</li>
+<li>识别具有长期培养价值的人才。</li>
+</ol>
+<p>因此，现阶段属于 <strong>Fact Finding / Current State
+Assessment</strong>，不需要立即得出人员调整结论。</p>
+<hr />
+<h2 id="当前-it-vendor-的开发管理模式">3. 当前 IT Vendor
+的开发管理模式</h2>
+<h3 id="jira-ticket-分配流程">3.1 Jira Ticket 分配流程</h3>
+<p>田中さん介绍，目前基本按照以下流程进行开发管理：</p>
+<div class="flow">
+<div class="node">
+<strong>Business Requirement / Jira
+Ticket</strong><span>正式员工确定开发需求及优先级</span>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+<strong>Vendor Leader</strong><span>田中さん与 Vendor Leader
+协商担当人员</span>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+<strong>Vendor Developer</strong><span>调查、设计、实现及测试</span>
+</div>
+<div class="arrow">
+↕
+</div>
+<div class="node">
+<strong>Technical Review / Specification
+Discussion</strong><span>田中さん参与技术判断、Review及规格确认</span>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+<strong>Production Release</strong><span>目前主要由正式员工负责</span>
+</div>
+</div>
+<p>在人员分配时，主要考虑：</p>
+<ul>
+<li>当时是否已有大型开发案件。</li>
+<li>当前 Workload。</li>
+<li>技术能力。</li>
+<li>过去类似案件的开发经验。</li>
+<li>个人擅长的工作类型。</li>
+<li>任务本身的复杂程度。</li>
+</ul>
+<p>原则上通过 Vendor Leader 进行任务分配，正式员工可以与 Leader
+协商适合的担当人员，但应注意直接工作指示与现有契约管理规则之间的边界。</p>
+<h3 id="没有严格的-strategy-ownership">3.2 没有严格的 Strategy
+Ownership</h3>
+<p>目前 Vendor 并未按照 VWAP、Target Close 等 Algo Strategy
+进行固定分工，而是根据 Jira Ticket 动态分配。</p>
+<p>但实际上存在一定的经验性分工：</p>
+<ul>
+<li>国井さん倾向于承担复杂的 Algo Logic 相关案件。</li>
+<li>重松さん过去调查过 Agency Pairs，并负责过 Target Close 3 初次
+Release 的测试，因此相关案件经常交给他。</li>
+<li>部分人员适合承担跨 Strategy 的横向展开、Custom Logic
+移植以及有明确范围的修改工作。</li>
+</ul>
+<p>这种模式具有灵活性，但也可能造成以下问题：</p>
+<ul>
+<li>Strategy 的长期 Ownership 不明确。</li>
+<li>系统知识逐渐集中在少数资深人员身上。</li>
+<li>新成员难以系统性地积累特定领域的知识。</li>
+<li>每次任务分配都可能需要田中さん参与判断。</li>
+<li>尚不清楚是否具备充分的 Backup Coverage。</li>
+</ul>
+<hr />
+<h2 id="vendor-主要人员能力及特点">4. Vendor 主要人员能力及特点</h2>
+<p>以下内容基于田中さん在本次访谈中的定性评价，不属于正式绩效考核。</p>
+<h3 id="国井さん-核心业务及系统知识持有者">4.1 国井さん —
+核心业务及系统知识持有者</h3>
+<p><span class="badge success">优先访谈</span> <span
+class="badge warning">关键人员依赖</span></p>
+<p><strong>主要优势：</strong></p>
+<ul>
+<li>Algo 系统开发经验丰富。</li>
+<li>熟悉既有 Logic、历史实现以及各种复杂 Case。</li>
+<li>不仅能够按照 Specification 进行开发，还会主动思考潜在问题。</li>
+<li>能够预判 Logic 修改所产生的副作用。</li>
+<li>能够发现 Specification 中可能遗漏的 Edge Case。</li>
+<li>对 Reset / No Reset 等复杂 Algo Logic 具有较强的理解能力。</li>
+</ul>
+<p>田中さん认为，国井さん的重要价值不单纯在于 Coding
+Skill，而在于其长期积累的系统知识和问题发现能力。</p>
+<p>例如，当提出某项 Logic 修改时，他能够主动指出：</p>
+<ul>
+<li>哪些现有行为可能受到影响。</li>
+<li>是否会引发新的异常 Case。</li>
+<li>修改后不同 Logic 之间是否产生冲突。</li>
+<li>是否有需要同步进行的其他修正。</li>
+</ul>
+<p><strong>潜在风险：</strong></p>
+<ul>
+<li>复杂业务知识集中于个人。</li>
+<li>短期内可能难以找到具有同等业务知识的替代人员。</li>
+<li>即使其他 Vendor 能提供 Coding
+能力较强的开发人员，也不代表可以直接替代其作用。</li>
+</ul>
+<p><strong>后续调查重点：</strong></p>
+<ul>
+<li>目前具体承担哪些复杂案件？</li>
+<li>哪些系统知识只有他掌握？</li>
+<li>是否存在明确的 Backup Person？</li>
+<li>如何进行 Knowledge Transfer？</li>
+<li>是否有机会将其隐性知识转化为 Wiki、设计文档和 Regression Test？</li>
+</ul>
+<hr />
+<h3 id="重松さん-工作推进能力及-leadership">4.2 重松さん —
+工作推进能力及 Leadership</h3>
+<p><span class="badge success">优先访谈</span></p>
+<p>田中さん对重松さん的主要评价是「仕事ができる人」。</p>
+<p>这里强调的并不只是技术能力，而是综合性的工作完成能力。</p>
+<p><strong>主要优势：</strong></p>
+<ul>
+<li>具有较强的责任感。</li>
+<li>能够推动分配给自己的工作。</li>
+<li>工作方式比较稳健。</li>
+<li>可以承担 Vendor Leader 的职责，同时参与实际 Coding。</li>
+<li>在部分 Algo Strategy 中拥有实际项目经验。</li>
+</ul>
+<p><strong>已知经验：</strong></p>
+<ul>
+<li>Agency Pairs 调查。</li>
+<li>Target Close 3 初次 Release 的测试工作。</li>
+<li>Algo Development。</li>
+<li>Vendor 内部协调和工作推进。</li>
+</ul>
+<p><strong>未来潜在作用：</strong></p>
+<p>如果未来扩大现有 IT 开发团队，或者逐步转移其他 Vendor
+的工作范围，重松さん可能成为重要的管理及技术协调人员。</p>
+<p>但仅依赖一名 Leader 来覆盖扩大后的团队，可能存在 Capacity 风险。</p>
+<h3 id="太田君ricky-具备较高成长潜力的年轻开发人员">4.3 太田君（Ricky）—
+具备较高成长潜力的年轻开发人员</h3>
+<p><span class="badge info">重点培养候选</span></p>
+<p>田中さん认为太田君具有较好的技术 Sense，而且目前成长速度较快。</p>
+<p><strong>主要优势：</strong></p>
+<ul>
+<li>对系统和技术的理解能力较好。</li>
+<li>Coding 能力获得积极评价。</li>
+<li>具备较好的学习能力。</li>
+<li>对自身能力和经验有一定客观认知。</li>
+<li>已开始承担 Take Logic 等相关开发工作。</li>
+<li>与相对资深的人员相比，技术潜力受到认可。</li>
+</ul>
+<p>不过，与重松さん相比，两人属于不同类型的开发人员。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>评价维度</th>
+<th>重松さん</th>
+<th>太田君</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>工作推进能力</td>
+<td>较成熟</td>
+<td>正在成长</td>
+</tr>
+<tr class="even">
+<td>责任承担</td>
+<td>能够较独立地推进</td>
+<td>逐渐增强</td>
+</tr>
+<tr class="odd">
+<td>技术 Sense</td>
+<td>良好</td>
+<td>较受认可</td>
+</tr>
+<tr class="even">
+<td>项目经验</td>
+<td>相对丰富</td>
+<td>仍在积累</td>
+</tr>
+<tr class="odd">
+<td>Leadership</td>
+<td>已承担相关职责</td>
+<td>有待进一步观察</td>
+</tr>
+<tr class="even">
+<td>当前定位</td>
+<td>稳定的核心人员</td>
+<td>成长型开发人员</td>
+</tr>
+</tbody>
+</table></div>
+<p>建议未来给予太田君更多具有一定复杂度的开发任务，并观察其从 Coding
+capability 向独立设计及 End-to-End Ownership 发展的情况。</p>
+<h3 id="田島さん-资深执行型开发人员">4.4 田島さん —
+资深执行型开发人员</h3>
+<p>田島さん属于 SY 二次受け的人员，据田中さん介绍，其 Algo
+开发历史较长，可能从 ZETA 相关开发时期就已经参与。</p>
+<p><strong>主要优势：</strong></p>
+<ul>
+<li>拥有较长的 Algo 开发经验。</li>
+<li>能够认真完成明确交付的任务。</li>
+<li>擅长整理和执行有清晰范围的工作。</li>
+<li>适合进行现有 Logic 的横向展开。</li>
+<li>适合将某个 Custom Logic 应用到其他 Strategy。</li>
+</ul>
+<p><strong>能力上的局限：</strong></p>
+<p>田中さん认为，其作为 Programmer
+完成明确指示的工作没有明显问题，但作为 SE（System
+Engineer），主动发现问题的能力相对有限。</p>
+<p>主要体现在：</p>
+<ul>
+<li>倾向于按照已经给出的 Specification 实现。</li>
+<li>不一定主动质疑 Specification。</li>
+<li>较少主动调查潜在的关联影响。</li>
+<li>不一定能够主动发现类似问题是否存在于其他模块。</li>
+</ul>
+<p>这并不意味着其技术能力较差，而是其工作模式更适合明确指示下的执行型开发。</p>
+<p>此外，过去的沟通中曾出现对直接工作指示权限较为敏感的情况，因此后续访谈需要注意契约及管理边界。</p>
+<p>如果访谈时间有限，可以降低其第一轮访谈优先级。但不宜在未直接了解本人及实际开发成果的情况下，作出负面的正式评价。</p>
+<h3 id="加藤さん-cicd-及-it-automation-专家">4.5 加藤さん — CI/CD 及 IT
+Automation 专家</h3>
+<p><span class="badge success">优先访谈</span></p>
+<p>加藤さん在 CI/CD、开发环境和自动化方向获得了田中さん较高的评价。</p>
+<p><strong>主要贡献：</strong></p>
+<ul>
+<li>CI/CD 改善。</li>
+<li>IT Engineering Automation。</li>
+<li>开发及交付流程效率提升。</li>
+<li>过去一年持续推动多个技术改善项目。</li>
+</ul>
+<p>加藤さん的人员成本较高，但田中さん认为其在专业领域产生了相应的成果。</p>
+<p><strong>需要考虑的未来问题：</strong></p>
+<p>CI/CD 和 Automation
+项目具有一定阶段性。当现有基础设施改善完成以后，工作可能逐渐转为维护。</p>
+<p>届时需要考虑：</p>
+<ul>
+<li>是否让加藤さん进一步参与 Algo Development。</li>
+<li>是否可以承担更多 Algo 技术 Leadership。</li>
+<li>是否能够与重松さん共同支持扩大的开发团队。</li>
+<li>是否能够继续推动下一阶段的 Engineering Productivity 改善。</li>
+</ul>
+<p>结合目前 Coding Agent 的发展，也可以进一步调查：</p>
+<ul>
+<li>Automated Testing。</li>
+<li>Regression Test Automation。</li>
+<li>Automated Code Review。</li>
+<li>AI-assisted Development。</li>
+<li>自动生成技术文档。</li>
+<li>Release Process Automation。</li>
+</ul>
+<p>以上 AI 相关内容是基于访谈后的延伸建议，并非会议中已确定的项目。</p>
+<h3 id="其他人员">4.6 其他人员</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>人员</th>
+<th>目前了解到的信息</th>
+<th>后续建议</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>小川さん</td>
+<td>Vendor Leader，参与日常进度管理</td>
+<td>了解 Vendor 整体管理及任务分配</td>
+</tr>
+<tr class="even">
+<td>吉田さん</td>
+<td>加入团队时间相对较短</td>
+<td>待积累更多工作记录后评估</td>
+</tr>
+<tr class="odd">
+<td>インド側のメンバー（2名）</td>
+<td>主要远程协作</td>
+<td>调查具体职责、沟通效率与独立开发能力</td>
+</tr>
+<tr class="even">
+<td>Automation 担当者</td>
+<td>获得其他团队成员的访谈推荐</td>
+<td>调查具体成果和未来发展方向</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="vendor-成本与开发效率">5. Vendor 成本与开发效率</h2>
+<h3 id="对-acn-开发能力的评价">5.1 对 ACN 开发能力的评价</h3>
+<p>会议中讨论了 Accenture（ACN）的人员成本与开发产出是否匹配的问题。</p>
+<p>田中さん提到：</p>
+<ul>
+<li>ACN 的人员费用相对较高，讨论中提到了接近两倍的成本差异。</li>
+<li>但实际 Algo 开发速度并没有表现出同等幅度的差异。</li>
+<li>因此，从普通 Algo Development 的角度来看，其 Cost Performance
+值得进一步调查。</li>
+</ul>
+<p>不过，不能简单地把所有 ACN 人员作为一个整体进行评价。</p>
+<p>例如，加藤さん虽然成本较高，但其在 CI/CD 和 Automation
+方面的专业贡献得到了明确认可。</p>
+<h3 id="建议的评价框架">5.2 建议的评价框架</h3>
+<p>Vendor 的价值不应只由 Coding Speed 或完成 Jira Ticket
+的数量决定。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>评价维度</th>
+<th>主要调查内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cost</td>
+<td>单价、月度成本、年度成本</td>
+</tr>
+<tr class="even">
+<td>Development Productivity</td>
+<td>开发周期及有效交付量</td>
+</tr>
+<tr class="odd">
+<td>Quality</td>
+<td>Bug、Rework、Regression</td>
+</tr>
+<tr class="even">
+<td>Domain Knowledge</td>
+<td>Algo 业务及既有系统理解</td>
+</tr>
+<tr class="odd">
+<td>Independence</td>
+<td>能否独立调查、设计、实现</td>
+</tr>
+<tr class="even">
+<td>Problem Solving</td>
+<td>是否主动发现潜在问题</td>
+</tr>
+<tr class="odd">
+<td>Ownership</td>
+<td>能否承担完整案件</td>
+</tr>
+<tr class="even">
+<td>Leadership</td>
+<td>团队管理及其他人员培养</td>
+</tr>
+<tr class="odd">
+<td>Knowledge Transfer</td>
+<td>文档化及 Backup 建设</td>
+</tr>
+<tr class="even">
+<td>Automation</td>
+<td>是否能够提高整个团队的生产力</td>
+</tr>
+</tbody>
+</table></div>
+<p>尤其需要区分：</p>
+<ul>
+<li>单纯执行开发工作的人员。</li>
+<li>能够独立承担复杂案件的 SE。</li>
+<li>掌握关键业务知识的 Domain Expert。</li>
+<li>能够提升整体组织生产力的 Engineering Specialist。</li>
+</ul>
+<p>上述不同类型人员的成本效益不能仅通过同一个 Coding Productivity
+指标进行比较。</p>
+<p>目前没有拿到实际合同单价、开发工时和交付质量数据，因此暂时不能对 ACN
+与 SY 的整体成本效益作出确定结论。</p>
+<hr />
+<h2 id="当前-vendor-管理及沟通方式">6. 当前 Vendor 管理及沟通方式</h2>
+<h3 id="日常进度管理">6.1 日常进度管理</h3>
+<p>田中さん目前主要通过 Vendor Leader 了解开发人员的日常进度。</p>
+<ul>
+<li>与 Leader 进行每日沟通。</li>
+<li>通过 Leader 获取其团队成员的工作进度。</li>
+<li>原则上不与每位 Developer 分别召开固定 Daily Meeting。</li>
+<li>当出现问题、技术咨询或 Review 需求时，再进行个别沟通。</li>
+</ul>
+<h3 id="code-review">6.2 Code Review</h3>
+<p>目前主要采用：</p>
+<ul>
+<li>Git 上的 Code Review。</li>
+<li>线上技术讨论。</li>
+<li>必要时由开发人员直接解释实现内容，并现场或在线完成 Review。</li>
+</ul>
+<p>在时间比较紧张的情况下，田中さん认为直接听取开发人员的说明，有时比单纯通过
+Git 反复 Review 更有效率。</p>
+<h3 id="remote-work">6.3 Remote Work</h3>
+<p>目前只有重松さん、加藤さん等少数人员偶尔到办公室。</p>
+<p>其他相当一部分 Vendor 主要通过 Remote Work
+开展工作，部分成员甚至尚未与田中さん进行过实际面对面交流。</p>
+<p>潜在的问题包括：</p>
+<ul>
+<li>对成员实际能力和个人特点的了解不足。</li>
+<li>非正式技术交流较少。</li>
+<li>Knowledge Sharing 可能不足。</li>
+<li>正式员工与 Vendor 之间的沟通主要集中于具体任务。</li>
+<li>不容易发现个人的成长意愿和潜在能力。</li>
+</ul>
+<p>但会议并未确认 Remote Work
+本身造成了明确的交付效率问题，因此需要通过实际工作情况进一步判断。</p>
+<hr />
+<h2 id="当前组织的主要风险">7. 当前组织的主要风险</h2>
+<div class="risks">
+<div class="risk">
+<span class="badge danger">高</span>
+<div>
+<strong>关键人员知识依赖</strong>
+<p>
+国井さん等资深人员掌握大量复杂 Algo Logic 和历史知识，替代难度可能较高。
+</p>
+</div>
+</div>
+<div class="risk">
+<span class="badge danger">高</span>
+<div>
+<strong>田中さん的工作瓶颈</strong>
+<p>
+任务分配、技术判断、Specification、Review、Vendor
+沟通等工作集中在田中さん身上。随着团队扩大，管理负荷可能进一步增加。
+</p>
+</div>
+</div>
+<div class="risk">
+<span class="badge warning">中高</span>
+<div>
+<strong>人员能力透明度不足</strong>
+<p>
+缺乏系统性的 Skill Matrix，管理层难以判断现有人员配置是否合理。
+</p>
+</div>
+</div>
+<div class="risk">
+<span class="badge warning">中高</span>
+<div>
+<strong>Vendor 成本效益不明确</strong>
+<p>
+尚未形成基于成本、质量、交付效率及技术贡献的客观评价体系。
+</p>
+</div>
+</div>
+<div class="risk">
+<span class="badge warning">中</span>
+<div>
+<strong>Leadership Capacity</strong>
+<p>
+未来如果扩大团队或转移 SY 的部分工作，现有 Leader 的管理能力及 Backup
+配置可能不足。
+</p>
+</div>
+</div>
+<div class="risk">
+<span class="badge warning">中</span>
+<div>
+<strong>Strategy Ownership 不明确</strong>
+<p>
+Jira 驱动的动态分配具有灵活性，但缺乏清晰的长期知识归属及 Backup 关系。
+</p>
+</div>
+</div>
+</div>
+<p>以上风险等级为基于本次访谈的初步分析，并非会议正式决定。</p>
+<hr />
+<h2 id="下一阶段-vendor-访谈计划">8. 下一阶段 Vendor 访谈计划</h2>
+<p>建议第一阶段不必对所有 Vendor
+进行访谈，而是优先选择信息价值较高、对组织发展较为重要的人员。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>访谈对象</th>
+<th>主要目的</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1</td>
+<td>国井さん</td>
+<td>核心 Algo 知识、系统历史及关键人员依赖</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>重松さん</td>
+<td>Leadership、开发组织及未来团队扩充</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>加藤さん</td>
+<td>CI/CD、Automation、未来技术改善方向</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>小川さん</td>
+<td>Vendor 管理、整体人员能力及资源配置</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>Automation 担当者</td>
+<td>自动化项目成果及未来开发效率提升</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>太田君</td>
+<td>技术成长、独立开发能力及培养方向</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>其他开发人员</td>
+<td>补充 Skill Matrix 和了解实际分工</td>
+</tr>
+<tr class="even">
+<td>P3</td>
+<td>新加入或执行型人员</td>
+<td>根据第一阶段调查结果决定</td>
+</tr>
+</tbody>
+</table></div>
+<p>建议每人安排约 20–30 分钟，以 Casual Interview 的形式进行。</p>
+<p>会议中也讨论了此类沟通的定位：主要用于了解人员及工作情况，而不是直接向
+Vendor 分配新的工作任务。</p>
+<h3 id="建议统一使用的访谈问题">8.1 建议统一使用的访谈问题</h3>
+<p><strong>Current Responsibility</strong></p>
+<ul>
+<li>目前主要负责什么工作？</li>
+<li>最近半年参与过哪些主要开发项目？</li>
+<li>哪些 Algo Strategy 或系统模块最熟悉？</li>
+</ul>
+<p><strong>Technical Capability</strong></p>
+<ul>
+<li>哪些类型的开发可以独立完成？</li>
+<li>哪些工作需要正式员工或其他资深人员支持？</li>
+<li>是否参与 Specification、Design、Coding、Testing 的完整流程？</li>
+</ul>
+<p><strong>Development Process</strong></p>
+<ul>
+<li>当前开发流程中最大的瓶颈是什么？</li>
+<li>哪些工作占用了较多时间？</li>
+<li>Specification 和技术沟通是否充分？</li>
+<li>Code Review 和 Testing 有哪些改善空间？</li>
+</ul>
+<p><strong>Knowledge Dependency</strong></p>
+<ul>
+<li>哪些系统模块只有特定人员比较熟悉？</li>
+<li>如果关键人员休假或离开，是否有人能够接替？</li>
+<li>现有 Wiki 和技术文档是否充分？</li>
+</ul>
+<p><strong>Career Development</strong></p>
+<ul>
+<li>今后希望参与什么类型的开发？</li>
+<li>是否希望更多地承担设计、技术判断或 Leadership 职责？</li>
+<li>对 Automation、AI Coding Agent 等方向是否有兴趣？</li>
+</ul>
+<p><strong>Improvement Proposal</strong></p>
+<ul>
+<li>如果可以改变目前团队的一项工作方式，最希望改变什么？</li>
+<li>哪些工作可以通过自动化减少？</li>
+<li>如何能够提高整个 Algo IT 团队的开发效率？</li>
+</ul>
+<hr />
+<h2 id="vendor-调查-to-do-list">9. Vendor 调查 To-do List</h2>
+<div id="checklist" class="checklist">
+<div class="progresshead">
+<strong>调查进度</strong><span id="count">0 / 12</span>
+</div>
+<progress id="progress" value="0" max="12">
+</progress>
+<p><label><input type="checkbox"><span><strong>组织结构</strong><small>确认所有
+Vendor 的所属公司、契约关系及 Leader</small></span></label>
+<label><input type="checkbox"><span><strong>Cost
+Structure</strong><small>调查各 Vendor
+人员的月度单价及年度成本</small></span></label>
+<label><input type="checkbox"><span><strong>Responsibility
+Mapping</strong><small>整理每个人的当前职责及历史项目经验</small></span></label>
+<label><input type="checkbox"><span><strong>Skill
+Matrix</strong><small>建立技术、业务知识及独立开发能力评价表</small></span></label>
+<label><input type="checkbox"><span><strong>Key Person
+Risk</strong><small>调查国井さん等关键人员的知识依赖及
+Backup</small></span></label>
+<label><input type="checkbox"><span><strong>Management
+Bottleneck</strong><small>调查田中さん的
+Review、规格设计及协调工作负荷</small></span></label>
+<label><input type="checkbox"><span><strong>ACN Cost
+Performance</strong><small>比较成本、实际产出、交付质量和专业技术贡献</small></span></label>
+<label><input type="checkbox"><span><strong>Automation
+Roadmap</strong><small>调查加藤さん及其他 Automation
+担当者的成果与未来计划</small></span></label>
+<label><input type="checkbox"><span><strong>Vendor
+Interview</strong><small>安排第一阶段重点人员访谈</small></span></label>
+<label><input type="checkbox"><span><strong>Knowledge
+Transfer</strong><small>调查 Wiki、设计文档及 Regression Test
+的覆盖程度</small></span></label>
+<label><input type="checkbox"><span><strong>Future
+Organization</strong><small>制定团队扩充、Leadership 强化及 Backup
+建设方案</small></span></label>
+<label><input type="checkbox"><span><strong>Management
+Reporting</strong><small>向
+Tetsuさん汇报调查事实、主要发现及下一阶段计划</small></span></label></p>
+</div>
+<h2 id="最终建议建立-vendor-skill-matrix">10. 最终建议：建立 Vendor
+Skill Matrix</h2>
+<p>建议完成访谈后，形成一张完整的 Vendor Capability
+Matrix，作为未来管理及预算讨论的基础。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>评价项目</th>
+<th>国井</th>
+<th>重松</th>
+<th>太田</th>
+<th>田島</th>
+<th>加藤</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Algo Domain Knowledge</td>
+<td>强</td>
+<td>较强</td>
+<td>成长中</td>
+<td>有长期经验</td>
+<td>待确认</td>
+</tr>
+<tr class="even">
+<td>Coding Skill</td>
+<td>良好</td>
+<td>良好</td>
+<td>良好</td>
+<td>良好</td>
+<td>待确认</td>
+</tr>
+<tr class="odd">
+<td>System Design</td>
+<td>较强</td>
+<td>待确认</td>
+<td>待确认</td>
+<td>待确认</td>
+<td>待确认</td>
+</tr>
+<tr class="even">
+<td>Proactive Problem Solving</td>
+<td>强</td>
+<td>待确认</td>
+<td>待确认</td>
+<td>相对有限</td>
+<td>待确认</td>
+</tr>
+<tr class="odd">
+<td>Task Ownership</td>
+<td>待确认</td>
+<td>强</td>
+<td>成长中</td>
+<td>明确任务型</td>
+<td>较强</td>
+</tr>
+<tr class="even">
+<td>Leadership</td>
+<td>待确认</td>
+<td>有经验</td>
+<td>待确认</td>
+<td>待确认</td>
+<td>潜在候选</td>
+</tr>
+<tr class="odd">
+<td>CI/CD &amp; Automation</td>
+<td>待确认</td>
+<td>待确认</td>
+<td>待确认</td>
+<td>待确认</td>
+<td>强</td>
+</tr>
+<tr class="even">
+<td>Backup Coverage</td>
+<td>待调查</td>
+<td>待调查</td>
+<td>待调查</td>
+<td>待调查</td>
+<td>待调查</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>此表为根据田中さん访谈内容整理的初步定性评价，不应直接作为正式人员考核、合同续约或人员替换的依据。</em></p>
+<hr />
+<h2 id="conclusion">11. Conclusion</h2>
+<p>我认为这次调查最有价值的地方，并不是判断哪一个 Vendor 好、哪一个
+Vendor
+不好，而是把目前主要依赖田中さん个人经验的人员管理知识，逐步转化为组织可以使用的信息。</p>
+<p>尤其需要明确三个问题：</p>
+<ol type="1">
+<li><p><strong>Who can do what?</strong><br />
+每个人具备什么能力，可以独立承担何种复杂程度的工作。</p></li>
+<li><p><strong>Who depends on whom?</strong><br />
+哪些人员、业务知识和系统模块存在关键依赖关系。</p></li>
+<li><p><strong>Where should we invest next?</strong><br />
+如果 Algo IT 进一步扩大投入，应该增加普通开发人员、资深 SE、技术
+Leader，还是 Automation Specialist。</p></li>
+</ol>
+<p>从长期来看，这次 Vendor 调查应该成为 Algo IT
+组织建设的一部分，而不只是一次人员盘点。</p>
+<p><strong>现阶段的建议是先完成访谈和现状可视化，不急于决定 Vendor
+替换、成本削减或人员调整。</strong></p>
+<p>注：原始录音转写中存在部分人名、公司简称及技术术语的识别错误，我已根据上下文进行合理修正。其中个别人名、正式契约关系及具体成本倍数，建议在制作正式管理层报告前与田中さん确认。</p>
+</main><script>document.getElementById('checklist').addEventListener('change',function(){const n=this.querySelectorAll('input:checked').length;document.getElementById('count').textContent=n+' / 12';document.getElementById('progress').value=n;});</script></body></html>
