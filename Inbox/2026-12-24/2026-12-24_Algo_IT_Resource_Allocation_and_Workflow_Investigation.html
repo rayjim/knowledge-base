@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algo IT Resource Allocation and Development Workflow Investigation</title>
+<style>
+:root{color-scheme:light;--ink:#15263a;--muted:#55667a;--blue:#155b8b;--line:#d8e1ea;--bg:#f3f6f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",sans-serif}main{max-width:1040px;margin:auto;padding:30px 24px 72px}header{background:#17324c;color:white;padding:32px;border-radius:14px;margin-bottom:22px}header h1{font-size:32px;line-height:1.25;margin:10px 0}header p{color:#dce8f1;margin:0}.meta{font-size:13px;letter-spacing:.06em;color:#b5d7ec}section{background:white;border:1px solid var(--line);border-radius:12px;margin:20px 0;padding:26px}h2{font-size:23px;margin:0 0 18px;border-bottom:2px solid #e2eaf0;padding-bottom:8px}h3{font-size:18px;margin-top:22px;color:var(--blue)}p,li{overflow-wrap:anywhere}li{margin:4px 0}a{color:var(--blue)}.notice{background:#fff7e5;border:1px solid #e9d5a5;border-radius:9px;padding:15px;color:#674c13;font-size:14px}.callout{background:#eaf4fa;border-left:4px solid #377ba7;padding:14px 18px;margin:15px 0}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;min-width:550px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:12px}th{background:#eaf0f5;color:#294b66}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}.flow span{background:#eaf4fa;border:1px solid #c4dcea;padding:12px;border-radius:8px;font-weight:600}.flow b{color:#67869a}.prompt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0}button{background:#155b8b;color:white;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #d5e0e8;border-radius:8px;padding:20px;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#182a3e}footer{color:var(--muted);font-size:13px}nav a{display:inline-block;margin-right:16px;margin-bottom:6px}@media(max-width:640px){main{padding:14px 12px 40px}header,section{padding:19px}header h1{font-size:24px}h2{font-size:20px}}@media print{body{background:white}main{max-width:none;padding:0}section{break-inside:avoid;border:none}header{background:white;color:black;padding:0}header p,.meta{color:black}button,nav{display:none}pre{font-size:10pt}}
+</style></head><body><main>
+<header><div class="meta">ALGO DEV · MANAGEMENT / ENGINEERING · 2026-12-24</div><h1>Algo IT Resource Allocation and Development Workflow Investigation</h1><p>开发资源配置、Vendor 组织能力及 Jira / Git / PR 历史调查</p></header>
+<div class="notice"><strong>版本说明：</strong>本文根据已恢复的历史回答要点及 2026-12-24 田中さん访谈 Memo 重新整理。历史回答全文无法完整取回，因此本文件并非逐字原文转换；未能核对的措辞、调查细节和英文 Prompt 已按原有调查方向补全。所有调查假设须由实际证据验证。</div>
+<section><h2>目录</h2><nav><a href="#one">一、现状判断</a><a href="#two">二、推荐管理模式</a><a href="#three">三、调查维度</a><a href="#four">四、调查设计</a><a href="#five">五、英文 Prompt</a><a href="#six">六、执行顺序</a><a href="#seven">七、最终建议</a></nav></section>
+<section id="one"><h2>一、对当前 Algo IT 开发体制的判断</h2>
+<p>现有体制主要通过 Jira Ticket 进行动态任务分配。正式员工负责业务需求及优先级，田中さん与 Vendor Leader 讨论担当人员，Vendor Developer 负责调查、设计、实现及测试；田中さん参与技术判断、Review 和规格确认，Production Release 目前主要由正式员工负责。</p>
+<div class="flow"><span>Business Requirement / Jira</span><b>→</b><span>Vendor Leader</span><b>→</b><span>Developer</span><b>→</b><span>Review / Testing</span><b>→</b><span>Production Release</span></div>
+<p>从短期灵活使用资源的角度，这种方式本身是合理的。每个案件可以根据当前 Workload、已有项目、技术能力、类似经验和任务复杂度再安排合适的人。但长期来看，需要进一步确认：</p>
+<ul><li>是否缺少明确的 Domain Ownership，例如 VWAP、Target Close 等领域的持续技术责任。</li><li>关键系统知识是否过于集中于少数人员，且缺少可靠的 Backup Coverage。</li><li>是否有足够客观的任务、贡献和能力数据来支持分配决策。</li><li>田中さん是否承担了过多技术判断、协调、Review 和规格确认，成为潜在瓶颈。</li></ul>
+<p>这不是为了立刻削减成本、做人员排名或者调整 Vendor 合同，而是一次 Fact Finding / Current State Assessment，为今后预算、招聘、培养和资源配置准备客观证据。</p></section>
+<section id="two"><h2>二、推荐的资源配置方式</h2>
+<div class="callout"><strong>Dynamic Task Allocation + Domain Ownership + Backup Coverage</strong></div>
+<div class="scroll"><table><thead><tr><th>机制</th><th>目的</th><th>如何使用</th></tr></thead><tbody><tr><td>Dynamic Task Allocation</td><td>保持开发资源灵活性</td><td>具体 Jira 任务根据优先级、复杂度、能力和可用容量分配。</td></tr><tr><td>Domain Ownership</td><td>确保长期知识积累</td><td>每个重要业务或技术领域明确负责维护知识、设计质量和技术方向的人员。</td></tr><tr><td>Backup Coverage</td><td>降低 Key Person Risk</td><td>每个重要领域识别具备接替能力的人员，通过真实开发和 Review 培养覆盖能力。</td></tr></tbody></table></div>
+<p>Domain Owner 不意味着所有相关 Jira 或开发工作都必须交给同一个人。它主要解决长期技术责任、知识传承以及其他人遇到问题时可以向谁确认的问题。</p>
+<p>应在现有 Vendor Leader 及契约管理的边界内推进，不把数据调查变成对 Vendor 个人的直接指挥或主观考核。</p></section>
+<section id="three"><h2>三、应该调查什么</h2>
+<div class="scroll"><table><thead><tr><th>调查维度</th><th>需要回答的问题</th><th>主要证据</th></tr></thead><tbody>
+<tr><td>Task Allocation</td><td>谁承担哪些任务？分配是否集中？是否频繁改派？</td><td>Jira assignee history、issue type、labels、components</td></tr>
+<tr><td>Domain Coverage</td><td>谁拥有哪个领域的实际经验？是否只有一人具备相关知识？</td><td>Jira 内容、PR、Git、设计文档、Review 记录</td></tr>
+<tr><td>Task Complexity</td><td>谁承担复杂设计、独立调查、一般开发或执行型任务？</td><td>需求、实现范围、依赖、测试、历史讨论</td></tr>
+<tr><td>Workload / WIP</td><td>有无任务过于集中、长期停留或并行过多？</td><td>历史状态、assignment、WIP age</td></tr>
+<tr><td>Development Workflow</td><td>等待分配、开发、Review、测试、Blocked 的时间分布如何？</td><td>Jira changelog、PR timeline、workflow mapping</td></tr>
+<tr><td>Actual Contribution</td><td>实际设计、编码、Review、测试、协调者是否与 assignee 一致？</td><td>Jira、Git、PR、Confluence、可获得的测试与发布记录</td></tr>
+<tr><td>Organizational Risk</td><td>知识依赖、审批或 Review 瓶颈、Vendor 工作分配是否存在结构性风险？</td><td>人员 × Domain 矩阵、参与记录、重复出现的依赖关系</td></tr>
+</tbody></table></div>
+<h3>注意：不能直接用 Jira Ticket 数量来判断个人能力</h3><p>复杂设计任务与简单修改、调查、测试、自动化、技术 Review、跨团队工作在耗时和价值上并不等价。Git commits、代码行数和 PR 数量同样不是个人绩效的直接度量。需要按任务性质、复杂度、可验证贡献和具体上下文综合判断，并通过访谈补充系统中没有记录的工作。</p></section>
+<section id="four"><h2>四、Jira / Git / PR 历史调查的具体设计</h2>
+<h3>4.1 调查范围</h3><ul><li>以最近六个月的 Jira 历史为基础，同时纳入更早创建但尚未关闭或仍在进行的案件。</li><li>先识别相关 Jira Project、Issue Type、实际 Workflow、状态名称和可访问的数据范围，再决定如何统一分析。</li><li>如果能够访问 Confluence、关联 Pull Request 和 Git History，结合实际设计、实现与 Review 的证据进行调查。</li><li>全程只读，不修改 Jira、Wiki、代码、配置或人员记录。</li></ul>
+<h3>4.2 Jira Gate / 状态转换历史</h3><p>不能只读取当前状态，而要读取历史 changelog，重建 assignment、状态转换、等待、退回和完成的时间线。根据实际存在的工作流 Identify Gates，并确认每个状态的业务意义，避免把未确认的状态名称强行映射。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>含义及处理要求</th></tr></thead><tbody>
+<tr><td>Lead Time</td><td>创建到完成的时间，区分已完成与未完成案件。</td></tr><tr><td>Assignment Waiting</td><td>等待首次有效分配的时间，识别重新分配。</td></tr><tr><td>Cycle Time</td><td>从实际进入开发至完成；先确认实际开始/结束定义。</td></tr><tr><td>Review / Testing Time</td><td>处于相关阶段的累计时间，包含重复进入。</td></tr><tr><td>Blocked Time</td><td>可确认的阻塞期；没有证据时不能假定为零。</td></tr><tr><td>Reopen / Reassignment Rate</td><td>重新打开或重新分配的比例及次数，结合原因解释。</td></tr><tr><td>WIP / Aging WIP</td><td>当前在制任务数量以及任务年龄，区分状态和团队。</td></tr>
+</tbody></table></div>
+<h3>4.3 Git 与 PR 历史</h3><p>用 Jira key、关联 URL、branch、PR 标题或 commit message 建立可验证的映射。调查实际参与者、作者、Review、修改范围、Review 时间及重大反复的原因。无法建立可靠映射的记录必须单独列出，不得强行归属给 Jira assignee。</p>
+<h3>4.4 报告方式</h3><p>输出详细 HTML 报告与 issue-level CSV。包括人员/领域 Heatmap、任务类型分布、状态耗时及等待时间图、关键人员依赖、Vendor Distribution、典型 Jira Case Study、风险与管理建议和后续访谈问题。真实链接及数据覆盖率应可核查。</p></section>
+<section id="five"><h2>五、可以直接交给 Coding Agent 的英文 Prompt</h2>
+<div class="prompt-toolbar"><span>English · Read-only investigation</span><button onclick="copyPrompt()">复制完整 Coding Agent Prompt</button></div><div id="status" role="status"></div>
+<pre id="prompt"># Algo IT Resource Allocation and Development Workflow Investigation
+
+## Role and objective
+Act as a senior engineering management analyst and a senior electronic trading systems engineer. Conduct an evidence-based investigation of the current Algo IT development organization, resource allocation, domain knowledge distribution, and development workflow.
+
+The objective is to establish a factual understanding of how development work is allocated and executed, identify opportunities to improve resource allocation and scalability, and prepare evidence for future discussions about organization design, hiring, vendor coverage, and talent development.
+
+This is a current-state assessment, not an exercise to rank employees, evaluate individual performance, reduce vendor headcount, or make personnel decisions.
+
+## Background
+The Algo IT team currently distributes work dynamically through Jira tickets. Business requirements and priorities are generally defined by permanent employees. Vendor leaders coordinate assignment based on capacity, technical capability, previous experience, and complexity. Developers investigate, design, implement and test the changes. Technical review, specification confirmation, and release activities may involve other members of the team.
+
+An important question is whether the existing dynamic allocation model should be supplemented with clearer domain ownership and backup coverage. The investigation should examine whether knowledge, technical review responsibility, or decision-making is concentrated in a few people, whether this is supported by evidence, and whether the organization can scale as more resources are added.
+
+## Scope and constraints
+- Investigate Jira history for the most recent six months, and include all older open or in-progress issues relevant to the team.
+- Identify the relevant Jira projects, issue types, workflows, components, labels, team mappings, and repositories before drawing conclusions.
+- Use Confluence, linked pull requests, and Git history where accessible and relevant.
+- Follow all repository instructions and applicable company access, confidentiality, vendor management, and data-handling requirements.
+- Use read-only operations. Do not modify Jira, Confluence, Git repositories, production systems, configuration, or personnel records.
+- Keep analysis within the authorized internal environment. Do not disclose internal data externally.
+- Clearly state any unavailable source, permissions limitation, incomplete history, or uncertain identity mapping.
+- Distinguish verified facts, supported observations, hypotheses, and unresolved questions.
+
+## Task 1 — Identify projects and reconstruct the Jira workflow
+Map the actual issue types, statuses, gates, and status transitions in each relevant project. Do not assume a common workflow without validation.
+
+Collect issue-level metadata and the complete available changelog, including timestamps, assignment changes, status changes, reopen events, and blocked periods where recorded. Reconstruct each issue's historical timeline and distinguish the current assignee from previous assignees.
+
+Document the investigation window, data coverage, exclusions, and workflow mappings. If the available API, export, or connector does not provide historical changelogs, explicitly identify the limitation. Do not substitute current statuses for historical transitions.
+
+## Task 2 — Task allocation
+Analyze how development tasks have been distributed among team members and vendor organizations, using verified team mappings.
+
+Break down assignments by project, domain, issue type, time period, and complexity where sufficient evidence exists. Examine initial assignment, final assignment, reassignment, and concurrent workload. Identify cases where assignments are concentrated, where distribution changes over time, and where tasks are reassigned.
+
+Do not treat raw ticket counts as productivity measurements.
+
+## Task 3 — Domain coverage and knowledge distribution
+Identify the relevant business and technical domains, based on the actual project and repository structure. Examples may include VWAP, Target Close, other execution strategies, shared execution infrastructure, testing, integration, and CI/CD.
+
+For each domain, identify evidence of development, technical design, investigation, review, and testing contributions. Produce a person-by-domain coverage matrix, and distinguish demonstrated contribution from inferred capability.
+
+Identify areas that appear to depend on a single person or have limited backup coverage. Do not infer capability or lack of capability solely from the absence of Jira tickets. Explain confidence and identify questions that should be validated in interviews.
+
+## Task 4 — Task complexity and actual contribution
+Develop a transparent classification of task types and complexity based on available evidence. Consider the scope of changes, breadth of dependencies, business knowledge required, ambiguity, technical design, testing impact, and documented investigation.
+
+Distinguish independent investigation or design, routine implementation, testing, operational support, coordination, review, and automation work. Avoid equating lines changed, commit counts, issue counts, or story points with value or individual performance.
+
+Use Jira, Confluence, linked PRs and Git history to identify actual contributions. Distinguish issue assignee, issue reporter, author, reviewer, tester, and other roles when supported by evidence. Document cases in which the recorded assignee does not fully reflect the observed work.
+
+## Task 5 — Workload and workflow metrics
+Calculate the following metrics where source data supports them:
+- Lead time.
+- Waiting time before assignment.
+- Cycle time.
+- Time spent in review and testing.
+- Blocked time.
+- Reopen and reassignment rates.
+- Work in progress (WIP) and aging WIP.
+
+First define the metric precisely using the actual workflow, including start and end events, repeated transitions, and treatment of unfinished issues. Explicitly distinguish elapsed calendar time from working time or effort. If alternative definitions are used, document them.
+
+Analyze distributions and trends by task type, domain, project, and relevant team grouping. Use medians and percentile distributions alongside counts where appropriate. Report sample sizes, missing values, and limitations. Do not present missing history as zero waiting time.
+
+Identify possible bottlenecks, such as assignment waiting, dependency waiting, technical review, specification clarification, testing, and repeated transitions. Investigate the causes using specific issues, rather than relying solely on aggregate metrics.
+
+## Task 6 — Git history and pull request investigation
+Where available, identify Jira-to-PR and Jira-to-commit linkages using issue keys, explicit links, branch names, and other reliable evidence.
+
+Review linked PR and Git histories to understand implementation scope, authorship, review participation, review timing, and interactions across domains. Analyze the relationship between the Jira workflow and actual development activity.
+
+Record attribution limitations, incomplete PR history, shared accounts, and cases where mapping is uncertain. Do not assign contributions to people based on ambiguous identity matching or unsupported assumptions.
+
+## Task 7 — Organizational risks and vendor distribution
+Identify evidence of key-person dependencies, knowledge concentration, limited backup coverage, workload concentration, and repeated reliance on particular technical reviewers or decision makers.
+
+Analyze vendor-level work distribution after verifying vendor and team membership mappings. Identify the types of work performed by each group and the nature of their contribution. Do not attempt to infer cost efficiency without reliable cost, scope, and complexity data.
+
+Assess whether dynamic task allocation could be supplemented by domain ownership and backup coverage, while preserving the flexibility of the current model.
+
+## Task 8 — Case studies and interview preparation
+Select representative Jira cases that illustrate common workflows, complex work, handovers, bottlenecks, and potential knowledge dependencies.
+
+For each case, provide the Jira key and link, concise description, issue timeline, relevant PR/Git evidence, observed participants and roles, findings, and unresolved questions.
+
+Prepare fact-based interview questions for vendor leaders, technical leads, and relevant developers. Focus on validating findings and understanding invisible work, skill development, knowledge transfer, and opportunities for process improvement. Avoid questions based on unsupported claims or personal judgments.
+
+## Required deliverables
+Produce a detailed, standalone HTML investigation report with the following sections:
+1. Executive Summary.
+2. Investigation Scope, Methodology, and Data Quality.
+3. Jira Workflow and Historical Gate Mapping.
+4. Task Allocation Analysis.
+5. Domain Coverage and Knowledge Distribution.
+6. Task Complexity and Actual Contribution.
+7. Workload and WIP Analysis.
+8. Development Workflow Metrics and Bottlenecks.
+9. Key-Person Dependencies and Backup Coverage.
+10. Vendor Distribution.
+11. Representative Jira Case Studies.
+12. Organizational Risks and Recommendations.
+13. Follow-up Interview Questions.
+14. Limitations, Open Questions, and Evidence Index.
+
+Use clear tables, charts, domain coverage heatmaps, and clickable internal Jira, Confluence, PR, and Git links where available.
+
+In addition, create an issue-level CSV with traceable source identifiers and the derived fields used in the report. Include the issue key, project, issue type, domain, status, creation and completion timestamps, assignment and relevant workflow history, calculated time metrics, complexity classification, linked PR references, and data-quality indicators where available. Provide a data dictionary explaining each field, metric definition, source, and limitation.
+
+Store intermediate evidence and reproducible analysis scripts or query definitions in the authorized investigation workspace, subject to company policy. Make aggregation reproducible from the issue-level evidence.
+
+## Quality and acceptance criteria
+- Findings must be traceable to actual source evidence.
+- All metrics must have documented definitions, coverage, and limitations.
+- Use real issue keys and links; never invent cases or data.
+- Separate observations from hypotheses and management recommendations.
+- Do not use ticket counts, commits, PR counts, or time in Jira statuses as direct individual performance rankings.
+- Do not treat waiting time as personal effort or automatically attribute process delays to an assignee.
+- Produce a balanced view that considers work complexity, actual contribution, technical review, testing, and unrecorded coordination.
+- Explicitly list unanswered questions, missing data, and proposed follow-up investigations.
+- Do not make any changes to the systems under investigation.
+
+Begin by inspecting the available Jira projects, workflow histories, accessible repositories, and links between sources. Present the proposed data scope and investigation approach before performing broad extraction. Then conduct the read-only investigation and produce the requested HTML report and CSV.</pre>
+</section>
+<section id="six"><h2>六、我建议你实际执行的顺序</h2>
+<ol><li><strong>确认数据范围：</strong>找到 Algo IT 相关 Jira Project，确认历史 changelog、实际 Gate、Git / PR 访问及身份对应情况。</li><li><strong>先做 Jira 历史分析：</strong>最近六个月加历史未完成案件，生成 issue-level CSV 和初步分布，确认数据质量。</li><li><strong>补充 Git / PR / Confluence：</strong>针对重点领域和典型案件，确认实际参与者、技术复杂度、Review 依赖及任务归属。</li><li><strong>形成初版调查报告：</strong>先理解组织整体的资源配置与流程，做人员 × Domain Coverage、WIP 和 Gate 耗时的分析。</li><li><strong>进行访谈验证：</strong>与田中さん、Vendor Leader 和重点成员讨论调查中发现的问题；补充无法从 Jira/Git 观察到的工作。</li><li><strong>确定管理建议：</strong>基于验证结果讨论 Ownership、Backup Coverage、资源扩充与人才培养，而不是直接从数字得出人员调整结论。</li></ol>
+</section>
+<section id="seven"><h2>七、我的最终建议</h2>
+<p>结合你现在 Algo IT 团队的发展方向，我认为最重要的不是调查大家到底做了多少工作，而是回答四个管理问题：</p><ol><li><strong>Resource Allocation：</strong> 现在的人有没有被安排到最适合的工作上？</li><li><strong>Knowledge Distribution：</strong> 核心系统知识是否过于集中？</li><li><strong>Scalability：</strong> 如果明年增加三到五个人，开发能力能否真正提高？</li><li><strong>Talent Development：</strong> 当前任务分配方式是在培养更多优秀的 SE，还是让人员持续固化在原有角色？</li></ol>
+<p>尤其是第三点。未来扩大团队时，不仅要看新增人手的数量，还要看现有组织能否让新成员逐步独立承担设计和开发，以及关键人员是否拥有足够的时间进行技术指导和知识传递。</p><div class="callout">建议保持 Jira 动态任务分配的灵活性，同时逐步建立 Domain Ownership 与 Backup Coverage。先调查事实，再决定如何改变组织和开发体制。</div></section>
+<footer>Algo Dev · 内部调查准备资料 · 2026-12-24<br>背景资料：IT Vendor 调查 Memo — 与田中さん的访谈（2026-12-24）。本文为历史讨论的重建版本，非逐字原文。</footer>
+</main><script>async function copyPrompt(){const p=document.getElementById('prompt');const s=document.getElementById('status');try{await navigator.clipboard.writeText(p.textContent);s.textContent='已复制完整 Prompt。'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);s.textContent='已选中 Prompt；请使用系统复制命令。'}}</script></body></html>
