@@ -1,0 +1,1942 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A
+Novel Transaction Cost Model Representing the Interplay of Speed, Time
+of Day &amp; Order Size in US Equities Trading</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f2f5f8;color:#263448;font:16px/1.85 -apple-system,BlinkMacSystemFont,'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',Arial,sans-serif}main{max-width:1000px;margin:30px auto;background:white;padding:clamp(20px,5vw,55px);border-radius:12px;box-shadow:0 3px 24px #182f4b12}h1{font-size:1.7rem;color:#17385c;line-height:1.35;margin:2.3rem 0 1rem;border-bottom:2px solid #dbe5ef;padding-bottom:.5rem}main>h1:first-child{font-size:2.05rem;margin-top:0;border:0}h2{font-size:1.25rem;color:#245579;margin-top:1.7rem;line-height:1.45}h3{font-size:1.1rem;color:#284b6b;line-height:1.45}p{margin:.8rem 0}ul,ol{padding-left:1.5em}strong{color:#17385c}table{width:100%;border-collapse:collapse;font-size:.92rem;margin:1.3rem 0;display:table;overflow-wrap:anywhere}th,td{padding:9px 10px;border:1px solid #d8e1e9;vertical-align:top}th{background:#e5edf5;color:#17385c}tbody tr:nth-child(even){background:#f8fafc}blockquote{margin:1rem 0;padding:.6rem 1.2rem;background:#edf4fa;border-left:4px solid #467fa8}hr{border:0;border-top:1px solid #dbe5ef;margin:2rem 0}.visual{border:1px solid #d8e1e9;border-radius:12px;padding:18px;margin:18px 0;break-inside:avoid;background:#fbfdff}.visual h3{margin:0 0 1rem}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.metrics strong{display:block;font-size:1.65rem;color:#167c60}.bar{height:18px;margin:5px 0;border-radius:3px}.barline{display:flex;gap:.7rem;align-items:center;margin:.2rem 0}.bartrack{flex:1}.barline span{min-width:85px;font-variant-numeric:tabular-nums;font-size:.9rem}.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;color:#5b6e81}.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px}.stacked{display:flex;border-radius:5px;overflow:hidden;margin:6px 0 15px;height:32px}.stacked div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;min-width:0;overflow:hidden}.caption,em{color:#576b7f}.caption{font-size:.86rem}.flowbox{padding:10px;border:1px solid #8ba6c2;border-radius:8px;background:#e9f1f8;text-align:center;font-weight:bold}.flowbox small{display:block;font-weight:normal;color:#5a7086}.flowrow{display:flex;gap:8px}.flowrow .flowbox{flex:1}.arrow{text-align:center;color:#6a859f}.prompt{padding:18px;background:#f5f7fa;border:1px solid #ccdbe7;border-radius:8px}.prompt h1{font-size:1.35rem}.prompt h2{font-size:1.1rem}math[display=block]{display:block;overflow-x:auto;padding:.75rem 0;margin:.7rem 0}svg{max-width:600px;display:block;margin:0 auto;height:auto}label{display:block;margin:.7rem 0}output{float:right}input[type=range]{display:block;width:100%;accent-color:#247f9e}nav{font-size:.88rem;margin:1rem 0;padding:1rem;background:#f3f6fa;border-radius:8px}nav a{color:#245579;text-decoration:none;display:block;margin:.15rem 0}@media(max-width:650px){main{margin:0;border-radius:0;padding:18px}table{display:block;overflow-x:auto;font-size:.85rem}.metrics strong{font-size:1.35rem}.flowrow{flex-direction:column}h1{font-size:1.35rem}}@media print{body{background:white}main{margin:0;max-width:none;box-shadow:none;padding:0}nav{display:none}h1,h2,h3{break-after:avoid}table{display:table;font-size:10pt}tr{break-inside:avoid}}</style></head><body><main><h1 id="a-novel-transaction-cost-model-representing-the-interplay-of-speed-time-of-day-order-size-in-us-equities-trading">A
+Novel Transaction Cost Model Representing the Interplay of Speed, Time
+of Day &amp; Order Size in US Equities Trading</h1>
+<nav><strong>目录</strong><a href="#%E4%B8%80executive-summary">一、Executive Summary</a><a href="#%E4%BA%8C%E4%BC%A0%E7%BB%9F-market-impact-model-%E7%9A%84%E6%A0%B9%E6%9C%AC%E9%97%AE%E9%A2%98">二、传统 Market Impact
+Model 的根本问题</a><a href="#%E4%B8%89%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E6%96%B9%E6%B3%95%E5%88%9B%E6%96%B0%E6%9E%84%E9%80%A0-4.36-%E4%BA%BF%E7%AC%94-meta-orders">三、最重要的方法创新：构造
+4.36 亿笔 Meta Orders</a><a href="#%E5%9B%9Bmarket-impact-%E4%B8%8E-vwap-slippage-%E7%9A%84%E5%88%86%E7%A6%BB">四、Market Impact 与
+VWAP Slippage 的分离</a><a href="#%E4%BA%94%E6%A0%B8%E5%BF%83-transaction-cost-model">五、核心 Transaction Cost
+Model</a><a href="#%E5%85%ADsequential-fitting%E5%88%86%E9%98%B6%E6%AE%B5%E4%BC%B0%E8%AE%A1%E6%A8%A1%E5%9E%8B">六、Sequential
+Fitting：分阶段估计模型</a><a href="#%E4%B8%83%E7%9C%9F%E5%AE%9E-institutional-order-data-%E7%9A%84%E4%BD%BF%E7%94%A8%E4%B8%8E%E7%AD%9B%E9%80%89">七、真实
+Institutional Order Data 的使用与筛选</a><a href="#%E5%85%ABout-of-sample-validation-%E7%9A%84%E5%85%B7%E4%BD%93%E7%BB%93%E6%9E%9C">八、Out-of-Sample
+Validation 的具体结果</a><a href="#%E4%B9%9D%E6%A8%A1%E5%9E%8B%E5%9C%A8%E5%AE%9E%E9%99%85-trade-planning-%E4%B8%AD%E7%9A%84%E4%B8%89%E4%B8%AA%E5%BA%94%E7%94%A8">九、模型在实际 Trade
+Planning 中的三个应用</a><a href="#%E5%8D%81%E4%BB%8E-quant-research-model-risk-%E7%9A%84%E8%A7%92%E5%BA%A6%E6%89%B9%E5%88%A4%E8%BF%99%E7%AF%87%E8%AE%BA%E6%96%87">十、从 Quant
+Research / Model Risk 的角度批判这篇论文</a><a href="#%E5%8D%81%E4%B8%80%E4%B8%8E%E4%B8%8A%E4%B8%80%E7%AF%87-is-zero-%E8%AE%BA%E6%96%87%E7%9A%84%E5%85%B3%E7%B3%BB">十一、与上一篇 IS Zero
+论文的关系</a><a href="#%E5%8D%81%E4%BA%8C%E5%AF%B9%E4%BD%A0%E4%BB%AC%E6%97%A5%E6%9C%AC%E8%82%A1%E7%A5%A8-algo-research-%E7%9A%84%E5%90%AF%E7%A4%BA">十二、对你们日本股票
+Algo Research 的启示</a><a href="#%E5%8D%81%E4%B8%89%E8%BF%99%E4%B8%AA-market-impact-model-%E8%83%BD%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E7%94%A8%E4%BA%8E-dynamic-vwap">十三、这个
+Market Impact Model 能不能直接用于 Dynamic VWAP？</a><a href="#%E5%8D%81%E5%9B%9B%E5%BB%BA%E8%AE%AE%E5%9C%A8%E5%85%AC%E5%8F%B8%E5%86%85%E9%83%A8%E5%BB%BA%E7%AB%8B%E7%9A%84-research-project">十四、建议在公司内部建立的
+Research Project</a><a href="#%E5%8D%81%E4%BA%94%E6%88%91%E7%9A%84%E6%80%BB%E4%BD%93%E8%AF%84%E4%BB%B7">十五、我的总体评价</a></nav><p><strong>一种综合考虑执行速度、交易时段和订单大小的新型交易成本模型</strong></p>
+<ul>
+<li><strong>研究机构：</strong> BestEx Research</li>
+<li><strong>发表日期：</strong> 2026 年 9 月 29 日</li>
+<li><strong>作者：</strong> Hitesh Mittal、Kathryn Berkow</li>
+<li><strong>模型名称：</strong> Pulse</li>
+<li><strong>研究领域：</strong> Market Impact Modeling、Transaction Cost
+Analysis、Portfolio Optimization、Execution Scheduling</li>
+</ul>
+<p>这篇论文与刚才那篇 2024 年的 IS Zero 论文有很强的关联性。</p>
+<p>如果说 IS Zero
+研究的是<strong>如何设计一个低交易成本的执行算法</strong>，那么这篇论文研究的就是<strong>如何准确估计不同执行策略所产生的交易成本</strong>。</p>
+<p>从 Quant Research 的角度，我认为这篇论文的研究方法甚至比 IS Zero
+那篇更值得深入学习。特别是它如何处理变量之间的相关性、如何利用公开市场数据弥补
+Institutional Order Data 的不足，非常值得借鉴。</p>
+<h1 id="一executive-summary">一、Executive Summary</h1>
+<p>论文主要解决传统 Market Impact Model 的三个问题：</p>
+<ol type="1">
+<li>Order Size、Participation Rate、Execution Duration 和 Time of Day
+高度相关，很难分别估计它们对交易成本的影响。</li>
+<li>真实机构订单数量不足，无法支持高维度的条件分析。</li>
+<li>很多传统模型可以预测总体平均成本，但不能准确预测改变执行速度、时间和数量后的成本变化，因此不适合真正的优化问题。</li>
+</ol>
+<p>BestEx 提出了三个对应的解决方案：</p>
+<p><strong>大规模合成 Meta Orders</strong></p>
+<p>使用公开 Trade and Quote Data
+构造数亿笔净方向性成交量样本，弥补机构订单样本不足的问题。</p>
+<p><strong>Sequential Model Estimation</strong></p>
+<p>不同时估计所有参数，而是分别识别 Order Size、Time of Day 和 Execution
+Speed 的影响。</p>
+<p><strong>Institutional Data Calibration</strong></p>
+<p>使用实际机构订单校准模型的成本水平，再用下一整年的订单进行
+Out-of-Sample Validation。</p>
+<h2 id="主要研究结果">主要研究结果</h2>
+<div class="visual">
+<div class="metrics">
+<div>
+2024 年合成 Meta Orders<strong>4.36 亿</strong>
+</div>
+<div>
+2025 年样本外验证订单<strong>267,680</strong>
+</div>
+<div>
+样本外成交金额<strong>1,606 亿美元</strong>
+</div>
+<div>
+总体平均成本预测偏差<strong>0.05 bps</strong>
+</div>
+</div>
+<hr>
+<p>
+2025 年实际与预测的 Arrival Cost
+</p>
+<div class="metrics">
+<div>
+Realized<strong>19.40 bps</strong>
+</div>
+<div>
+Predicted<strong>19.35 bps</strong>
+</div>
+</div>
+</div>
+<p>不过，<strong>0.05 bps
+是整体加权平均成本的预测偏差，并不意味着单笔订单的预测误差只有 0.05
+bps。</strong> 两者有本质区别，后面会详细分析。</p>
+<h1 id="二传统-market-impact-model-的根本问题">二、传统 Market Impact
+Model 的根本问题</h1>
+<h2 id="tca-model-与-optimization-model-的要求不同">2.1 TCA Model 与
+Optimization Model 的要求不同</h2>
+<p>传统 Market Impact Model 主要有两种用途：</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>TCA Benchmark</th>
+<th>Portfolio / Trade Optimization</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>核心目的</td>
+<td>评价执行表现</td>
+<td>选择最优交易方案</td>
+</tr>
+<tr class="even">
+<td>主要问题</td>
+<td>Broker 做得好不好？</td>
+<td>应该执行多少、什么时候执行、执行多快？</td>
+</tr>
+<tr class="odd">
+<td>平均成本准确性</td>
+<td>重要</td>
+<td>重要</td>
+</tr>
+<tr class="even">
+<td>参数敏感性准确性</td>
+<td>有帮助</td>
+<td>极其重要</td>
+</tr>
+<tr class="odd">
+<td>预测不同执行方案的成本</td>
+<td>不一定需要</td>
+<td>必须可靠</td>
+</tr>
+</tbody>
+</table>
+<p>例如，一个交易成本模型能够比较准确地预测总体平均成本是 20
+bps，可能已经足以用于某些 TCA Benchmark。</p>
+<p>但是对于 Portfolio Manager，更重要的问题是：</p>
+<ul>
+<li>如果我交易 1% ADV 而不是 2% ADV，成本会下降多少？</li>
+<li>如果我使用 30 分钟执行，而不是 60 分钟，成本会增加多少？</li>
+<li>如果我从开盘时交易改为下午交易，能够节省多少成本？</li>
+<li>如果我的 Alpha 衰减速度很快，是否值得支付更高的交易成本？</li>
+</ul>
+<p>优化问题要求模型不仅能够预测成本的
+<strong>Level</strong>，还必须准确预测成本函数的 <strong>Sensitivity 和
+Shape</strong>。</p>
+<p>以 Portfolio Optimization 为例，可以简化表示为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>max</mo><mi>Q</mi></munder><mrow><mo stretchy="true" form="prefix">[</mo><mtext mathvariant="normal">Expected Alpha</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mtext mathvariant="normal">Transaction Cost</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>λ</mi><mtext mathvariant="normal">Risk</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\max_Q \left[\text{Expected Alpha}(Q)-\text{Transaction Cost}(Q)-\lambda\text{Risk}(Q)\right]
+</annotation></semantics></math></p>
+<p>即使模型在某一个订单大小上预测得很准，如果它错误地描述了成本随订单大小变化的速度，最终仍可能产生错误的最优
+Position Size。</p>
+<p>这是论文区分 TCA Model 与真正的 Optimization Model 的根本原因。</p>
+<h2 id="执行数据存在严重的-multicollinearity">2.2 执行数据存在严重的
+Multicollinearity</h2>
+<p>作者调查了 561,730 笔真实机构 Parent Orders，发现：</p>
+<ul>
+<li>大订单往往具有较高的 Participation Rate；</li>
+<li>相对于 ADV 较大的订单往往集中在低流动性股票；</li>
+<li>大订单通常具有较长 Duration；</li>
+<li>很多订单在开盘时到达；</li>
+<li>较高 Urgency 的订单也往往集中在开盘阶段。</li>
+</ul>
+<p>因此，假设观察到开盘时的订单成本较高，实际上很难确定原因究竟是：</p>
+<ul>
+<li>开盘 Volatility 较高；</li>
+<li>执行速度较快；</li>
+<li>Order Size 较大；</li>
+<li>Spread 较宽；</li>
+<li>Market Depth 较差；</li>
+<li>还是客户本身具有较强的方向性 Alpha。</li>
+</ul>
+<div class="visual">
+<svg viewbox="0 0 340 205" width="100%">
+<g fill="#e5edf5" stroke="#7595bc"><rect x="12" y="12" width="145" height="35" rx="6"></rect><rect x="183" y="12" width="145" height="35" rx="6"></rect><rect x="12" y="68" width="145" height="35" rx="6"></rect><rect x="183" y="68" width="145" height="35" rx="6"></rect></g><g font-size="12" text-anchor="middle" fill="#263448"><text x="84" y="34">Order
+Size</text><text x="255" y="34">Execution
+Speed</text><text x="84" y="90">Stock
+Liquidity</text><text x="255" y="90">Time of
+Day</text></g><path d="M157 29H183 M157 85H183 M85 47V68 M255 47V68 M85 47L255 68 M255 47L85 68" stroke="#8796AD" stroke-width="1.5" stroke-dasharray="4 3" fill="none"></path><path d="M85 103V121H170 M255 103V121H170V140" stroke="#64748b" fill="none"></path><rect x="69" y="141" width="202" height="42" rx="8" fill="#dcefe6" stroke="#278A7D"></rect><text x="170" y="166" font-size="13" font-weight="bold" text-anchor="middle">Observed
+Trading Cost</text>
+</svg>
+<p class="caption">
+多个成本驱动变量之间本身存在相关性，直接回归很难可靠识别每个变量的独立影响。
+</p>
+</div>
+<p>这就是为什么简单地把所有 Feature 放入一个 Linear Regression、XGBoost
+或 Neural Network，并不一定能够得到适合 Execution Optimization
+的模型。</p>
+<p>即使 In-sample Performance
+很好，也有可能只是学习到了现有客户的交易习惯，而不是交易成本的真实经济规律。</p>
+<h2 id="signal-to-noise-ratio-极低">2.3 Signal-to-Noise Ratio 极低</h2>
+<p>论文提到了一个非常具有说服力的例子。</p>
+<p>平均 Market Impact Cost 大约为 15 bps，但是单只股票的 Daily
+Volatility 约为 200 bps。</p>
+<p>也就是说，需要识别的交易成本信号，远小于市场自身的价格波动。</p>
+<p>如果希望判断两组订单的平均成本是否相差 2 bps，在半日 Volatility 为
+141 bps 的假设下，需要大约：</p>
+<ul>
+<li>每组 78,000 笔独立订单；</li>
+<li>两组合计约 157,000 笔订单。</li>
+</ul>
+<p>按常见的双侧 5% 显著性水平和 80% Statistical Power
+进行近似计算，也可以得到这个数量级。</p>
+<p>当研究进一步按以下因素划分样本时：</p>
+<ul>
+<li>ADV Bucket；</li>
+<li>Participation Rate；</li>
+<li>Execution Duration；</li>
+<li>Start Time；</li>
+<li>Spread；</li>
+<li>Volatility；</li>
+</ul>
+<p>每个条件组合能够使用的样本迅速减少。</p>
+<p>这其实也解释了为什么很多金融交易模型在整体数据上看起来有效，但是细分到不同股票、不同
+Market Condition 以后，结果非常不稳定。</p>
+<h1 id="三最重要的方法创新构造-4.36-亿笔-meta-orders">三、最重要的方法创新：构造
+4.36 亿笔 Meta Orders</h1>
+<p>我认为这是整篇论文最值得你在公司内部尝试的方法。</p>
+<p>BestEx 并没有只依赖自家客户的真实订单，而是利用公开市场的 Trade and
+Quote Data（TAQ），人为构造大量不同大小、不同开始时间、不同 Duration
+的方向性交易样本。</p>
+<h2 id="如何构造-meta-order">3.1 如何构造 Meta Order？</h2>
+<p>作者使用了简化版 Lee-Ready Algorithm。</p>
+<p>针对市场中每一笔成交，根据成交价与当时 Midpoint
+的关系判断主动交易方向。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϵ</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>+</mi><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>P</mi><mi>i</mi></msub><mo>&gt;</mo><msub><mi>M</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>P</mi><mi>i</mi></msub><mo>&lt;</mo><msub><mi>M</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><msub><mi>M</mi><mi>i</mi></msub></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+\epsilon_i=
+\begin{cases}
++1 &amp; P_i&gt;M_i\\
+-1 &amp; P_i&lt;M_i\\
+0 &amp; P_i=M_i
+\end{cases}
+</annotation></semantics></math></p>
+<p>其中：</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>i</mi></msub><annotation encoding="application/x-tex">P_i</annotation></semantics></math>：第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+笔成交的价格；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>i</mi></msub><annotation encoding="application/x-tex">M_i</annotation></semantics></math>：当时市场
+Bid/Ask 的 Midpoint；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϵ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\epsilon_i</annotation></semantics></math>：推定的主动成交方向。</li>
+</ul>
+<div class="visual">
+<h3>
+Trade Direction Classification
+</h3>
+<svg viewbox="0 0 320 130" width="100%">
+<rect x="10" y="11" width="300" height="34" rx="5" fill="#fae8e6"></rect><rect x="10" y="85" width="300" height="34" rx="5" fill="#e1f1e9"></rect><line x1="12" y1="65" x2="308" y2="65" stroke="#8796ad" stroke-dasharray="4 3"></line><g font-size="12"><text x="20" y="32">Ask
+1,001</text><text x="20" y="61">Mid 1,000</text><text x="20" y="107">Bid
+999</text><text x="175" y="32" fill="#D05D55">Buy
++1</text><text x="175" y="69">Unassigned
+0</text><text x="175" y="106" fill="#278A70">Sell
+−1</text></g><circle cx="162" cy="28" r="6" fill="#D05D55"></circle><circle cx="162" cy="65" r="6" fill="#8E98A4"></circle><circle cx="162" cy="102" r="6" fill="#278A70"></circle>
+</svg>
+</div>
+<p>接下来，在某个指定时间窗口内计算 Signed Trading Volume：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>ϵ</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+I(S)=\sum_{i\in S}\epsilon_i v_i
+</annotation></semantics></math></p>
+<p>其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>
+是每笔成交的数量。</p>
+<p>对于时间窗口
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>，再计算净方向性成交量占该窗口市场成交量的比例：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>m</mi><mi>b</mi><mi>a</mi><mi>l</mi><mi>a</mi><mi>n</mi><mi>c</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>ϵ</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>v</mi><mi>i</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+Imbalance(S)=\frac{\sum_{i\in S}\epsilon_i v_i}{\sum_{i\in S}v_i}
+</annotation></semantics></math></p>
+<h2 id="一个具体例子">3.2 一个具体例子</h2>
+<p>假设某只股票在 10:00–10:30 的市场成交情况如下：</p>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th style="text-align: right;">成交数量</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Active Buy</td>
+<td style="text-align: right;">600,000 股</td>
+</tr>
+<tr class="even">
+<td>Active Sell</td>
+<td style="text-align: right;">400,000 股</td>
+</tr>
+<tr class="odd">
+<td>Midpoint Trades</td>
+<td style="text-align: right;">100,000 股</td>
+</tr>
+<tr class="even">
+<td>Total Volume</td>
+<td style="text-align: right;">1,100,000 股</td>
+</tr>
+</tbody>
+</table>
+<p>那么：</p>
+<ul>
+<li>Net Signed Volume = 200,000 股；</li>
+<li>Net Imbalance = 18.18%；</li>
+<li>Meta Order Direction = Buy。</li>
+</ul>
+<p>假设：</p>
+<ul>
+<li>Arrival Midpoint = 1,000；</li>
+<li>Interval VWAP = 1,003。</li>
+</ul>
+<p>按照方向调整后的成本计算，这个合成 Buy Meta Order 对应的
+VWAP-to-Arrival Cost 就是：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>1003</mn><mo>−</mo><mn>1000</mn></mrow><mn>1000</mn></mfrac><mo>×</mo><mn>10000</mn><mo>=</mo><mn>30</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> bps</mtext></mrow></mrow><annotation encoding="application/x-tex">
+\frac{1003-1000}{1000}\times10000=30\text{ bps}
+</annotation></semantics></math></p>
+<p>BestEx 就使用类似的方式，从市场成交记录中构造 Meta Order。</p>
+<p>这里的 Meta Order 不是通过 Order ID
+识别出的真实机构母订单，而是一个<strong>市场净方向性成交量的代理变量</strong>。这个区别非常重要。</p>
+<h2 id="为什么能够生成数亿笔样本">3.3 为什么能够生成数亿笔样本？</h2>
+<p>论文采用：</p>
+<ul>
+<li>从开盘开始，每隔 10 分钟选择一个 Start Time；</li>
+<li>Duration 从 5 分钟到全天；</li>
+<li>涵盖大量不同股票；</li>
+<li>涵盖 2024 年的交易日。</li>
+</ul>
+<div class="visual">
+<svg viewbox="0 0 340 184" width="100%">
+<g font-size="10" fill="#64748b" text-anchor="middle"><text x="43" y="16">9:30</text><text x="109" y="16">10:00</text><text x="175" y="16">10:30</text><text x="241" y="16">11:00</text><text x="307" y="16">11:30</text></g><g stroke="#dbe5ef"><path d="M43 24V143 M109 24V143 M175 24V143 M241 24V143 M307 24V143"></path></g><rect x="43" y="31" width="66" height="16" rx="4" fill="#7DA5CC"></rect><rect x="43" y="54" width="132" height="16" rx="4" fill="#477DAB"></rect><rect x="65" y="77" width="132" height="16" rx="4" fill="#32988E"></rect><rect x="87" y="100" width="154" height="16" rx="4" fill="#796CA8"></rect><rect x="109" y="123" width="198" height="16" rx="4" fill="#CA9445"></rect><g font-size="10" text-anchor="middle" fill="#fff"><text x="76" y="43">30
+min</text><text x="109" y="66">60 min</text><text x="131" y="89">60
+min</text><text x="164" y="112">70 min</text><text x="208" y="135">90
+min</text></g><text x="170" y="166" text-anchor="middle" font-size="11">不同起始时间与
+Duration 的组合</text>
+</svg>
+<p class="caption">
+合成样本窗口示意。不同窗口可以覆盖同一批市场成交记录。
+</p>
+</div>
+<p>在筛选之前，共构造：</p>
+<ul>
+<li>827,325,480 笔 Meta Orders。</li>
+</ul>
+<p>筛选之后，剩余：</p>
+<ul>
+<li>435,900,096 个观测；</li>
+<li>2,080 只股票。</li>
+</ul>
+<p>因为一个交易日的市场数据可以对应非常多不同的 Start Time 和
+Duration，所以作者可以主动构造真实机构订单中很少出现的条件组合。</p>
+<p>这就是 Meta Order 方法最大的价值。</p>
+<h2 id="如何筛选股票">3.4 如何筛选股票？</h2>
+<p>主要筛选条件包括：</p>
+<ul>
+<li>从日均成交金额最高的 3,000 只普通股中选择；</li>
+<li>股票价格中位数至少为 1 美元；</li>
+<li>日均成交金额至少为 1,000 万美元；</li>
+<li>排除 Spread 极端的股票；</li>
+<li>Volatility 位于第 1–99 百分位；</li>
+<li>删除若干变量极端 0.01% 尾部的观测。</li>
+</ul>
+<p>最终样本的代表性特征如下：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Liquidity Group</th>
+<th style="text-align: right;">股票数</th>
+<th style="text-align: right;">Daily Volatility</th>
+<th style="text-align: right;">Spread</th>
+<th style="text-align: right;">Dollar ADV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S&amp;P 100</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">117 bps</td>
+<td style="text-align: right;">2.6 bps</td>
+<td style="text-align: right;">$671M</td>
+</tr>
+<tr class="even">
+<td>S&amp;P 500 ex 100</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: right;">126 bps</td>
+<td style="text-align: right;">6.4 bps</td>
+<td style="text-align: right;">$165M</td>
+</tr>
+<tr class="odd">
+<td>Russell 1000 ex 500</td>
+<td style="text-align: right;">453</td>
+<td style="text-align: right;">162 bps</td>
+<td style="text-align: right;">9.5 bps</td>
+<td style="text-align: right;">$50M</td>
+</tr>
+<tr class="even">
+<td>Russell 2000 ex 1000</td>
+<td style="text-align: right;">1,111</td>
+<td style="text-align: right;">199 bps</td>
+<td style="text-align: right;">13.8 bps</td>
+<td style="text-align: right;">$24M</td>
+</tr>
+</tbody>
+</table>
+<p>可以看到，随着股票流动性下降：</p>
+<ul>
+<li>Volatility 增加；</li>
+<li>Spread 增加；</li>
+<li>ADV 减少。</li>
+</ul>
+<p>因此，如果只是对 Order Size 与 Cost
+做简单回归，很容易将这些影响混在一起。</p>
+<h1 id="四market-impact-与-vwap-slippage-的分离">四、Market Impact 与
+VWAP Slippage 的分离</h1>
+<p>这篇论文另一个非常重要的设计，是将 Arrival Cost
+分解为两个组成部分。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">fill</mtext></msub><mo>−</mo><msub><mi>P</mi><mtext mathvariant="normal">arrival</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mtext mathvariant="normal">fill</mtext></msub><mo>−</mo><msub><mi>P</mi><mtext mathvariant="normal">VWAP</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mtext mathvariant="normal">VWAP</mtext></msub><mo>−</mo><msub><mi>P</mi><mtext mathvariant="normal">arrival</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+P_{\text{fill}}-P_{\text{arrival}}=(P_{\text{fill}}-P_{\text{VWAP}})+(P_{\text{VWAP}}-P_{\text{arrival}})
+</annotation></semantics></math></p>
+<p>方向调整并归一化后，可以表示为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">IS</mtext></msub><mo>=</mo><msub><mi>C</mi><mtext mathvariant="normal">VWAP</mtext></msub><mo>+</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">
+C_{\text{IS}}=C_{\text{VWAP}}+D
+</annotation></semantics></math></p>
+<p>作者将两个部分分别建模：</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>组成</th>
+<th>含义</th>
+<th>数据来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VWAP Slippage</td>
+<td>实际成交价与 Interval VWAP 的差异</td>
+<td>真实机构订单</td>
+</tr>
+<tr class="even">
+<td>Market Drift / Impact Proxy</td>
+<td>Interval VWAP 与 Arrival Price 的差异</td>
+<td>合成 Meta Orders</td>
+</tr>
+</tbody>
+</table>
+<div class="visual">
+<div class="flowbox">
+Implementation Shortfall<small>Fill Price − Arrival Price</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowrow">
+<div class="flowbox">
+VWAP Slippage<small>Actual executions · Fill − VWAP</small>
+</div>
+<div class="flowbox">
+Impact Proxy<small>TAQ meta orders · VWAP − Arrival</small>
+</div>
+</div>
+</div>
+<p>这样做的好处在于：</p>
+<ul>
+<li>VWAP Slippage 可以从真实执行数据中比较直接地观测；</li>
+<li>VWAP-to-Arrival Drift 的噪声非常大，需要更多样本；</li>
+<li>两者不必采用相同的数据来源和拟合方法。</li>
+</ul>
+<p>这也与我们分析上一篇 IS Zero 论文时讨论的成本分解高度一致。</p>
+<p>不过我需要强调，<strong>VWAP-to-Arrival Drift
+不能严格等同于订单自身造成的因果 Market Impact</strong>。这是 BestEx
+模型最重要的假设之一，也是后面需要重点批判的地方。</p>
+<h1 id="五核心-transaction-cost-model">五、核心 Transaction Cost
+Model</h1>
+<h2 id="模型公式">5.1 模型公式</h2>
+<p>论文第 7 页给出了完整模型的数学结构：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>C</mi><mo>=</mo><msub><mi>σ</mi><mi>d</mi></msub><mspace width="0.167em"></mspace><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>α</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>Q</mi><mrow><mi>A</mi><mi>D</mi><mi>V</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>β</mi></msup><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>390</mn><mi>t</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>γ</mi></msup><mo>+</mo><mi>κ</mi><mspace width="0.167em"></mspace><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{C=\sigma_d\,\tau(S)\,\alpha\left(\frac{Q}{ADV}\right)^\beta\left(\frac{390}{t}\right)^\gamma+\kappa\,s(S)}
+</annotation></semantics></math></p>
+<p>参数说明：</p>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></td>
+<td>Expected Arrival Cost，bps</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>d</mi></msub><annotation encoding="application/x-tex">\sigma_d</annotation></semantics></math></td>
+<td>股票的 Daily Volatility，bps</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau(S)</annotation></semantics></math></td>
+<td>指定 Execution Window 的 Time-of-Day Factor</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></td>
+<td>Market Impact Level Coefficient</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>/</mi><mi>A</mi><mi>D</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">Q/ADV</annotation></semantics></math></td>
+<td>Order Size，占 ADV 的比例</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></td>
+<td>Order Size Exponent</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>390</mn><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">390/t</annotation></semantics></math></td>
+<td>Execution Speed</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></td>
+<td>Speed Exponent</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s(S)</annotation></semantics></math></td>
+<td>窗口内 Volume-weighted Quoted Spread</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math></td>
+<td>VWAP Slippage 的 Spread Coefficient</td>
+</tr>
+</tbody>
+</table>
+<p>其中前面的乘法部分用于估计 Market
+Impact，最后的加法部分用于估计相对于 VWAP 的执行成本。</p>
+<h2 id="与传统-square-root-impact-model-的区别">5.2 与传统 Square-Root
+Impact Model 的区别</h2>
+<p>传统的 Square-Root Model 可以表示为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">impact</mtext></msub><mo>=</mo><mi>Y</mi><mi>σ</mi><msqrt><mfrac><mi>Q</mi><mrow><mi>A</mi><mi>D</mi><mi>V</mi></mrow></mfrac></msqrt></mrow><annotation encoding="application/x-tex">
+C_{\text{impact}}=Y\sigma\sqrt{\frac Q{ADV}}
+</annotation></semantics></math></p>
+<p>BestEx 则增加了三个重要的扩展：</p>
+<ul>
+<li>Order Size Exponent 不必固定为 0.5；</li>
+<li>引入独立的 Execution Speed；</li>
+<li>引入独立的 Time-of-Day Factor。</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>特征</th>
+<th>Square-Root Model</th>
+<th>BestEx Pulse</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Order Size</td>
+<td>固定平方根关系</td>
+<td>可估计指数</td>
+</tr>
+<tr class="even">
+<td>Volatility</td>
+<td>考虑</td>
+<td>考虑</td>
+</tr>
+<tr class="odd">
+<td>Execution Duration</td>
+<td>无显式独立变量</td>
+<td>考虑</td>
+</tr>
+<tr class="even">
+<td>Time of Day</td>
+<td>通常无显式变量</td>
+<td>考虑</td>
+</tr>
+<tr class="odd">
+<td>Spread Cost</td>
+<td>需要额外建模</td>
+<td>单独估计</td>
+</tr>
+<tr class="even">
+<td>参数交互</td>
+<td>有限</td>
+<td>乘法结构</td>
+</tr>
+</tbody>
+</table>
+<p>这里最有意思的是乘法结构。</p>
+<p>假设开盘交易的 Time-of-Day Factor
+较高，那么订单越大、执行速度越快，开盘成本放大的绝对幅度也越大。</p>
+<p>不过，这种交互仍然是预先规定的数学结构，并不代表模型可以自由刻画任意复杂的非线性交互。</p>
+<h2 id="为什么-speed-不使用-participation-rate">5.3 为什么 Speed 不使用
+Participation Rate？</h2>
+<p>这是我觉得非常值得你关注的一点。</p>
+<p>BestEx 将 Execution Speed 定义为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>p</mi><mi>e</mi><mi>e</mi><mi>d</mi><mo>=</mo><mfrac><mn>390</mn><mi>t</mi></mfrac></mrow><annotation encoding="application/x-tex">
+Speed=\frac{390}{t}
+</annotation></semantics></math></p>
+<p>390 分钟代表论文采用的美国股票常规交易时长。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Execution Duration</th>
+<th style="text-align: right;">Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>390 min</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>195 min</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td>130 min</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>60 min</td>
+<td style="text-align: right;">6.5</td>
+</tr>
+<tr class="odd">
+<td>30 min</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="even">
+<td>15 min</td>
+<td style="text-align: right;">26</td>
+</tr>
+</tbody>
+</table>
+<p>这种 Speed 的含义，是同样大小的订单被压缩到多短的时间内执行。</p>
+<p>它与 Participation Rate 不一样。</p>
+<p>Participation Rate 可以表示为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mfrac><mi>Q</mi><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+p=\frac Q{V(S)}
+</annotation></semantics></math></p>
+<p>而令：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>A</mi><mi>D</mi><mi>V</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+m(S)=\frac{V(S)}{ADV}
+</annotation></semantics></math></p>
+<p>则：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mfrac><mrow><mi>Q</mi><mi>/</mi><mi>A</mi><mi>D</mi><mi>V</mi></mrow><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+p=\frac{Q/ADV}{m(S)}
+</annotation></semantics></math></p>
+<p>Participation Rate 本身已经同时包含了：</p>
+<ul>
+<li>Order Size；</li>
+<li>Execution Window；</li>
+<li>Intraday Volume Profile。</li>
+</ul>
+<p>如果再将这些变量分别纳入模型，很容易出现信息重复计算和参数之间的强相关性。</p>
+<p>BestEx 因此将这些因素分开：</p>
+<ul>
+<li>Order Size：交易多少；</li>
+<li>Execution Speed：多快完成；</li>
+<li>Time of Day：在哪种日内流动性环境下完成。</li>
+</ul>
+<p>我认为这种变量定义方式比单纯使用 Participation Rate 更清晰。</p>
+<h2 id="time-of-day-factor-的设计">5.4 Time-of-Day Factor 的设计</h2>
+<p>作者将不同分钟的成本因子构造成一条日内曲线，然后对订单所在时间窗口进行
+Volume-weighted Average。</p>
+<p>可以表示为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>V</mi><mi>i</mi></msub><msub><mi>τ</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>V</mi><mi>i</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\tau(S)=\frac{\sum_{i\in S}V_i\tau_i}{\sum_{i\in S}V_i}
+</annotation></semantics></math></p>
+<p>并进行 Normalize，使全天执行时：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Full Day</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\tau(\text{Full Day})=1
+</annotation></semantics></math></p>
+<p>因此：</p>
+<ul>
+<li>如果某个窗口的成本系数为 2，代表在其他参数相同的情况下，该窗口的
+Impact Component 是基准的两倍；</li>
+<li>如果该系数为 0.7，则代表其 Impact Component 为基准的 70%。</li>
+</ul>
+<p>这就是将日内成交量和流动性差异纳入 Market Impact Model 的方法。</p>
+<h1 id="六sequential-fitting分阶段估计模型">六、Sequential
+Fitting：分阶段估计模型</h1>
+<p>BestEx 认为，即使有 4.36
+亿个样本，如果直接同时拟合所有参数，仍然会受到 Multicollinearity
+的影响。</p>
+<p>因此作者采用 Sequential Estimation。</p>
+<ol type="1">
+<li><p><strong>Full-Day Order Size Model</strong></p>
+<p>固定全天执行，将 Time-of-Day Factor 和 Speed 固定为 1，优先识别 Order
+Size 与 Cost 的关系。</p></li>
+<li><p><strong>Time-of-Day Model</strong></p>
+<p>在控制 Order Size
+等条件的情况下，估计日内不同时段的成本因子。</p></li>
+<li><p><strong>Execution Speed Model</strong></p>
+<p>选择 Time-of-Day Factor 相对平坦的环境，尽可能独立地识别 Execution
+Duration 的影响。</p></li>
+<li><p><strong>Institutional Calibration</strong></p>
+<p>使用真实 Parent Orders 校准 Impact Level 与 VWAP Slippage
+部分。</p></li>
+<li><p><strong>Out-of-Sample Validation</strong></p>
+<p>冻结上一年度的模型，使用下一年度实际订单进行检验。</p></li>
+</ol>
+<h2 id="第一阶段只看全天订单">6.1 第一阶段：只看全天订单</h2>
+<p>对于 Full-Day Order：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><mi>p</mi><mi>e</mi><mi>e</mi><mi>d</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\tau(S)=1,\qquad Speed=1
+</annotation></semantics></math></p>
+<p>那么 Impact Model 就退化为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">impact</mtext></msub><mo>=</mo><msub><mi>σ</mi><mi>d</mi></msub><mi>α</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>Q</mi><mrow><mi>A</mi><mi>D</mi><mi>V</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>β</mi></msup></mrow><annotation encoding="application/x-tex">
+C_{\text{impact}}=\sigma_d\alpha\left(\frac Q{ADV}\right)^\beta
+</annotation></semantics></math></p>
+<p>这样就可以在基本排除速度和日内时段影响的条件下，估计 Order Size
+Exponent。</p>
+<h2 id="第二阶段估计-time-of-day-effect">6.2 第二阶段：估计 Time-of-Day
+Effect</h2>
+<p>固定或者控制 Order Size 和 Duration，比较：</p>
+<ul>
+<li>开盘执行；</li>
+<li>上午执行；</li>
+<li>日中执行；</li>
+<li>下午执行；</li>
+<li>收盘前执行。</li>
+</ul>
+<p>从而构建日内的成本因子曲线。</p>
+<p>这个方法对日本市场也非常有价值，因为我们可以进一步比较前场开盘、后场开盘和尾盘等市场状态。</p>
+<h2 id="第三阶段估计-speed-exponent">6.3 第三阶段：估计 Speed
+Exponent</h2>
+<p>论文报告的 Speed Exponent 为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>0.207</mn></mrow><annotation encoding="application/x-tex">
+\gamma=0.207
+</annotation></semantics></math></p>
+<p>因此，如果保持 Order Size、Volatility 和 Time-of-Day Factor
+不变：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">impact</mtext></msub><mo>∝</mo><msup><mi>t</mi><mrow><mi>−</mi><mn>0.207</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+C_{\text{impact}}\propto t^{-0.207}
+</annotation></semantics></math></p>
+<p>这意味着交易速度与成本并不是线性关系。</p>
+<div class="visual">
+<h3>
+Execution Duration 对 Market Impact 的影响
+</h3>
+<svg viewbox="0 0 330 185" width="100%">
+<path d="M34 35V155H315" stroke="#64748b" fill="none"></path><g fill="#64748b" font-size="10"><text x="8" y="159">1×</text><text x="8" y="119">1.5×</text><text x="8" y="79">2×</text><text x="8" y="39">2.5×</text><text x="34" y="172">10</text><text x="71" y="172">60</text><text x="113" y="172">120</text><text x="203" y="172">240</text><text x="300" y="172">390</text></g><path d="M34 64 L41 87 L49 99 L56 108 L71 117 L86 124 L115 133 L160 141 L204 146 L248 150 L315 155" stroke="#278DAE" stroke-width="2.8" fill="none"></path><circle id="speedpoint" cx="71" cy="117" r="5" fill="#278DAE"></circle>
+</svg>
+<label>执行时间
+<output id="durationval">
+60 分钟
+</output>
+<input id="duration" type="range" min="10" max="390" step="5" value="60"></label>
+<div class="metrics">
+<div>
+相对全天 Market Impact<strong id="mult">1.47×</strong>
+</div>
+<div>
+Market Impact 增幅<strong id="increase">+47.3%</strong>
+</div>
+</div>
+<p class="caption">
+按照论文的 γ=0.207 计算，固定 Time-of-Day Factor、Order Size 与
+Volatility，不包含 Spread Cost。
+</p>
+</div>
+<p>几个关键结果：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Duration</th>
+<th style="text-align: right;">相对全天 Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>390 min</td>
+<td style="text-align: right;">1.00×</td>
+</tr>
+<tr class="even">
+<td>195 min</td>
+<td style="text-align: right;">1.15×</td>
+</tr>
+<tr class="odd">
+<td>120 min</td>
+<td style="text-align: right;">1.28×</td>
+</tr>
+<tr class="even">
+<td>60 min</td>
+<td style="text-align: right;">1.47×</td>
+</tr>
+<tr class="odd">
+<td>30 min</td>
+<td style="text-align: right;">1.70×</td>
+</tr>
+<tr class="even">
+<td>15 min</td>
+<td style="text-align: right;">1.96×</td>
+</tr>
+<tr class="odd">
+<td>10 min</td>
+<td style="text-align: right;">2.14×</td>
+</tr>
+</tbody>
+</table>
+<p>因此：</p>
+<ul>
+<li>Duration 缩短一半，Impact 增加约 15%；</li>
+<li>全天订单压缩到 30 分钟，Impact 增加约 70%。</li>
+</ul>
+<p>但这仅仅是独立的 Speed Effect。</p>
+<p>如果这 30 分钟恰好又发生在开盘阶段，那么还需要乘上较高的 Time-of-Day
+Factor。</p>
+<p>这也解释了为什么开盘阶段的高 Urgency
+大订单可能具有很高的执行成本。</p>
+<p>需要说明的是，你提供的 PDF
+从模型介绍直接跳到了拟合结果，并没有完整展示中间各阶段的拟合过程、估计系数及所有拟合图表。因此，以上分阶段过程依据作者的文字描述整理，具体拟合窗口和实现细节尚不能完全复现。</p>
+<h1 id="七真实-institutional-order-data-的使用与筛选">七、真实
+Institutional Order Data 的使用与筛选</h1>
+<p>Meta Orders 用于估计成本函数的形状，但不是真正的机构订单。</p>
+<p>因此 BestEx 还使用了 2024–2025 年共 6,825,529 笔真实 Parent Orders
+进行校准和验证。</p>
+<h2 id="数据筛选">7.1 数据筛选</h2>
+<p>作者采用了以下几个条件：</p>
+<ul>
+<li>排除 ETF；</li>
+<li>排除单纯 SOR 和 Dark SOR 订单；</li>
+<li>保留 VWAP、IS、TWAP、Participation、Dark、Close 等执行算法；</li>
+<li>实际成交金额至少为 5,000 美元；</li>
+<li>Order Size 至少为 0.1% ADV；</li>
+<li>Duration 至少为 5 分钟；</li>
+<li>排除极端 Participation Rate；</li>
+<li>排除具有实质性 Limit Price 限制的订单；</li>
+<li>删除实际成本的上下极端尾部样本。</li>
+</ul>
+<div class="visual">
+<h3>
+2025 年 Institutional Orders 筛选过程
+</h3>
+<p>
+原始 Parent Orders <strong>3,376,144</strong>
+</p>
+<div class="bar" style="width:100%;background:#99C0DE">
+
+</div>
+<p>
+Attribution Filter <strong>3,319,083</strong>
+</p>
+<div class="bar" style="width:98.31%;background:#99C0DE">
+
+</div>
+<p>
+Minimum Filled Notional <strong>969,415</strong>
+</p>
+<div class="bar" style="width:28.71%;background:#99C0DE">
+
+</div>
+<p>
+Size / Duration / Participation <strong>275,207</strong>
+</p>
+<div class="bar" style="width:8.15%;background:#99C0DE">
+
+</div>
+<p>
+Marketability Filter <strong>267,680</strong>
+</p>
+<div class="bar" style="width:7.93%;background:#99C0DE">
+
+</div>
+<hr>
+<div class="metrics">
+<div>
+最终保留比例<strong>7.93%</strong>
+</div>
+</div>
+</div>
+<h2 id="为什么排除-limit-order">7.2 为什么排除 Limit Order？</h2>
+<p>作者认为 Limit Order 容易低估真实执行成本，因为 Fill
+本身是有条件的。</p>
+<p>以 Buy Order 为例：</p>
+<ul>
+<li>如果市场价格下降，Limit Buy 更容易全部成交；</li>
+<li>如果市场价格上涨，Limit Buy 可能只成交一部分甚至不成交。</li>
+</ul>
+<p>如果只使用实际发生的 Fill 计算 Arrival
+Cost，就容易漏掉未成交部分造成的 Opportunity Cost。</p>
+<p>这会产生 Selection Bias。</p>
+<p>你们之前讨论的 LimitAway、Execution Behind 和
+Reset/No-Reset，也存在类似的问题。</p>
+<p>如果直接评价实际成交部分的 IS，受到 LimitAway
+影响的订单可能看起来表现很好，但实际上可能没有完成客户原本想交易的数量。</p>
+<p>因此，BestEx 只保留 Market Orders，以及按照其筛选标准、Limit Price
+足够宽松的订单。</p>
+<p>不过，它的市场可成交性筛选涉及交易窗口内实际 High-Low
+Range，也意味着筛选条件依赖事后市场信息。这不是传统意义上的预测 Feature
+Leakage，但可能影响验证样本的代表性。</p>
+<h1 id="八out-of-sample-validation-的具体结果">八、Out-of-Sample
+Validation 的具体结果</h1>
+<p>论文使用 2024 年数据开发模型，使用 2025 年 267,680
+笔机构订单进行样本外验证。</p>
+<p>这一点比只做随机 Train/Test Split
+更有意义，因为它可以在一定程度上检验模型对不同时期市场环境的适应性。</p>
+<h2 id="按订单大小分析">8.1 按订单大小分析</h2>
+<div class="visual">
+
+<div class="legend"><span><i style="background:#657F9F"></i>Realized Cost</span><span><i style="background:#259FB5"></i>Predicted Cost</span></div><strong>0.1–0.25%</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:17.442%;background:#657F9F"></div></div><span>7.5 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:16.744%;background:#259FB5"></div></div><span>7.2 bps</span></div><strong>0.25–0.5%</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:29.070%;background:#657F9F"></div></div><span>12.5 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:23.721%;background:#259FB5"></div></div><span>10.2 bps</span></div><strong>0.5–1%</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:26.744%;background:#657F9F"></div></div><span>11.5 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:30.930%;background:#259FB5"></div></div><span>13.3 bps</span></div><strong>1–2%</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:43.488%;background:#657F9F"></div></div><span>18.7 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:42.326%;background:#259FB5"></div></div><span>18.2 bps</span></div><strong>2–3.5%</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:57.674%;background:#657F9F"></div></div><span>24.8 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:58.605%;background:#259FB5"></div></div><span>25.2 bps</span></div><strong>3.5–5%</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:86.512%;background:#657F9F"></div></div><span>37.2 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:73.256%;background:#259FB5"></div></div><span>31.5 bps</span></div><strong>5–10%</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:99.302%;background:#657F9F"></div></div><span>42.7 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:100.000%;background:#259FB5"></div></div><span>43.0 bps</span></div></div>
+<table>
+<thead>
+<tr class="header">
+<th>Order Size（%ADV）</th>
+<th style="text-align: right;">订单数</th>
+<th style="text-align: right;">Realized</th>
+<th style="text-align: right;">Predicted</th>
+<th style="text-align: right;">实际－预测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.1–0.25%</td>
+<td style="text-align: right;">93,709</td>
+<td style="text-align: right;">7.5</td>
+<td style="text-align: right;">7.2</td>
+<td style="text-align: right;">+0.3</td>
+</tr>
+<tr class="even">
+<td>0.25–0.5%</td>
+<td style="text-align: right;">64,396</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">10.2</td>
+<td style="text-align: right;">+2.3</td>
+</tr>
+<tr class="odd">
+<td>0.5–1%</td>
+<td style="text-align: right;">48,516</td>
+<td style="text-align: right;">11.5</td>
+<td style="text-align: right;">13.3</td>
+<td style="text-align: right;">-1.8</td>
+</tr>
+<tr class="even">
+<td>1–2%</td>
+<td style="text-align: right;">31,611</td>
+<td style="text-align: right;">18.7</td>
+<td style="text-align: right;">18.2</td>
+<td style="text-align: right;">+0.5</td>
+</tr>
+<tr class="odd">
+<td>2–3.5%</td>
+<td style="text-align: right;">15,773</td>
+<td style="text-align: right;">24.8</td>
+<td style="text-align: right;">25.2</td>
+<td style="text-align: right;">-0.3</td>
+</tr>
+<tr class="even">
+<td>3.5–5%</td>
+<td style="text-align: right;">7,576</td>
+<td style="text-align: right;">37.2</td>
+<td style="text-align: right;">31.5</td>
+<td style="text-align: right;">+5.7</td>
+</tr>
+<tr class="odd">
+<td>5–10%</td>
+<td style="text-align: right;">5,063</td>
+<td style="text-align: right;">42.7</td>
+<td style="text-align: right;">43.0</td>
+<td style="text-align: right;">-0.3</td>
+</tr>
+</tbody>
+</table>
+<p>单位为
+bps，均为成交金额加权平均。最后的差值沿用原文报告；个别数值存在四舍五入差异。</p>
+<p>总体来看，模型能够较好地捕捉成本随 Order Size 上升的趋势。</p>
+<p>但 3.5–5% ADV Bucket 的成本被低估了 5.7 bps。对于超过 10% ADV
+的订单，作者也承认模型的误差开始变大，而这一部分只包含大约 1,000 笔
+Parent Orders。</p>
+<p>这意味着该模型对大型订单的适用性仍然需要谨慎评估。</p>
+<h2 id="按-execution-duration-分析">8.2 按 Execution Duration 分析</h2>
+<p>论文图表显示：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Duration</th>
+<th>模型表现</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>30 分钟以下</td>
+<td>高估成本约 3–6 bps</td>
+</tr>
+<tr class="even">
+<td>30–120 分钟</td>
+<td>整体匹配程度相对较好</td>
+</tr>
+<tr class="odd">
+<td>2–6 小时</td>
+<td>低估成本约 3–4 bps</td>
+</tr>
+</tbody>
+</table>
+<p>这个结果非常值得关注。</p>
+<p>因为如果模型：</p>
+<ul>
+<li>高估短 Duration 的成本；</li>
+<li>低估较长 Duration 的成本；</li>
+</ul>
+<p>那么用于 Execution Optimization
+时，就可能系统性地推荐更慢的执行速度。</p>
+<p>即使整体 Average Cost 预测非常准确，也可能产生错误的优化方向。</p>
+<h2 id="按月份分析">8.3 按月份分析</h2>
+<p>论文特别强调，2025 年 4 月的高波动市场环境并没有出现在 In-sample
+Training Data 中，但模型仍然能够将该月的平均成本预测到约 1.6 bps
+的误差范围内。</p>
+<p>不过，2025 年 11 月表现明显较差。</p>
+<table>
+<thead>
+<tr class="header">
+<th>2025 年 11 月</th>
+<th style="text-align: right;">Arrival Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Realized</td>
+<td style="text-align: right;">18.3 bps</td>
+</tr>
+<tr class="even">
+<td>Predicted</td>
+<td style="text-align: right;">31.5 bps</td>
+</tr>
+<tr class="odd">
+<td>绝对预测误差</td>
+<td style="text-align: right;">13.2 bps</td>
+</tr>
+</tbody>
+</table>
+<p>模型高估了约 72% 的实际成本。</p>
+<p>作者提到该月样本相对较少，但这一点仍然需要进一步分析，不能仅凭 4
+月表现良好就认为模型对所有 Stress Regime 都具有 Robustness。</p>
+<h2 id="order-size-speed-的联合验证">8.4 Order Size × Speed
+的联合验证</h2>
+<p>这是论文中比单变量分组更加重要的一项验证。</p>
+<p>作者按照 Order Size 和 Speed 进行二维组合，最终得到 56
+个有效样本分组。</p>
+<p>然后比较各分组的 Predicted Average Cost 与 Realized Average
+Cost。</p>
+<p>论文报告：</p>
+<div class="visual">
+<div class="metrics">
+<div>
+Calibration Regression Slope<strong>0.84</strong><small>理想值为
+1.0</small>
+</div>
+<div>
+分组均值回归 R²<strong>0.71</strong><small>56 个 Size × Speed
+分组</small>
+</div>
+</div>
+<hr>
+<p>
+说明模型对不同 Order Size 和 Execution Speed
+组合具有一定解释能力，但在成本敏感性的联合估计上仍存在明显误差。
+</p>
+</div>
+<p>这里的 R²=0.71 是<strong>分组平均成本</strong>的 R²，不是单笔订单的
+R²。</p>
+<p>这一点必须区分开。</p>
+<h1 id="九模型在实际-trade-planning-中的三个应用">九、模型在实际 Trade
+Planning 中的三个应用</h1>
+<p>论文利用估计出来的模型，分析了 Portfolio Manager 的三个核心决策。</p>
+<h2 id="position-size应该交易多少">9.1 Position
+Size：应该交易多少？</h2>
+<p>基于各股票组的典型 Volatility 和 Spread，作者估计了全天执行不同 Order
+Size 的交易成本。</p>
+<div class="visual">
+
+<div class="legend"><span><i style="background:#8796ad"></i>S&amp;P 100</span><span><i style="background:#26966e"></i>S&amp;P 500 ex 100</span><span><i style="background:#bb975a"></i>Russell 1000 ex 500</span><span><i style="background:#796ca8"></i>Russell 2000 ex 1000</span></div><svg viewbox="0 0 560 270" width="100%"><path d="M30 10V235H550" fill="none" stroke="#93a4b4"></path><polyline points="30.0,214.23940149625935 160.0,204.70074812967582 290.0,190.11221945137157 420.0,154.7630922693267 550.0,108.75311720698254" fill="none" stroke="#8796ad" stroke-width="2.5"></polyline><circle cx="30.0" cy="214.23940149625935" r="3" fill="#8796ad"></circle><text x="30.0" y="208.23940149625935" text-anchor="middle" font-size="10" fill="#8796ad">3.7</text><circle cx="160.0" cy="204.70074812967582" r="3" fill="#8796ad"></circle><text x="160.0" y="198.70074812967582" text-anchor="middle" font-size="10" fill="#8796ad">5.4</text><circle cx="290.0" cy="190.11221945137157" r="3" fill="#8796ad"></circle><text x="290.0" y="184.11221945137157" text-anchor="middle" font-size="10" fill="#8796ad">8.0</text><circle cx="420.0" cy="154.7630922693267" r="3" fill="#8796ad"></circle><text x="420.0" y="148.7630922693267" text-anchor="middle" font-size="10" fill="#8796ad">14.3</text><circle cx="550.0" cy="108.75311720698254" r="3" fill="#8796ad"></circle><text x="550.0" y="102.75311720698254" text-anchor="middle" font-size="10" fill="#8796ad">22.5</text><polyline points="30.0,208.6284289276808 160.0,198.5286783042394 290.0,182.2568578553616 420.0,144.66334164588528 550.0,94.72568578553614" fill="none" stroke="#26966e" stroke-width="2.5"></polyline><circle cx="30.0" cy="208.6284289276808" r="3" fill="#26966e"></circle><text x="30.0" y="202.6284289276808" text-anchor="middle" font-size="10" fill="#26966e">4.7</text><circle cx="160.0" cy="198.5286783042394" r="3" fill="#26966e"></circle><text x="160.0" y="192.5286783042394" text-anchor="middle" font-size="10" fill="#26966e">6.5</text><circle cx="290.0" cy="182.2568578553616" r="3" fill="#26966e"></circle><text x="290.0" y="176.2568578553616" text-anchor="middle" font-size="10" fill="#26966e">9.4</text><circle cx="420.0" cy="144.66334164588528" r="3" fill="#26966e"></circle><text x="420.0" y="138.66334164588528" text-anchor="middle" font-size="10" fill="#26966e">16.1</text><circle cx="550.0" cy="94.72568578553614" r="3" fill="#26966e"></circle><text x="550.0" y="88.72568578553614" text-anchor="middle" font-size="10" fill="#26966e">25.0</text><polyline points="30.0,199.08977556109727 160.0,186.1845386533666 290.0,165.42394014962593 420.0,116.60847880299252 550.0,52.64339152119703" fill="none" stroke="#bb975a" stroke-width="2.5"></polyline><circle cx="30.0" cy="199.08977556109727" r="3" fill="#bb975a"></circle><text x="30.0" y="193.08977556109727" text-anchor="middle" font-size="10" fill="#bb975a">6.4</text><circle cx="160.0" cy="186.1845386533666" r="3" fill="#bb975a"></circle><text x="160.0" y="180.1845386533666" text-anchor="middle" font-size="10" fill="#bb975a">8.7</text><circle cx="290.0" cy="165.42394014962593" r="3" fill="#bb975a"></circle><text x="290.0" y="159.42394014962593" text-anchor="middle" font-size="10" fill="#bb975a">12.4</text><circle cx="420.0" cy="116.60847880299252" r="3" fill="#bb975a"></circle><text x="420.0" y="110.60847880299252" text-anchor="middle" font-size="10" fill="#bb975a">21.1</text><circle cx="550.0" cy="52.64339152119703" r="3" fill="#bb975a"></circle><text x="550.0" y="46.64339152119703" text-anchor="middle" font-size="10" fill="#bb975a">32.5</text><polyline points="30.0,189.5511221945137 160.0,173.84039900249377 290.0,148.59102244389027 420.0,88.55361596009976 550.0,10.0" fill="none" stroke="#796ca8" stroke-width="2.5"></polyline><circle cx="30.0" cy="189.5511221945137" r="3" fill="#796ca8"></circle><text x="30.0" y="183.5511221945137" text-anchor="middle" font-size="10" fill="#796ca8">8.1</text><circle cx="160.0" cy="173.84039900249377" r="3" fill="#796ca8"></circle><text x="160.0" y="167.84039900249377" text-anchor="middle" font-size="10" fill="#796ca8">10.9</text><circle cx="290.0" cy="148.59102244389027" r="3" fill="#796ca8"></circle><text x="290.0" y="142.59102244389027" text-anchor="middle" font-size="10" fill="#796ca8">15.4</text><circle cx="420.0" cy="88.55361596009976" r="3" fill="#796ca8"></circle><text x="420.0" y="82.55361596009976" text-anchor="middle" font-size="10" fill="#796ca8">26.1</text><circle cx="550.0" cy="10.0" r="3" fill="#796ca8"></circle><text x="550.0" y="4.0" text-anchor="middle" font-size="10" fill="#796ca8">40.1</text><text x="30.0" y="253" text-anchor="middle" font-size="10">0.5%</text><text x="160.0" y="253" text-anchor="middle" font-size="10">1%</text><text x="290.0" y="253" text-anchor="middle" font-size="10">2%</text><text x="420.0" y="253" text-anchor="middle" font-size="10">5%</text><text x="550.0" y="253" text-anchor="middle" font-size="10">10%</text></svg></div>
+<table>
+<thead>
+<tr class="header">
+<th>Liquidity Group</th>
+<th style="text-align: right;">0.5% ADV</th>
+<th style="text-align: right;">1%</th>
+<th style="text-align: right;">2%</th>
+<th style="text-align: right;">5%</th>
+<th style="text-align: right;">10%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S&amp;P 100</td>
+<td style="text-align: right;">3.7</td>
+<td style="text-align: right;">5.4</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">14.3</td>
+<td style="text-align: right;">22.5</td>
+</tr>
+<tr class="even">
+<td>S&amp;P 500 ex 100</td>
+<td style="text-align: right;">4.7</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">16.1</td>
+<td style="text-align: right;">25.0</td>
+</tr>
+<tr class="odd">
+<td>Russell 1000 ex 500</td>
+<td style="text-align: right;">6.4</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">12.4</td>
+<td style="text-align: right;">21.1</td>
+<td style="text-align: right;">32.5</td>
+</tr>
+<tr class="even">
+<td>Russell 2000 ex 1000</td>
+<td style="text-align: right;">8.1</td>
+<td style="text-align: right;">10.9</td>
+<td style="text-align: right;">15.4</td>
+<td style="text-align: right;">26.1</td>
+<td style="text-align: right;">40.1</td>
+</tr>
+</tbody>
+</table>
+<p>数据采用论文 Table 5，单位为 bps，包含预期 VWAP Slippage。</p>
+<p>在相同 Order Size / ADV
+的情况下，小型股票仍然比大盘股成本高很多。</p>
+<p>例如 1% ADV 的全天订单：</p>
+<ul>
+<li>S&amp;P 100：5.4 bps；</li>
+<li>Russell 2000：10.9 bps。</li>
+</ul>
+<p>这主要与两组股票的 Volatility 和 Spread 不同有关。</p>
+<p>因此，对于 Quant Fund 来说，仅仅根据 ADV 进行 Position Sizing
+并不一定足够。</p>
+<h2 id="timing什么时候交易">9.2 Timing：什么时候交易？</h2>
+<p>论文比较了 1% ADV、固定 30 分钟 Duration
+的订单，在不同日内时段开始执行的成本。</p>
+<p>对于典型 Russell 2000 股票：</p>
+<div class="visual">
+<div class="metrics">
+<div>
+09:30 开始<strong>≈32 bps</strong>
+</div>
+<div>
+15:30 开始<strong>≈9 bps</strong>
+</div>
+</div>
+<div class="bar" style="width:100%;background:#C99045">
+
+</div>
+<div class="bar" style="width:28.125%;background:#26966E">
+
+</div>
+<p class="caption">
+相同 Order Size 和 Duration，仅改变 Start Time，模型估计的总成本相差约
+23 bps。
+</p>
+</div>
+<p>这并不意味着所有订单都应该下午执行。</p>
+<p>还需要考虑 Alpha Decay。</p>
+<p>如果模型预测：</p>
+<ul>
+<li>开盘可获得的 Alpha 为 30 bps；</li>
+<li>下午剩余 Alpha 为 15 bps。</li>
+</ul>
+<p>那么：</p>
+<table>
+<thead>
+<tr class="header">
+<th>策略</th>
+<th style="text-align: right;">Expected Alpha</th>
+<th style="text-align: right;">Expected Cost</th>
+<th style="text-align: right;">Net Alpha</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>开盘立即执行</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">-2</td>
+</tr>
+<tr class="even">
+<td>下午执行</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">+6</td>
+</tr>
+</tbody>
+</table>
+<p>尽管等待造成 15 bps Alpha Decay，但交易成本减少了 23
+bps，净收益反而更好。</p>
+<p>这是我根据论文成本数据构造的示例，Alpha
+数值并非论文中的实际研究结果。</p>
+<p>其核心是 Portfolio Manager 应该联合考虑：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Net Alpha</mtext><mo>=</mo><mtext mathvariant="normal">Remaining Alpha</mtext><mo>−</mo><mtext mathvariant="normal">Trading Cost</mtext></mrow><annotation encoding="application/x-tex">
+\text{Net Alpha}=\text{Remaining Alpha}-\text{Trading Cost}
+</annotation></semantics></math></p>
+<p>而不是仅根据 Alpha 强度决定什么时候交易。</p>
+<h2 id="urgency应该执行多快">9.3 Urgency：应该执行多快？</h2>
+<p>正如前面讨论的，作者将 Duration 的 Impact Exponent 估计为 0.207。</p>
+<p>这个参数可以成为 IS Algo 中 Urgency Selection 的一个依据。</p>
+<p>例如，设某个订单在全天执行时的 Impact Component 为 20 bps，则仅考虑
+Speed：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Duration</th>
+<th style="text-align: right;">Expected Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>390 min</td>
+<td style="text-align: right;">20.0 bps</td>
+</tr>
+<tr class="even">
+<td>120 min</td>
+<td style="text-align: right;">25.5 bps</td>
+</tr>
+<tr class="odd">
+<td>60 min</td>
+<td style="text-align: right;">29.5 bps</td>
+</tr>
+<tr class="even">
+<td>30 min</td>
+<td style="text-align: right;">34.0 bps</td>
+</tr>
+</tbody>
+</table>
+<p>如果 Alpha 在 30 分钟至全天之间的大部分时间里都会衰减，那么支付额外
+14 bps 的 Impact 是否合理，就可以进一步通过 Alpha Decay Model
+来判断。</p>
+<p>但这仍然是一个简化的 Full-order Cost
+Comparison，并没有直接解决订单执行过程中每一笔 Child Order
+应如何调整速度的问题。</p>
+<h1 id="十从-quant-research-model-risk-的角度批判这篇论文">十、从 Quant
+Research / Model Risk 的角度批判这篇论文</h1>
+<h2 id="亿笔-meta-orders-并不代表-4.36-亿个独立样本">10.1 4.36 亿笔 Meta
+Orders 并不代表 4.36 亿个独立样本</h2>
+<p>这是我认为最明显的统计问题。</p>
+<p>例如：</p>
+<ul>
+<li>Meta Order A：10:00–11:00；</li>
+<li>Meta Order B：10:10–11:10；</li>
+<li>Meta Order C：10:20–11:20。</li>
+</ul>
+<p>这些观测之间共享了大量市场成交记录和价格变化。</p>
+<div class="visual">
+<svg viewbox="0 0 320 130" width="100%">
+<rect x="102" y="16" width="118" height="80" fill="#f3e8c7"></rect><rect x="35" y="20" width="185" height="19" rx="4" fill="#5F8DBC"></rect><rect x="69" y="48" width="185" height="19" rx="4" fill="#3A9E8D"></rect><rect x="102" y="76" width="185" height="19" rx="4" fill="#7C70AF"></rect><g font-size="11" font-weight="bold" fill="#fff"><text x="43" y="33">A</text><text x="77" y="61">B</text><text x="110" y="89">C</text></g><text x="163" y="116" text-anchor="middle" font-size="11">大量共享成交与价格变化</text>
+</svg>
+</div>
+<p>因此，虽然生成了 4.36 亿条记录，但实际 Independent Information
+的数量远远小于这个数字。</p>
+<p>重叠窗口有一个很大的优势，就是可以在同一个 Symbol/Date
+下进行不同窗口的对照分析。</p>
+<p>但进行 Statistical Inference 时，必须考虑：</p>
+<ul>
+<li>Overlapping Window Correlation；</li>
+<li>Symbol-level Correlation；</li>
+<li>Date-level Correlation；</li>
+<li>Cross-sectional Market Correlation。</li>
+</ul>
+<p>我会要求提供按 Symbol/Date 进行的 Clustered Standard Error 或 Block
+Bootstrap 结果。</p>
+<p>否则就有可能严重高估 Sample Size 和 Statistical Confidence。</p>
+<h2 id="net-imbalance-不是真实的-institutional-meta-order">10.2 Net
+Imbalance 不是真实的 Institutional Meta Order</h2>
+<p>假设市场中有两个机构：</p>
+<ul>
+<li>机构 A：买入 100 万股；</li>
+<li>机构 B：卖出 100 万股。</li>
+</ul>
+<p>最终 Net Imbalance
+可能接近零，但市场实际发生了大量方向相反的交易。</p>
+<p>或者，某个时间段出现持续性主动 Buy
+Flow，既可能是一个大型机构订单，也可能是数百个投资者同时响应某条信息。</p>
+<p>BestEx 的方法无法完全区分：</p>
+<ul>
+<li>Institutional Parent Order；</li>
+<li>Market-wide Directional Flow；</li>
+<li>Information Arrival；</li>
+<li>Liquidity Supply；</li>
+<li>Market Maker Inventory Adjustment。</li>
+</ul>
+<p>更进一步，真实机构订单可能通过 Passive 和 Midpoint Dark Execution
+完成，而简化 Lee-Ready 分类主要依据 Aggressor
+Side，不能完整识别真实投资者的订单方向。</p>
+<p>因此，TAQ Meta Order 与真实 Parent Order 之间存在结构差异。</p>
+<p>作者使用 Institutional Data 进行 Level
+Calibration，确实是在尝试解决这个问题。</p>
+<p>但还需要验证：这种差异是否只影响整体成本 Level，还是也会改变 Size
+Exponent、Speed Exponent 和 Time-of-Day Sensitivity。</p>
+<p>如果后者也发生变化，仅调整 Level 就不够了。</p>
+<h2 id="market-impact-与-information-driven-price-movement-没有被严格分离">10.3
+Market Impact 与 Information-driven Price Movement 没有被严格分离</h2>
+<p>这是经济解释方面最重要的问题。</p>
+<p>假设某只股票发布正面信息：</p>
+<ol type="1">
+<li>市场主动买入量增加；</li>
+<li>Net Buy Imbalance 增加；</li>
+<li>VWAP 高于 Arrival Price。</li>
+</ol>
+<p>模型可能把这一关系解释为正向 Market Impact。</p>
+<p>但也可能是正面信息同时导致了主动买入和价格上涨。</p>
+<div class="visual">
+<svg viewbox="0 0 320 153" width="100%">
+<rect x="85" y="8" width="150" height="35" rx="6" fill="#f6ead9" stroke="#C3904D"></rect><text x="160" y="30" text-anchor="middle" font-size="12">Information
+/
+Alpha</text><path d="M130 43L74 69M190 43L246 69" stroke="#8796ad" fill="none"></path><rect x="6" y="71" width="136" height="41" rx="6" fill="#e4edf5" stroke="#6295BD"></rect><rect x="178" y="71" width="136" height="41" rx="6" fill="#e4edf5" stroke="#6295BD"></rect><g font-size="11" text-anchor="middle"><text x="74" y="88">Directional</text><text x="74" y="101">Order
+Flow</text><text x="246" y="88">Price</text><text x="246" y="101">Movement</text></g><path d="M142 91H178" stroke="#278A7D" stroke-width="2" stroke-dasharray="3 3"></path><text x="160" y="139" text-anchor="middle" font-size="10">相关性不一定等于因果
+Market Impact</text>
+</svg>
+</div>
+<p>也就是说：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mtext mathvariant="normal">Price Drift</mtext><mo>∣</mo><mtext mathvariant="normal">Imbalance</mtext><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathbb E[\text{Price Drift}\mid\text{Imbalance}]
+</annotation></semantics></math></p>
+<p>不严格等价于：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">Causal Market Impact of an Order</mtext><annotation encoding="application/x-tex">
+\text{Causal Market Impact of an Order}
+</annotation></semantics></math></p>
+<p>如果这个问题没有解决，模型可能非常适合预测方向性交易伴随的平均市场成本，但不一定适合估计“如果我改变执行策略，市场价格会因此发生什么变化”。</p>
+<p>这正是 Predictive Model 与真正可用于 Counterfactual Optimization 的
+Model 之间的区别。</p>
+<h2 id="bps-的平均误差容易被过度解读">10.4 0.05 bps
+的平均误差容易被过度解读</h2>
+<p>假设两个订单的预测情况如下：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Order</th>
+<th style="text-align: right;">Predicted</th>
+<th style="text-align: right;">Realized</th>
+<th style="text-align: right;">Error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">20 bps</td>
+<td style="text-align: right;">30 bps</td>
+<td style="text-align: right;">+10 bps</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">20 bps</td>
+<td style="text-align: right;">10 bps</td>
+<td style="text-align: right;">-10 bps</td>
+</tr>
+<tr class="odd">
+<td>Average</td>
+<td style="text-align: right;">20 bps</td>
+<td style="text-align: right;">20 bps</td>
+<td style="text-align: right;">0 bps</td>
+</tr>
+</tbody>
+</table>
+<p>总体平均误差完全为零，但单笔预测误差平均达到 10 bps。</p>
+<p>所以，BestEx 报告的 0.05 bps 更准确地说是非常好的 <strong>Aggregate
+Calibration</strong>。</p>
+<p>要证明预测能力，还应该同时展示：</p>
+<ul>
+<li>Mean Absolute Error；</li>
+<li>RMSE；</li>
+<li>Conditional Bias；</li>
+<li>Calibration Slope；</li>
+<li>Prediction Interval；</li>
+<li>Residual Distribution；</li>
+<li>Tail Error；</li>
+<li>真实交易方案选择所带来的 Economic Benefit。</li>
+</ul>
+<p>论文展示了 Conditional
+Calibration，比只公布整体平均值已经好得多。</p>
+<p>但还不足以证明它一定能通过优化产生最优执行决策。</p>
+<h2 id="sequential-fitting-的参数估计可能依赖顺序">10.5 Sequential
+Fitting 的参数估计可能依赖顺序</h2>
+<p>分阶段拟合很有解释性，但也有潜在问题。</p>
+<p>如果第一阶段估计的 Size Exponent 有误差，那么第二阶段的 Time-of-Day
+Factor 可能会吸收第一阶段的误差。</p>
+<p>第三阶段的 Speed Exponent 又可能进一步吸收前两阶段的误差。</p>
+<p>更严谨的验证应该包括：</p>
+<ul>
+<li>改变拟合顺序；</li>
+<li>比较 Joint Regression 与 Sequential Estimation；</li>
+<li>检查各参数的 Bootstrap Stability；</li>
+<li>对不同年度独立估计；</li>
+<li>检查模型对起始校准参数是否敏感。</li>
+</ul>
+<p>我会建议使用 Sequential Fit
+得到具有经济解释性的初始参数，然后再考虑受约束的 Joint
+Optimization，并比较两者的样本外 Performance。</p>
+<h2 id="乘法模型并没有真正完全解决-interaction-problem">10.6
+乘法模型并没有真正完全解决 Interaction Problem</h2>
+<p>论文标题强调 Speed、Time of Day 和 Order Size 的 Interplay。</p>
+<p>但其 Impact 部分取 Log 后：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>C</mi><msub><mi>σ</mi><mi>d</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mi>α</mi><mo>+</mo><mo>log</mo><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>β</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mi>/</mi><mi>A</mi><mi>D</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>γ</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mi>p</mi><mi>e</mi><mi>e</mi><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\log\left(\frac C{\sigma_d}\right)=\log\alpha+\log\tau(S)+\beta\log(Q/ADV)+\gamma\log(Speed)
+</annotation></semantics></math></p>
+<p>这里
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+仅指去掉 Spread Component 后的 Impact Cost。</p>
+<p>可以看到，这本质上仍然是一个具有固定 Elasticity 的可分离模型。</p>
+<p>例如，Speed Exponent 在：</p>
+<ul>
+<li>开盘；</li>
+<li>日中；</li>
+<li>高流动性股票；</li>
+<li>低流动性股票；</li>
+<li>小订单；</li>
+<li>大订单；</li>
+</ul>
+<p>都被假设为相同。</p>
+<p>但现实中可能存在：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mi>/</mi><mi>A</mi><mi>D</mi><mi>V</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>L</mi><mi>i</mi><mi>q</mi><mi>u</mi><mi>i</mi><mi>d</mi><mi>i</mi><mi>t</mi><mi>y</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mi>O</mi><mi>f</mi><mi>D</mi><mi>a</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\gamma=f(Q/ADV,\ Liquidity,\ TimeOfDay)
+</annotation></semantics></math></p>
+<p>也就是说，对于小订单，执行加速的成本可能不明显；但是对于大订单，压缩
+Duration 可能导致流动性约束进入完全不同的区间。</p>
+<p>BestEx 模型捕捉了乘法意义上的 Interplay，但未必充分捕捉了条件性
+Elasticity 的变化。</p>
+<h2 id="实盘预测是否使用了事后市场数据">10.7
+实盘预测是否使用了事后市场数据？</h2>
+<p>模型使用：</p>
+<ul>
+<li>Window Spread；</li>
+<li>Intraday Volume Profile；</li>
+<li>Volatility；</li>
+<li>Execution Duration。</li>
+</ul>
+<p>如果用于事前 Trade
+Planning，这些变量必须来自当时已经可以获得的信息或预测模型，而不能使用执行结束以后才知道的实际值。</p>
+<p>例如，对于一个准备在下午执行的订单，应该使用：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mrow><mi>S</mi><mi>p</mi><mi>r</mi><mi>e</mi><mi>a</mi><mi>d</mi></mrow><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\widehat{Spread}(S)
+</annotation></semantics></math></p>
+<p>而不是已经实现的：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>p</mi><mi>r</mi><mi>e</mi><mi>a</mi><msub><mi>d</mi><mtext mathvariant="normal">realized</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+Spread_{\text{realized}}(S)
+</annotation></semantics></math></p>
+<p>如果 Out-of-Sample Validation 使用了事后观测的 Interval Spread 和
+Volume，效果就只能代表 Conditional Cost Model 的准确性，而不是完整的
+Ex-ante Trading Cost Prediction 能力。</p>
+<p>这篇论文没有提供足够细节让我确认上述问题究竟是如何处理的。</p>
+<p>这个区别在 Model Risk Review 中非常重要。</p>
+<h1 id="十一与上一篇-is-zero-论文的关系">十一、与上一篇 IS Zero
+论文的关系</h1>
+<p>我觉得这两篇论文应该放在一起理解。</p>
+<table>
+<thead>
+<tr class="header">
+<th>研究内容</th>
+<th>IS Zero（2024）</th>
+<th>Pulse Cost Model（2026）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>核心目标</td>
+<td>降低实际执行成本</td>
+<td>准确估计执行成本</td>
+</tr>
+<tr class="even">
+<td>Market Impact</td>
+<td>优化 Schedule</td>
+<td>构建 Cost Function</td>
+</tr>
+<tr class="odd">
+<td>Time of Day</td>
+<td>开盘少做、日中多做</td>
+<td>定量估计时段成本</td>
+</tr>
+<tr class="even">
+<td>Execution Speed</td>
+<td>Dynamic Flexibility</td>
+<td>Speed Exponent</td>
+</tr>
+<tr class="odd">
+<td>Spread</td>
+<td>Spread vs. Adverse Selection</td>
+<td>Spread-based VWAP Slippage</td>
+</tr>
+<tr class="even">
+<td>Dark Liquidity</td>
+<td>优化 Dark Routing</td>
+<td>未显式单独建模</td>
+</tr>
+<tr class="odd">
+<td>验证方式</td>
+<td>真实订单 A/B Test</td>
+<td>跨年度 Out-of-Sample Test</td>
+</tr>
+</tbody>
+</table>
+<p>我认为 BestEx 的整体技术发展方向可以理解为：</p>
+<div class="visual">
+<div class="flowbox">
+Market Microstructure Research<small>Volume · Volatility · Spread ·
+Order Flow</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowbox">
+Transaction Cost Model — Pulse<small>Estimate Cost Level &amp;
+Sensitivity</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowbox">
+Execution Strategy Optimizer<small>Schedule · Duration · Urgency · Order
+Size</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowbox">
+Algorithmic Execution — IS Zero<small>Dynamic Bands · Posting · Taking ·
+Dark Routing</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowbox">
+TCA / Production Feedback<small>Validation · A/B Test ·
+Recalibration</small>
+</div>
+</div>
+<p>这是我根据两篇论文推断的概念架构，并不是 BestEx
+已公开确认的内部系统架构。</p>
+<p>其核心竞争力不仅在于 Algo
+本身，而在于构建了一套可以不断研究、预测、优化和验证交易成本的体系。</p>
+<h1 id="十二对你们日本股票-algo-research-的启示">十二、对你们日本股票
+Algo Research 的启示</h1>
+<h2 id="建立日本版-taq-meta-order-dataset">12.1 建立日本版 TAQ Meta
+Order Dataset</h2>
+<p>这应该是最值得优先验证的研究方向。</p>
+<p>你们不一定需要等待大量新的 Parent Order 执行数据，可以利用已经拥有的
+TSE Historical Market Data 构造类似的研究样本。</p>
+<p>建议生成的数据结构：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Symbol</td>
+<td>股票代码</td>
+</tr>
+<tr class="even">
+<td>Date</td>
+<td>交易日</td>
+</tr>
+<tr class="odd">
+<td>Start Time</td>
+<td>Meta Order 开始时间</td>
+</tr>
+<tr class="even">
+<td>End Time</td>
+<td>结束时间</td>
+</tr>
+<tr class="odd">
+<td>Duration</td>
+<td>有效交易时长</td>
+</tr>
+<tr class="even">
+<td>Arrival Midpoint</td>
+<td>初始 Midpoint</td>
+</tr>
+<tr class="odd">
+<td>Interval VWAP</td>
+<td>时间窗口 VWAP</td>
+</tr>
+<tr class="even">
+<td>Total Volume</td>
+<td>市场成交量</td>
+</tr>
+<tr class="odd">
+<td>Active Buy Volume</td>
+<td>推定主动买入量</td>
+</tr>
+<tr class="even">
+<td>Active Sell Volume</td>
+<td>推定主动卖出量</td>
+</tr>
+<tr class="odd">
+<td>Net Signed Volume</td>
+<td>净方向性成交数量</td>
+</tr>
+<tr class="even">
+<td>Imbalance Ratio</td>
+<td>净成交量占窗口成交量比例</td>
+</tr>
+<tr class="odd">
+<td>Size / ADV</td>
+<td>相对于历史 ADV 的净成交量</td>
+</tr>
+<tr class="even">
+<td>Average Spread</td>
+<td>平均 Spread</td>
+</tr>
+<tr class="odd">
+<td>Tick Size</td>
+<td>Tick Size in bps</td>
+</tr>
+<tr class="even">
+<td>Trading Frequency</td>
+<td>每分钟市场成交事件数</td>
+</tr>
+<tr class="odd">
+<td>Volatility</td>
+<td>日内及历史 Volatility</td>
+</tr>
+<tr class="even">
+<td>Market-adjusted Drift</td>
+<td>扣除部分市场共同走势后的价格变化</td>
+</tr>
+<tr class="odd">
+<td>Auction Flag</td>
+<td>是否包含 Auction</td>
+</tr>
+<tr class="even">
+<td>Session</td>
+<td>前场／后场</td>
+</tr>
+</tbody>
+</table>
+<p>你们可以利用这些数据，分析传统 Parent Order
+数据中样本不足或者很难控制其他变量的问题。</p>
+<p>尤其需要区分：</p>
+<ul>
+<li>Signed Imbalance / Interval Volume；</li>
+<li>Signed Imbalance / ADV；</li>
+<li>Actual Institutional Order Size / ADV。</li>
+</ul>
+<p>BestEx
+论文中描述了前两类量的相关概念，但没有充分展示从合成订单到真实订单大小的完整转换和校准细节。复现时必须明确这些定义，不能直接混用。</p>
+<h2 id="日本市场不能简单复制美国的-time-of-day-factor">12.2
+日本市场不能简单复制美国的 Time-of-Day Factor</h2>
+<p>我认为日本市场的 Time-of-Day Cost Curve 应该分别考虑：</p>
+<ul>
+<li>Opening Auction；</li>
+<li>Morning Continuous Session；</li>
+<li>Lunch Break；</li>
+<li>Afternoon Open；</li>
+<li>Afternoon Continuous Session；</li>
+<li>Closing Auction。</li>
+</ul>
+<p>特别是 Lunch Break 前后的时间，需要明确 Speed 到底使用：</p>
+<ul>
+<li>Wall-clock Time；</li>
+<li>Active Trading Time；</li>
+<li>Market Event Time。</li>
+</ul>
+<p>例如一个 11:15 开始、13:00
+结束的订单，虽然现实时间跨度较长，但是实际允许连续交易的时间要短得多。</p>
+<p>不应该直接用 Wall-clock Duration 去估计 Market Impact。</p>
+<p>对于 Closing Auction，也不应该简单地视为全天最高 Volume
+的一个普通时间区间。我会建议单独建立 Auction Execution Cost Model。</p>
+<h2 id="将你们现在的-tick-size-reduction-research-加入模型">12.3
+将你们现在的 Tick Size Reduction Research 加入模型</h2>
+<p>BestEx 模型显式考虑 Spread 和 Volatility，但没有独立建模 Tick
+Size、Trading Frequency 与 Queue Dynamics。</p>
+<p>在日本市场，我认为可以研究以下扩展：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">impact</mtext></msub><mo>=</mo><msub><mi>σ</mi><mi>d</mi></msub><mi>α</mi><msup><mi>x</mi><mi>β</mi></msup><mi>S</mi><mi>p</mi><mi>e</mi><mi>e</mi><msup><mi>d</mi><mi>γ</mi></msup><mi>τ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mi>i</mi><mi>c</mi><mi>k</mi><mo>,</mo><mi>F</mi><mi>r</mi><mi>e</mi><mi>q</mi><mi>u</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>y</mi><mo>,</mo><mi>D</mi><mi>e</mi><mi>p</mi><mi>t</mi><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+C_{\text{impact}}=\sigma_d\alpha x^\beta Speed^\gamma\tau(S)g(Tick,Frequency,Depth)
+</annotation></semantics></math></p>
+<p>其中：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mi>Q</mi><mrow><mi>A</mi><mi>D</mi><mi>V</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+x=\frac Q{ADV}
+</annotation></semantics></math></p>
+<p>不过，不建议一开始就把 Tick Size、Spread、Price 和 Trading Frequency
+全部直接放入模型。</p>
+<p>这些变量之间也可能存在严重的 Multicollinearity。</p>
+<p>更合适的方式是：</p>
+<ul>
+<li>先建立 Baseline Market Impact Model；</li>
+<li>调查模型 Residual 与 Tick Size in bps 的关系；</li>
+<li>调查 Residual 与 Trading Frequency 的关系；</li>
+<li>研究 Tick Size Reduction 前后的 Residual 变化；</li>
+<li>再决定哪些变量具有独立的 Incremental Explanatory Power。</li>
+</ul>
+<p>这样可以避免刚刚解决了 Order Size 和 Speed
+之间的相关性，又引入新的变量相关性问题。</p>
+<h2 id="tick-size-reduction-可以成为准自然实验">12.4 Tick Size Reduction
+可以成为准自然实验</h2>
+<p>你们已经有 Tick Size Reduction 之前和之后的数据。</p>
+<p>这比单纯做横截面相关性分析更有研究价值。</p>
+<p>可以考虑 Difference-in-Differences：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>α</mi><mi>i</mi></msub><mo>+</mo><msub><mi>δ</mi><mi>t</mi></msub><mo>+</mo><mi>β</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mi>r</mi><mi>e</mi><mi>a</mi><mi>t</mi><mi>e</mi><msub><mi>d</mi><mi>i</mi></msub><mo>×</mo><mi>P</mi><mi>o</mi><mi>s</mi><msub><mi>t</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>θ</mi><msub><mi>X</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>ϵ</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+Y_{it}=\alpha_i+\delta_t+\beta(Treated_i\times Post_t)+\theta X_{it}+\epsilon_{it}
+</annotation></semantics></math></p>
+<p>其中：</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">Y_{it}</annotation></semantics></math>：Market
+Impact Residual、Spread Cost、Adverse Selection 或 Passive Fill
+Probability；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>r</mi><mi>e</mi><mi>a</mi><mi>t</mi><mi>e</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Treated_i</annotation></semantics></math>：受到
+Tick Size Reduction 影响的股票；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>o</mi><mi>s</mi><msub><mi>t</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">Post_t</annotation></semantics></math>：规则变更之后；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\alpha_i</annotation></semantics></math>：Stock
+Fixed Effect；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\delta_t</annotation></semantics></math>：Time
+Fixed Effect。</li>
+</ul>
+<p>核心研究问题是：</p>
+<p>在控制股票自身特征与同期市场变化以后，Tick Size Reduction
+是否显著改变了：</p>
+<ol type="1">
+<li>Market Impact；</li>
+<li>VWAP Slippage；</li>
+<li>Passive Fill Probability；</li>
+<li>Adverse Selection；</li>
+<li>Optimal Execution Speed；</li>
+<li>Optimal Posting Band。</li>
+</ol>
+<p>需要进一步验证 Treatment 与 Control 股票是否满足 Parallel Trend
+等识别条件。</p>
+<p>我认为这个研究方向甚至比单纯比较 Tick Size Reduction 前后的 Trading
+Frequency 更有价值。</p>
+<h1 id="十三这个-market-impact-model-能不能直接用于-dynamic-vwap">十三、这个
+Market Impact Model 能不能直接用于 Dynamic VWAP？</h1>
+<p>我的判断是：<strong>可以作为全局成本模型，但还需要一层短期执行决策模型。</strong></p>
+<p>原因在于，BestEx 的 Pulse 主要描述的是整个 Parent Order
+的预期平均成本。</p>
+<p>而你们现在的 VWAP Dynamic Prediction、MAGI、Posting 和 Taking
+模块，面对的是另一种问题：</p>
+<blockquote>
+<p>在当前市场状态下，我现在多交易一些，和等待下一段时间再交易相比，哪一种选择的预期成本更低？</p>
+</blockquote>
+<p>这是 Marginal Cost Decision，而不是 Average Cost Estimation。</p>
+<h2 id="average-market-impact-与-marginal-market-impact">13.1 Average
+Market Impact 与 Marginal Market Impact</h2>
+<p>假设平均每股成本为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">avg</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><msup><mi>Q</mi><mi>β</mi></msup></mrow><annotation encoding="application/x-tex">
+C_{\text{avg}}(Q)=aQ^\beta
+</annotation></semantics></math></p>
+<p>那么总成本为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Q</mi><mspace width="0.167em"></mspace><msub><mi>C</mi><mtext mathvariant="normal">avg</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>a</mi><msup><mi>Q</mi><mrow><mn>1</mn><mo>+</mo><mi>β</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+TC(Q)=Q\,C_{\text{avg}}(Q)=aQ^{1+\beta}
+</annotation></semantics></math></p>
+<p>Marginal Cost 则为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>T</mi><mi>C</mi></mrow><mrow><mi>d</mi><mi>Q</mi></mrow></mfrac><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>a</mi><msup><mi>Q</mi><mi>β</mi></msup></mrow><annotation encoding="application/x-tex">
+\frac{dTC}{dQ}=(1+\beta)aQ^\beta
+</annotation></semantics></math></p>
+<p>因此：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">marginal</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>β</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>C</mi><mtext mathvariant="normal">avg</mtext></msub></mrow><annotation encoding="application/x-tex">
+C_{\text{marginal}}=(1+\beta)C_{\text{avg}}
+</annotation></semantics></math></p>
+<p>假设
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\beta=0.5</annotation></semantics></math>，那么
+Marginal Cost 是 Average Cost 的 1.5 倍。</p>
+<p>这是一个很重要的区别。</p>
+<p>如果在计算不同时间段的最佳交易量时，直接比较平均成本，而没有比较边际成本，就可能得到错误的
+Schedule。</p>
+<h2 id="与你们-magi-intraday-prediction-的关系">13.2 与你们 MAGI
+Intraday Prediction 的关系</h2>
+<p>你们现有的模型主要预测未来 30 分钟 VWAP 的
+Up、Down、Flat，然后动态调整 VWAP 执行速度。</p>
+<p>未来可以考虑将其发展成以下决策结构：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>x</mi><mi>p</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>B</mi><mi>e</mi><mi>n</mi><mi>e</mi><mi>f</mi><mi>i</mi><msub><mi>t</mi><mtext mathvariant="normal">accelerate</mtext></msub><mo>=</mo><mi>E</mi><mi>x</mi><mi>p</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>A</mi><mi>l</mi><mi>p</mi><mi>h</mi><msub><mi>a</mi><mtext mathvariant="normal">avoided</mtext></msub><mo>−</mo><mi>I</mi><mi>n</mi><mi>c</mi><mi>r</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>a</mi><mi>l</mi><mi>I</mi><mi>m</mi><mi>p</mi><mi>a</mi><mi>c</mi><mi>t</mi><mi>C</mi><mi>o</mi><mi>s</mi><mi>t</mi><mo>−</mo><mi>I</mi><mi>n</mi><mi>c</mi><mi>r</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>a</mi><mi>l</mi><mi>E</mi><mi>x</mi><mi>e</mi><mi>c</mi><mi>u</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mi>C</mi><mi>o</mi><mi>s</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">
+ExpectedBenefit_{\text{accelerate}}=ExpectedAlpha_{\text{avoided}}-IncrementalImpactCost-IncrementalExecutionCost
+</annotation></semantics></math></p>
+<p>也就是说：</p>
+<ul>
+<li>MAGI 负责估计提前执行能够避免多少不利价格变化；</li>
+<li>Impact Model 负责估计提前执行需要增加多少 Market Impact；</li>
+<li>Microstructure Model 负责估计额外 Taking 或 Posting 的成本；</li>
+<li>Execution Controller 根据 Net Benefit 决定实际调整多少数量。</li>
+</ul>
+<p>这比以下规则更具有经济解释性：</p>
+<ul>
+<li>Up → 固定比例加速；</li>
+<li>Down → 固定比例减速；</li>
+<li>Flat → 不变。</li>
+</ul>
+<p>未来可以根据不同股票、不同订单大小和不同市场状态，自动决定最合适的加速或减速幅度。</p>
+<p>当然，这要求 MAGI
+的方向预测输出能够进一步转换为经过校准的预期价格变化或经济收益，并不只是
+Directional Accuracy。</p>
+<h2 id="与-maxvol-的关系">13.3 与 MaxVol 的关系</h2>
+<p>Market Impact Model 可以估计：</p>
+<ul>
+<li>在某个时段降低 Participation Rate，预期能节省多少成本；</li>
+<li>为了在截止时间完成订单，未来时段需要承担多少额外成本。</li>
+</ul>
+<p>从而帮助研究动态 Completion Planning。</p>
+<p>但如果 MaxVol 是客户规定的 Hard
+Constraint，则模型只能在约束范围内优化，不能自行放宽。</p>
+<h1 id="十四建议在公司内部建立的-research-project">十四、建议在公司内部建立的
+Research Project</h1>
+<p>我认为可以把这两篇论文合并为一个独立项目。</p>
+<p><strong>Project Name: Japan Equity Transaction Cost &amp; Execution
+Optimization</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Phase</th>
+<th>Research Task</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>调查 TAQ Dataset 与 Market Data Availability</td>
+<td>P0</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>构造 Synthetic Meta Orders</td>
+<td>P0</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>构建 Full-Day Square-Root Baseline Model</td>
+<td>P0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>估计 Order Size Sensitivity</td>
+<td>P0</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>构建 TSE Time-of-Day Impact Curve</td>
+<td>P1</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>估计 Execution Speed Exponent</td>
+<td>P1</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>研究 Tick Size 与 Trading Frequency 的独立影响</td>
+<td>P1</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>使用 Institutional Parent Orders 进行 Calibration</td>
+<td>P1</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>进行 Out-of-Sample Validation</td>
+<td>P1</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>应用于 Dynamic VWAP Schedule</td>
+<td>P2</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>应用于 Posting Band Optimization</td>
+<td>P2</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>与 MAGI Alpha Prediction 结合</td>
+<td>P2</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>进行 Production A/B Test</td>
+<td>P2</td>
+</tr>
+</tbody>
+</table>
+<p>我建议第一阶段不要急于修改现有 VWAP Codebase。</p>
+<p>先把 Transaction Cost Research Framework 和 Dataset
+做出来。它们未来不仅可以用于 VWAP，还可以用于：</p>
+<ul>
+<li>Implementation Shortfall Algo；</li>
+<li>Compass；</li>
+<li>Target Close；</li>
+<li>Dynamic Target Close；</li>
+<li>MSCI / TOPIX Rebalance；</li>
+<li>Pre-trade TCA；</li>
+<li>Portfolio-level Trade Planning。</li>
+</ul>
+<p>也就是说，这是一个可以作为整个 Algo Research Team
+公共基础设施的研究项目，而不只是某个 VWAP Feature。</p>
+<h1 id="十五我的总体评价">十五、我的总体评价</h1>
+<table>
+<thead>
+<tr class="header">
+<th>评价项目</th>
+<th>评价</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data Engineering 方法</td>
+<td>很有创新性</td>
+</tr>
+<tr class="even">
+<td>Sequential Estimation</td>
+<td>值得借鉴</td>
+</tr>
+<tr class="odd">
+<td>模型可解释性</td>
+<td>较强</td>
+</tr>
+<tr class="even">
+<td>Out-of-Sample Validation</td>
+<td>有价值</td>
+</tr>
+<tr class="odd">
+<td>Market Impact 因果识别</td>
+<td>存在明显局限</td>
+</tr>
+<tr class="even">
+<td>单笔成本预测能力</td>
+<td>尚未充分证明</td>
+</tr>
+<tr class="odd">
+<td>Optimization 适用性</td>
+<td>有潜力，需要进一步验证</td>
+</tr>
+<tr class="even">
+<td>日本市场复现价值</td>
+<td>非常高</td>
+</tr>
+</tbody>
+</table>
+<p>这篇论文最大的贡献并不是实现了 0.05 bps
+的平均预测偏差，而是提出了一套相对系统的研究方法：</p>
+<p><strong>使用大规模市场数据估计成本函数的
+Shape，再使用真实机构订单校准成本
+Level，最后使用跨年度实际订单检验各项条件下的模型表现。</strong></p>
+<p>如果结合上一篇 IS Zero，我认为有三个非常值得你们吸收的技术方向：</p>
+<ol type="1">
+<li><strong>Impact-adjusted Reference Schedule</strong>：不再认为传统
+Volume Curve 天生就是最优执行曲线。</li>
+<li><strong>Dynamic Execution Band</strong>：根据 Spread、Adverse
+Selection、Tick Size 和 Trading Frequency 优化执行灵活性。</li>
+<li><strong>Cost-aware Execution Decision</strong>：使用预期 Alpha
+与边际交易成本共同决定 Posting、Taking 和执行速度。</li>
+</ol>
+<p>尤其是 TAQ Meta Order
+的构造方法，我认为应该优先调查。它有可能解决你们 Algo Research
+长期存在的 Parent Order
+样本不足、变量相关性强，以及不同策略难以进行公平比较的问题。</p>
+<hr>
+<p><em>资料与限制：本总结基于你上传的 BestEx.pdf，共 16
+页扫描文件。已进行 OCR
+并核对关键公式及表格。原文件缺少完整的中间参数拟合章节，部分图表与表格存在数值差异，上文的情景成本表采用原文
+Table 5。涉及日本市场、Model Risk、MAGI
+和系统设计的内容均为我的补充分析，并非 BestEx 已经验证的结论。</em></p>
+</main><script>const f=document.getElementById('freq');if(f){const m=document.getElementById('mins');function update(){document.getElementById('freqval').textContent=f.value+' 次/分钟';document.getElementById('minval').textContent=m.value+' 分钟';document.getElementById('events').textContent=(f.value*m.value)+' 次'}f.oninput=m.oninput=update;update()}const d=document.getElementById('duration');if(d){function u(){const n=+d.value,x=Math.pow(390/n,.207);document.getElementById('durationval').textContent=n+' 分钟';document.getElementById('mult').textContent=x.toFixed(2)+'×';document.getElementById('increase').textContent='+'+((x-1)*100).toFixed(1)+'%';const c=document.getElementById('speedpoint');if(c){c.setAttribute('cx',34+(n-10)/380*281);c.setAttribute('cy',155-(x-1)*80)}}d.oninput=u;u()}</script></body></html>
