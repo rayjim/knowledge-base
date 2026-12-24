@@ -1,0 +1,1687 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Introducing
+IS Zero: Reinventing VWAP Algorithms to Minimize Implementation
+Shortfall</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f2f5f8;color:#263448;font:16px/1.85 -apple-system,BlinkMacSystemFont,'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',Arial,sans-serif}main{max-width:1000px;margin:30px auto;background:white;padding:clamp(20px,5vw,55px);border-radius:12px;box-shadow:0 3px 24px #182f4b12}h1{font-size:1.7rem;color:#17385c;line-height:1.35;margin:2.3rem 0 1rem;border-bottom:2px solid #dbe5ef;padding-bottom:.5rem}main>h1:first-child{font-size:2.05rem;margin-top:0;border:0}h2{font-size:1.25rem;color:#245579;margin-top:1.7rem;line-height:1.45}h3{font-size:1.1rem;color:#284b6b;line-height:1.45}p{margin:.8rem 0}ul,ol{padding-left:1.5em}strong{color:#17385c}table{width:100%;border-collapse:collapse;font-size:.92rem;margin:1.3rem 0;display:table;overflow-wrap:anywhere}th,td{padding:9px 10px;border:1px solid #d8e1e9;vertical-align:top}th{background:#e5edf5;color:#17385c}tbody tr:nth-child(even){background:#f8fafc}blockquote{margin:1rem 0;padding:.6rem 1.2rem;background:#edf4fa;border-left:4px solid #467fa8}hr{border:0;border-top:1px solid #dbe5ef;margin:2rem 0}.visual{border:1px solid #d8e1e9;border-radius:12px;padding:18px;margin:18px 0;break-inside:avoid;background:#fbfdff}.visual h3{margin:0 0 1rem}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.metrics strong{display:block;font-size:1.65rem;color:#167c60}.bar{height:18px;margin:5px 0;border-radius:3px}.barline{display:flex;gap:.7rem;align-items:center;margin:.2rem 0}.bartrack{flex:1}.barline span{min-width:85px;font-variant-numeric:tabular-nums;font-size:.9rem}.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;color:#5b6e81}.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px}.stacked{display:flex;border-radius:5px;overflow:hidden;margin:6px 0 15px;height:32px}.stacked div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;min-width:0;overflow:hidden}.caption,em{color:#576b7f}.caption{font-size:.86rem}.flowbox{padding:10px;border:1px solid #8ba6c2;border-radius:8px;background:#e9f1f8;text-align:center;font-weight:bold}.flowbox small{display:block;font-weight:normal;color:#5a7086}.flowrow{display:flex;gap:8px}.flowrow .flowbox{flex:1}.arrow{text-align:center;color:#6a859f}.prompt{padding:18px;background:#f5f7fa;border:1px solid #ccdbe7;border-radius:8px}.prompt h1{font-size:1.35rem}.prompt h2{font-size:1.1rem}math[display=block]{display:block;overflow-x:auto;padding:.75rem 0;margin:.7rem 0}svg{max-width:600px;display:block;margin:0 auto;height:auto}label{display:block;margin:.7rem 0}output{float:right}input[type=range]{display:block;width:100%;accent-color:#247f9e}nav{font-size:.88rem;margin:1rem 0;padding:1rem;background:#f3f6fa;border-radius:8px}nav a{color:#245579;text-decoration:none;display:block;margin:.15rem 0}@media(max-width:650px){main{margin:0;border-radius:0;padding:18px}table{display:block;overflow-x:auto;font-size:.85rem}.metrics strong{font-size:1.35rem}.flowrow{flex-direction:column}h1{font-size:1.35rem}}@media print{body{background:white}main{margin:0;max-width:none;box-shadow:none;padding:0}nav{display:none}h1,h2,h3{break-after:avoid}table{display:table;font-size:10pt}tr{break-inside:avoid}}</style></head><body><main><h1 id="introducing-is-zero-reinventing-vwap-algorithms-to-minimize-implementation-shortfall">Introducing
+IS Zero: Reinventing VWAP Algorithms to Minimize Implementation
+Shortfall</h1>
+<nav><strong>目录</strong><a href="#%E4%B8%80%E6%A0%B8%E5%BF%83%E7%BB%93%E8%AE%BAexecutive-summary">一、核心结论（Executive
+Summary）</a><a href="#%E4%BA%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%A0%E7%BB%9F-vwap-%E4%B8%8D%E4%B8%80%E5%AE%9A%E6%98%AF%E6%9C%80%E5%A5%BD%E7%9A%84%E4%BD%8E-urgency-%E7%AE%97%E6%B3%95">二、为什么传统
+VWAP 不一定是最好的低 Urgency 算法？</a><a href="#%E4%B8%89%E6%94%B9%E8%BF%9B%E4%B8%80market-impact-optimized-schedule">三、改进一：Market
+Impact Optimized Schedule</a><a href="#%E5%9B%9B%E6%94%B9%E8%BF%9B%E4%BA%8Cdynamic-execution-bands">四、改进二：Dynamic Execution
+Bands</a><a href="#%E4%BA%94%E6%94%B9%E8%BF%9B%E4%B8%89high-quality-dark-liquidity">五、改进三：High-Quality
+Dark Liquidity</a><a href="#%E5%85%AD%E6%9C%80%E7%BB%88%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C">六、最终实验结果</a><a href="#%E4%B8%83%E4%BB%8E%E9%AB%98%E7%BA%A7-quant-researcher-%E5%92%8C-model-risk-%E7%9A%84%E8%A7%92%E5%BA%A6%E6%89%B9%E5%88%A4%E8%BF%99%E7%AF%87%E8%AE%BA%E6%96%87">七、从高级
+Quant Researcher 和 Model Risk 的角度批判这篇论文</a><a href="#%E5%85%AB%E5%AF%B9%E6%97%A5%E6%9C%AC%E8%82%A1%E7%A5%A8%E5%B8%82%E5%9C%BA%E5%92%8C-tse-%E7%9A%84%E9%80%82%E7%94%A8%E6%80%A7">八、对日本股票市场和 TSE
+的适用性</a><a href="#%E4%B9%9D%E5%AF%B9%E4%BD%A0%E5%BD%93%E5%89%8D-vwap-redesign-%E7%9A%84%E5%85%B7%E4%BD%93%E5%BB%BA%E8%AE%AE">九、对你当前 VWAP Redesign
+的具体建议</a><a href="#%E5%8D%81%E5%BB%BA%E8%AE%AE%E5%9C%A8%E4%BD%A0%E4%BB%AC%E5%85%AC%E5%8F%B8%E7%9A%84%E6%95%B0%E6%8D%AE%E5%92%8C-codebase-%E4%B8%AD%E8%BF%9B%E8%A1%8C%E7%9A%84%E8%B0%83%E6%9F%A5">十、建议在你们公司的数据和
+Codebase 中进行的调查</a><a href="#%E5%8D%81%E4%B8%80%E5%8F%AF%E4%BB%A5%E7%9B%B4%E6%8E%A5%E4%BA%A4%E7%BB%99-coding-agent-%E7%9A%84%E8%B0%83%E6%9F%A5-prompt">十一、可以直接交给
+Coding Agent 的调查 Prompt</a><a href="#%E5%8D%81%E4%BA%8C%E6%88%91%E7%9A%84%E6%9C%80%E7%BB%88%E8%AF%84%E4%BB%B7">十二、我的最终评价</a></nav><p><strong>重新设计 VWAP 算法以最小化 Implementation
+Shortfall</strong></p>
+<ul>
+<li><strong>研究机构：</strong> BestEx Research</li>
+<li><strong>发表时间：</strong> 2024 年 1 月 24 日</li>
+<li><strong>作者：</strong> Hitesh Mittal、Kathryn Berkow、Koushik
+Ganesan</li>
+<li><strong>研究领域：</strong> Algorithmic Execution、Market
+Microstructure、Market Impact、Dynamic Scheduling、Adverse
+Selection、Dark Liquidity</li>
+</ul>
+<p>这篇论文对你现在正在做的 <strong>VWAP redesign</strong>
+非常有参考价值。尤其是你最近讨论的 Reference Volume Curve、Upper/Lower
+Band、Posting、Catch-up、Dark Allocation 和 MaxVol
+等问题，几乎都能从这篇论文中找到对应的研究方向。</p>
+<p>不过，这篇论文最有价值的地方并不是它宣称的 37% performance
+improvement，而是它重新审视了 VWAP 算法的设计目标。</p>
+<h1 id="一核心结论executive-summary">一、核心结论（Executive
+Summary）</h1>
+<p>BestEx Research 提出的核心观点是：</p>
+<p><strong>追踪市场成交量曲线，与最小化交易成本，并不是同一个优化问题。</strong></p>
+<p>传统 VWAP 算法主要优化相对于 VWAP benchmark
+的表现，但很多机构投资者实际上使用 VWAP，是为了降低相对于 Arrival Price
+的长期平均交易成本。</p>
+<p>针对这种目标错位，BestEx 提出了 IS Zero 算法。</p>
+<p>它主要做了三项改进：</p>
+<p><strong>1. Market Impact Optimized Schedule</strong></p>
+<p>不再机械地追踪 Volume
+Curve，而是根据成交量、波动率及预期市场冲击重新安排交易量。</p>
+<p><strong>2. Dynamic Execution Bands</strong></p>
+<p>根据股票流动性和日内市场状态，动态调整允许 Ahead/Behind 的范围，在
+Spread Cost 和 Adverse Selection 之间寻找最优平衡。</p>
+<p><strong>3. High-Quality Dark Liquidity</strong></p>
+<p>不再主要依赖 Lit Posting，而是优化 Lit 与 Dark
+之间的资源分配，减少信息暴露和 Market Impact。</p>
+<p>作者通过为期三个月、超过 14 万笔 Parent Orders 的 A/B
+Test，报告了以下结果：</p>
+<div class="visual">
+<p>
+Implementation Shortfall · 相对于 Arrival Price · 越低越好
+</p>
+<div class="metrics">
+<div>
+传统 VWAP<strong>20.8 bps</strong>
+</div>
+<div>
+IS Zero<strong class="good">13.1 bps</strong>
+</div>
+</div>
+<div class="bar" style="width:100%;background:#8a9bb0">
+
+</div>
+<div class="bar" style="width:62.98%;background:#26966e">
+
+</div>
+<div class="metrics">
+<div>
+绝对成本改善<strong>7.7 bps</strong>
+</div>
+<div>
+相对成本改善<strong>37%</strong>
+</div>
+</div>
+</div>
+<p>这是相当显著的改善，不过从严谨的 Quant Research 和 Model Risk
+角度来看，实验结果仍然存在一些需要进一步验证的问题，后面我会详细分析。</p>
+<h1 id="二为什么传统-vwap-不一定是最好的低-urgency-算法">二、为什么传统
+VWAP 不一定是最好的低 Urgency 算法？</h1>
+<h2 id="客户实际使用-vwap-的目的">2.1 客户实际使用 VWAP 的目的</h2>
+<p>根据 BestEx 自己的调查，超过 72% 的受访交易员使用 VWAP 算法来降低低
+Urgency 订单的 Implementation Shortfall。</p>
+<p>这里存在一个有意思的矛盾。</p>
+<table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>传统 VWAP</th>
+<th>传统 IS</th>
+<th>IS Zero</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主要优化目标</td>
+<td>VWAP Slippage</td>
+<td>Arrival Cost 与 Execution Risk</td>
+<td>平均 Arrival Cost</td>
+</tr>
+<tr class="even">
+<td>执行倾向</td>
+<td>跟随 Volume Curve</td>
+<td>通常偏向提前执行</td>
+<td>分散执行</td>
+</tr>
+<tr class="odd">
+<td>对 Execution Risk 的重视</td>
+<td>主要控制 VWAP Tracking Error</td>
+<td>较高</td>
+<td>较低</td>
+</tr>
+<tr class="even">
+<td>对 Market Impact 的重视</td>
+<td>间接控制</td>
+<td>较高</td>
+<td>核心目标</td>
+</tr>
+<tr class="odd">
+<td>适用客户</td>
+<td>VWAP benchmark 型</td>
+<td>有 Alpha 或紧迫性</td>
+<td>低 Urgency、长期成本敏感型</td>
+</tr>
+</tbody>
+</table>
+<p>传统 IS 算法为了降低未来价格变化的风险，通常倾向于
+Front-loading，即在订单开始阶段执行更多交易量。</p>
+<p>但是对于 Quant Fund、Systematic Fund 等客户而言：</p>
+<ul>
+<li>Portfolio 中包含大量股票；</li>
+<li>交易频率较高；</li>
+<li>许多单笔订单没有明显的短期 Alpha；</li>
+<li>更关心长期平均交易成本，而不只是单笔订单的成本波动。</li>
+</ul>
+<p>在这种情况下，过度 Front-loading 可能产生不必要的 Market Impact。</p>
+<p>因此，这类客户转而选择 VWAP。</p>
+<p>但 VWAP 本身又并不是为了最小化 Arrival Cost 而设计的。</p>
+<p><strong>IS Zero 就是为了填补传统 VWAP 与传统 IS
+之间的这个产品空白。</strong></p>
+<h2 id="从数学角度理解这种差异">2.2 从数学角度理解这种差异</h2>
+<p>传统 IS 优化问题可以简化表示为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mi>x</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>λ</mi><mo>Var</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\min_x\left(\mathbb E[C(x)]+\lambda\operatorname{Var}[C(x)]\right)
+</annotation></semantics></math></p>
+<p>其中：</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>：交易执行路径；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C(x)</annotation></semantics></math>：交易成本；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>：对
+Execution Risk 的厌恶程度。</li>
+</ul>
+<p>当
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+较大时，算法倾向尽快完成交易，从而减少未来价格的不确定性。</p>
+<p>IS Zero 的理念则可以理解为让风险惩罚权重非常低，更侧重：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mi>x</mi></munder><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\min_x\mathbb E[C(x)]
+</annotation></semantics></math></p>
+<p>同时依然满足订单完成时间、数量、Limit Price、Participation Rate
+等约束。</p>
+<p>注意，这是我对其设计理念的数学抽象，并非论文公开了这一具体目标函数。论文也没有证明其风险权重严格为零。</p>
+<p><strong>IS Zero 并不是让 Implementation Shortfall
+变成零，而是尽可能降低低 Urgency 订单的平均执行成本。</strong></p>
+<h1 id="三改进一market-impact-optimized-schedule">三、改进一：Market
+Impact Optimized Schedule</h1>
+<h2 id="传统-volume-curve-的根本问题">3.1 传统 Volume Curve
+的根本问题</h2>
+<p>传统 VWAP 的一个基本假设是：</p>
+<blockquote>
+<p>如果按照市场成交量的比例执行订单，就能够通过保持相对稳定的
+Participation Rate 来降低 Market Impact。</p>
+</blockquote>
+<p>假设某只股票的日内成交量预测为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">V(t)</annotation></semantics></math>，则：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Q</mi><mfrac><mrow><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munder><mo>∑</mo><mi>t</mi></munder><mi>V</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+q(t)=Q\frac{V(t)}{\sum_t V(t)}
+</annotation></semantics></math></p>
+<p>这种方式意味着各时间段的预期 Participation Rate 基本保持一致。</p>
+<p>但 BestEx 认为，Market Impact 不仅由 Participation Rate
+决定，还取决于：</p>
+<ul>
+<li>Intraday Volatility；</li>
+<li>Bid-Ask Spread；</li>
+<li>Market Depth；</li>
+<li>Liquidity Availability；</li>
+<li>Order Flow；</li>
+<li>其他市场微观结构因素。</li>
+</ul>
+<p>即使两个时间段的成交量完全相同，它们的交易成本也可能相差很大。</p>
+<h2 id="论文中的实证发现">3.2 论文中的实证发现</h2>
+<p>论文将美国股票市场全天划分为 26 个 15
+分钟区间，比较固定大小订单在不同时段的交易成本和 Participation
+Rate。</p>
+<p>对于 Russell 3000 中订单大小不超过 0.5% ADV、Spread 不超过 5 bps
+的股票，论文图表显示：</p>
+<table>
+<thead>
+<tr class="header">
+<th>交易时段</th>
+<th style="text-align: right;">Transaction Cost（图表近似值）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>开盘后第一个 15 分钟</td>
+<td style="text-align: right;">8 bps</td>
+</tr>
+<tr class="even">
+<td>开盘后第二个 15 分钟</td>
+<td style="text-align: right;">4.2 bps</td>
+</tr>
+<tr class="odd">
+<td>开盘后约 1 小时</td>
+<td style="text-align: right;">2.5–3 bps</td>
+</tr>
+<tr class="even">
+<td>日中大部分时段</td>
+<td style="text-align: right;">2–2.5 bps</td>
+</tr>
+<tr class="odd">
+<td>尾盘前部分时段</td>
+<td style="text-align: right;">1.7–2 bps</td>
+</tr>
+</tbody>
+</table>
+<p>尽管开盘阶段的 Volume 相对较高，交易成本仍然显著高于日中。</p>
+<p>这说明：</p>
+<p><strong>High Volume 不等于 High-Quality Liquidity。</strong></p>
+<p>例如，开盘阶段可能同时存在：</p>
+<ul>
+<li>价格发现尚未完成；</li>
+<li>Overnight Information 被集中消化；</li>
+<li>Volatility 偏高；</li>
+<li>Order Book 更新频繁；</li>
+<li>Liquidity Replenishment 不稳定；</li>
+<li>被动成交之后出现不利价格变动的风险较大。</li>
+</ul>
+<p>因此，高成交量未必意味着适合大量执行订单。</p>
+<h2 id="is-zero-如何重新设计-schedule">3.3 IS Zero 如何重新设计
+Schedule</h2>
+<p>IS Zero 根据预期 Market Impact，而不只是 Volume Curve
+来分配交易量。</p>
+<p>论文展示了 Russell 1000 股票的全天平均执行计划：</p>
+<div class="visual">
+
+<h3>VWAP vs. IS Zero 全天执行量分布</h3><div class="legend"><span><i style="background:#8796ad"></i>VWAP</span><span><i style="background:#26966e"></i>IS Zero</span></div><strong>开盘后前两小时</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:46.667%;background:#8796ad"></div></div><span>28%</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:35.000%;background:#26966e"></div></div><span>21%</span></div><strong>日中时段</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:63.333%;background:#8796ad"></div></div><span>38%</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:90.000%;background:#26966e"></div></div><span>54%</span></div><strong>收盘前最后一小时</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:56.667%;background:#8796ad"></div></div><span>34%</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:41.667%;background:#26966e"></div></div><span>25%</span></div></div>
+<p><em>数据来源：论文第 3
+页。日中比例由其余两个时段的比例推算。</em></p>
+<p>IS Zero 的主要变化是：</p>
+<ul>
+<li>开盘后前两小时减少 7 个百分点；</li>
+<li>收盘前最后一小时减少 9 个百分点；</li>
+<li>日中时段增加 16 个百分点。</li>
+</ul>
+<p>不是简单的 Front-loading，也不是简单的
+Back-loading，而是将执行量转移到预计交易成本较低的时间段。</p>
+<h2 id="从-quantitative-research-角度理解">3.4 从 Quantitative Research
+角度理解</h2>
+<p>一个简化的 Market Impact Model 可以表示为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>η</mi><mi>t</mi></msub><msub><mi>q</mi><mi>t</mi></msub><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>q</mi><mi>t</mi></msub><msub><mi>V</mi><mi>t</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>δ</mi></msup></mrow><annotation encoding="application/x-tex">
+C_t(q_t)=\eta_t q_t\left(\frac{q_t}{V_t}\right)^\delta
+</annotation></semantics></math></p>
+<p>其中：</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>t</mi></msub><annotation encoding="application/x-tex">q_t</annotation></semantics></math>：该时间段需要执行的数量；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>t</mi></msub><annotation encoding="application/x-tex">V_t</annotation></semantics></math>：预计市场成交量；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\eta_t</annotation></semantics></math>：该时间段的流动性成本系数，可以与
+Volatility、Spread 和 Market Depth 相关；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\delta&gt;0</annotation></semantics></math>：市场冲击的非线性系数。</li>
+</ul>
+<p>优化问题为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>q</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow></munder><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>C</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\min_{\{q_t\}}\sum_t C_t(q_t)
+</annotation></semantics></math></p>
+<p>满足：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>q</mi><mi>t</mi></msub><mo>=</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">
+\sum_t q_t=Q
+</annotation></semantics></math></p>
+<p>在这个简化模型中，如果没有其他约束，最优执行数量满足：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>t</mi></msub><mo>∝</mo><msub><mi>V</mi><mi>t</mi></msub><msubsup><mi>η</mi><mi>t</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mi>δ</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">
+q_t\propto V_t\eta_t^{-1/\delta}
+</annotation></semantics></math></p>
+<p>也就是说：</p>
+<ul>
+<li>Volume 越大，执行数量越多；</li>
+<li>Liquidity Cost 越高，执行数量越少。</li>
+</ul>
+<p>只有在各时间段的成本系数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>η</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\eta_t</annotation></semantics></math>
+相同或特定条件成立时，传统 Volume Curve 才会成为这一模型下的最优解。</p>
+<p>以上公式是我的补充推导。BestEx 并没有公开它实际使用的 Impact Function
+和 Schedule Optimization 方法。</p>
+<h2 id="对你现在-vwap-redesign-的启示">3.5 对你现在 VWAP Redesign
+的启示</h2>
+<p>你们现在主要研究的是如何围绕 VC 调整：</p>
+<ul>
+<li>Reference；</li>
+<li>Minimum Band；</li>
+<li>Upper Band；</li>
+<li>Lower Band；</li>
+<li>Catch-up；</li>
+<li>Sharpening；</li>
+<li>Dynamic Prediction。</li>
+</ul>
+<p>但 BestEx 这篇论文实际上提出了一个更上一层的问题：</p>
+<p><strong>Volume Curve 本身是不是最优的 Reference Curve？</strong></p>
+<div class="visual">
+<svg viewbox="0 0 340 210" width="100%">
+<path d="M38 20V174H321" fill="none" stroke="#64748b"></path><path d="M38 174 C53 154 79 141 112 124 S190 82 224 70 S288 57 320 29" fill="none" stroke="#8796AD" stroke-width="2.7" stroke-dasharray="5 4"></path><path d="M38 174 C65 165 87 148 112 136 S180 91 224 66 S289 44 320 29" fill="none" stroke="#1689C9" stroke-width="3"></path><text x="48" y="109" font-size="11" fill="#8796AD">Volume
+Curve</text><text x="134" y="143" font-size="11" fill="#1689C9">Impact-adjusted
+Curve</text><text x="38" y="191" font-size="10">Start</text><text x="320" y="191" font-size="10" text-anchor="end">End</text>
+</svg>
+<p class="caption">
+概念示意：Impact-adjusted Curve 可以在开盘阶段落后于
+VC，在日中加快执行，最终在截止时间完成。并非原论文曲线复刻。
+</p>
+</div>
+<p>如果客户的最终目标是 IS，而不是 VWAP Tracking
+Error，那么可能应该先优化 Reference Curve，再优化围绕 Reference
+的执行逻辑。</p>
+<p>不过，我不建议直接修改所有现有 VWAP 客户的 Reference
+Curve。因为对于明确以 VWAP 为 Benchmark
+的客户来说，这样做可能改变原有产品的执行特性。</p>
+<h1 id="四改进二dynamic-execution-bands">四、改进二：Dynamic Execution
+Bands</h1>
+<p>我认为这是整篇论文中与你目前工作最直接相关、也最值得优先研究的部分。</p>
+<h2 id="为什么-execution-band-会影响交易成本">4.1 为什么 Execution Band
+会影响交易成本？</h2>
+<p>传统 VWAP 通常会在 Reference Curve
+周围设置一定的灵活区间，例如允许：</p>
+<ul>
+<li>提前 5 分钟；</li>
+<li>落后 5 分钟。</li>
+</ul>
+<p>在允许范围内，算法通过 Posting 或 Opportunistic Taking 执行订单。</p>
+<p>但是，Band 的宽度同时影响两种相互竞争的成本：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Band 宽度</th>
+<th>Spread Cost</th>
+<th>Adverse Selection</th>
+<th>Tracking Error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>较窄</td>
+<td>通常较高</td>
+<td>可能较低</td>
+<td>通常较低</td>
+</tr>
+<tr class="even">
+<td>较宽</td>
+<td>通常较低</td>
+<td>可能较高</td>
+<td>通常较高</td>
+</tr>
+</tbody>
+</table>
+<p>较宽的 Band 允许算法：</p>
+<ul>
+<li>更长时间等待被动成交；</li>
+<li>保留 Queue Priority；</li>
+<li>在低流动性时期减少强制 Taking；</li>
+<li>等待 Dark Liquidity；</li>
+<li>减少 Crossing Spread。</li>
+</ul>
+<p>但其副作用是，算法执行进度可能出现与价格方向相关的系统性偏差。</p>
+<h2 id="adverse-selection-的形成机制">4.2 Adverse Selection
+的形成机制</h2>
+<p>以 Buy Order 为例。</p>
+<h3 id="case-a价格持续下跌">Case A：价格持续下跌</h3>
+<div class="visual">
+<svg viewbox="0 0 320 130" width="100%">
+<path d="M20 15V108H305" fill="none" stroke="#a3acb8"></path><path d="M26 26L57 32L81 26L107 51L132 43L155 66L181 57L207 80L232 72L263 96L295 100" fill="none" stroke="#1689A6" stroke-width="2.7"></path><g fill="#E29A30"><circle cx="57" cy="32" r="5"></circle><circle cx="107" cy="51" r="5"></circle><circle cx="155" cy="66" r="5"></circle><circle cx="207" cy="80" r="5"></circle><circle cx="263" cy="96" r="5"></circle></g><text x="43" y="96" font-size="11" fill="#BA790D">Passive
+fills</text><text x="26" y="122" font-size="10">Time</text>
+</svg>
+<strong>Ahead of Schedule</strong>
+<p>
+Buy Posting 不断成交，算法在价格持续变得更便宜的过程中提前消耗了交易量。
+</p>
+</div>
+<p>买单在 Bid 上 Posting：</p>
+<ul>
+<li>卖方持续主动卖出；</li>
+<li>Passive Buy 更容易成交；</li>
+<li>Execution Progress 容易超过 Reference；</li>
+<li>价格却可能继续下跌。</li>
+</ul>
+<p>虽然获得了 Spread Capture，但可能付出了更高的 Adverse Selection
+Cost。</p>
+<h3 id="case-b价格持续上涨">Case B：价格持续上涨</h3>
+<div class="visual">
+<svg viewbox="0 0 320 130" width="100%">
+<path d="M20 15V108H305" fill="none" stroke="#a3acb8"></path><path d="M26 95L51 89L78 93L103 66L128 73L155 51L181 59L207 33L239 41L265 22L295 16" fill="none" stroke="#1689A6" stroke-width="2.7"></path><path d="M30 100H239" stroke="#8896A5" stroke-dasharray="4 4"></path><circle cx="51" cy="89" r="5" fill="#E29A30"></circle><circle cx="265" cy="22" r="6" fill="#D45555"></circle><text x="174" y="15" font-size="11" fill="#D45555">Catch-up
+take</text><text x="52" y="85" font-size="10" fill="#8796AD">Limit
+order</text><text x="26" y="122" font-size="10">Time</text>
+</svg>
+<strong>Behind Schedule</strong>
+<p>
+Buy Posting 难以成交，导致执行落后，最终可能在更高价格下被迫 Catch-up。
+</p>
+</div>
+<p>这就形成了一个非常典型的问题：</p>
+<ul>
+<li>当价格向有利方向移动时，容易执行过快；</li>
+<li>当价格向不利方向移动时，容易执行过慢。</li>
+</ul>
+<p>这也是单纯增加 Passive Ratio 或扩大 Posting Band 不一定能够改善 IS
+的原因。</p>
+<p><strong>Spread Capture 本身不是免费的收益，它可能伴随着 Adverse
+Selection。</strong></p>
+<h2 id="不同流动性股票的最优-band-不一样">4.3 不同流动性股票的最优 Band
+不一样</h2>
+<p>BestEx 对不同 ADV Bucket 进行了模拟研究。</p>
+<p>研究发现：</p>
+<ul>
+<li><strong>低流动性股票：</strong> Wider Band
+通常更好，因为等待被动成交所节省的 Spread Cost 大于增加的 Adverse
+Selection。</li>
+<li><strong>高流动性股票：</strong> Tighter Band 通常更好，因为 Spread
+本身较小，额外扩大 Band 所带来的 Spread 收益有限，而 Adverse Selection
+可能显著增加。</li>
+</ul>
+<p>论文第 5 页的主要模拟结果如下，单位均为 bps。</p>
+<table>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ADV Bucket</th>
+<th style="text-align: right;">Static Adverse Selection</th>
+<th style="text-align: right;">Static Spread</th>
+<th style="text-align: right;">Dynamic Adverse Selection</th>
+<th style="text-align: right;">Dynamic Spread</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5K–50K</td>
+<td style="text-align: right;">6.0</td>
+<td style="text-align: right;">22.9</td>
+<td style="text-align: right;">14.8</td>
+<td style="text-align: right;">3.4</td>
+</tr>
+<tr class="even">
+<td>50K–500K</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">-0.6</td>
+<td style="text-align: right;">7.5</td>
+<td style="text-align: right;">-2.2</td>
+</tr>
+<tr class="odd">
+<td>500K–1M</td>
+<td style="text-align: right;">5.8</td>
+<td style="text-align: right;">-2.4</td>
+<td style="text-align: right;">4.9</td>
+<td style="text-align: right;">-1.4</td>
+</tr>
+<tr class="even">
+<td>1M–5M</td>
+<td style="text-align: right;">5.0</td>
+<td style="text-align: right;">-2.5</td>
+<td style="text-align: right;">3.1</td>
+<td style="text-align: right;">-0.8</td>
+</tr>
+<tr class="odd">
+<td>5M–50M</td>
+<td style="text-align: right;">3.5</td>
+<td style="text-align: right;">-1.8</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+<tr class="even">
+<td>50M–500M</td>
+<td style="text-align: right;">4.5</td>
+<td style="text-align: right;">-3.0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.8</td>
+</tr>
+</tbody>
+</table>
+<p>最终 Total Slippage：</p>
+<div class="visual">
+
+<div class="legend"><span><i style="background:#8796ad"></i>Static Band</span><span><i style="background:#26966e"></i>Dynamic Band</span></div><strong>5K–50K ADV</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:96.333%;background:#8796ad"></div></div><span>28.9 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:60.667%;background:#26966e"></div></div><span>18.2 bps</span></div><p class="caption">改善 10.70 bps</p><strong>50K–500K ADV</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:19.667%;background:#8796ad"></div></div><span>5.9 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:17.667%;background:#26966e"></div></div><span>5.3 bps</span></div><p class="caption">改善 0.60 bps</p><strong>500K–1M ADV</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:11.333%;background:#8796ad"></div></div><span>3.4 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:11.667%;background:#26966e"></div></div><span>3.5 bps</span></div><p class="caption">恶化 0.10 bps</p><strong>1M–5M ADV</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:8.333%;background:#8796ad"></div></div><span>2.5 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:7.667%;background:#26966e"></div></div><span>2.3 bps</span></div><p class="caption">改善 0.20 bps</p><strong>5M–50M ADV</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:5.667%;background:#8796ad"></div></div><span>1.7 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:5.333%;background:#26966e"></div></div><span>1.6 bps</span></div><p class="caption">改善 0.10 bps</p><strong>50M–500M ADV</strong><div class="barline"><div class="bartrack"><div class="bar" style="width:5.000%;background:#8796ad"></div></div><span>1.5 bps</span></div><div class="barline"><div class="bartrack"><div class="bar" style="width:4.500%;background:#26966e"></div></div><span>1.35 bps</span></div><p class="caption">改善 0.15 bps</p></div>
+<p>这里最值得注意的是两个极端。</p>
+<p><strong>低流动性股票（5K–50K ADV）：</strong></p>
+<ul>
+<li>Spread Cost 从 22.9 降至 3.4 bps；</li>
+<li>Adverse Selection 从 6.0 上升至 14.8 bps；</li>
+<li>Net Cost 从 28.9 降至 18.2 bps。</li>
+</ul>
+<p>接受更多 Adverse Selection，换取更大的 Spread Cost
+改善，最终仍然是有利的。</p>
+<p><strong>高流动性股票（50M–500M ADV）：</strong></p>
+<ul>
+<li>Spread Cost 从 -3.0 上升至 0.8 bps；</li>
+<li>Adverse Selection 从 4.5 降至 0.5 bps；</li>
+<li>Total Slippage 从 1.5 降至论文报告的 1.35 bps。</li>
+</ul>
+<p>这说明为了降低 Adverse Selection，有时应该主动放弃一部分 Spread
+Capture，甚至增加主动成交。</p>
+<p>另外，500K–1M Bucket 的成本反而略有恶化。这意味着 Dynamic Band
+不是在所有股票上都必然有效。</p>
+<h2 id="band-还应当随时间变化">4.4 Band 还应当随时间变化</h2>
+<p>BestEx 不仅对股票流动性进行分类，还根据日内成交量调整 Band：</p>
+<ul>
+<li>低成交量时段：允许更宽的 Band；</li>
+<li>高成交量时段：使用较窄的 Band；</li>
+<li>临近收盘：倾向于收紧 Band；</li>
+<li>低流动性、长 Duration 订单：最多允许 Ahead/Behind 30 分钟；</li>
+<li>高流动性订单：可能只允许 Ahead/Behind 1 分钟。</li>
+</ul>
+<p>作者报告，在超过 2,500 笔 Parent Orders 的早期 A/B Test 中，仅
+Dynamic Band 这一项改进就使 Arrival Cost 从 8.8 bps 降至 2.8 bps，下降约
+68%，但成本的波动性略有提高。</p>
+<p>这个结果很值得关注，不过它来自一个特定样本，不能直接推广到整个市场。</p>
+<h1 id="五改进三high-quality-dark-liquidity">五、改进三：High-Quality
+Dark Liquidity</h1>
+<h2 id="为什么-dark-可以降低-is却不一定改善-vwap">5.1 为什么 Dark
+可以降低 IS，却不一定改善 VWAP？</h2>
+<p>BestEx 提出了一个很重要的观察：</p>
+<p><strong>增加 Dark Execution 可以有效降低 Implementation
+Shortfall，但不一定能够改善 VWAP Benchmark Performance。</strong></p>
+<p>传统 VWAP 往往较为依赖：</p>
+<ul>
+<li>Lit Exchange Passive Posting；</li>
+<li>Broker 自己的 Internal Dark Pool；</li>
+<li>某些符合当前 Schedule 的 Opportunistic Execution。</li>
+</ul>
+<p>但 Lit Posting 即使没有成交，也可能向市场暴露交易意图。</p>
+<p>可能产生以下问题：</p>
+<ul>
+<li>信息泄漏；</li>
+<li>其他参与者根据 Order Book 变化调整行为；</li>
+<li>大量 Posting 和 Cancel 暴露订单方向；</li>
+<li>改变外部市场参与者对供需关系的判断。</li>
+</ul>
+<p>Dark Pool 的优势在于减少 Displayed Liquidity 所带来的信息暴露。</p>
+<p>不过，Dark 不代表没有 Market Impact，也不代表没有 Adverse
+Selection。其效果高度依赖对手方质量以及 Venue 的具体交易机制。</p>
+<h2 id="is-zero-的-dark-liquidity-management">5.2 IS Zero 的 Dark
+Liquidity Management</h2>
+<p>BestEx 使用的 Dark Pool Management 方法包括：</p>
+<table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Opt-in / Opt-out</td>
+<td>选择或排除特定流动性来源</td>
+</tr>
+<tr class="even">
+<td>Segmentation Optimization</td>
+<td>优化可以交互的对手方类型</td>
+</tr>
+<tr class="odd">
+<td>Minimum Order Size</td>
+<td>避免低质量的小额成交</td>
+</tr>
+<tr class="even">
+<td>Pegging Instructions</td>
+<td>控制订单价格和成交条件</td>
+</tr>
+<tr class="odd">
+<td>Posting / Pinging Mix</td>
+<td>平衡持续等待与主动探测流动性</td>
+</tr>
+<tr class="even">
+<td>Venue Quality Assessment</td>
+<td>根据实际成交表现选择 Venue</td>
+</tr>
+</tbody>
+</table>
+<p>这些方法的核心不是尽可能提高 Dark Ratio，而是获取
+<strong>High-Quality Dark Fill</strong>。</p>
+<h2 id="is-zero-的实际成交分布">5.3 IS Zero 的实际成交分布</h2>
+<p>根据论文第 6 页图表估读：</p>
+<div class="visual">
+
+<h3>Execution Venue Mix</h3><div class="legend"><span><i style="background:#6396BF"></i>Lit Passive</span><span><i style="background:#28374F"></i>Dark</span><span><i style="background:#9AB9A2"></i>Lit Opportunistic</span></div><strong>传统 VWAP</strong><div class="stacked"><div style="background:#6396BF;width:90%" title="Lit Passive: 90%">90%</div><div style="background:#28374F;width:3%" title="Dark: 3%">3%</div><div style="background:#9AB9A2;width:7%" title="Lit Opportunistic: 7%">7%</div></div><strong>IS Zero · ADV &lt; 1M</strong><div class="stacked"><div style="background:#6396BF;width:42%" title="Lit Passive: 42%">42%</div><div style="background:#28374F;width:46%" title="Dark: 46%">46%</div><div style="background:#9AB9A2;width:12%" title="Lit Opportunistic: 12%">12%</div></div><strong>IS Zero · ADV 1–5M</strong><div class="stacked"><div style="background:#6396BF;width:66%" title="Lit Passive: 66%">66%</div><div style="background:#28374F;width:26%" title="Dark: 26%">26%</div><div style="background:#9AB9A2;width:8%" title="Lit Opportunistic: 8%">8%</div></div><strong>IS Zero · ADV &gt; 5M</strong><div class="stacked"><div style="background:#6396BF;width:68%" title="Lit Passive: 68%">68%</div><div style="background:#28374F;width:28%" title="Dark: 28%">28%</div><div style="background:#9AB9A2;width:4%" title="Lit Opportunistic: 4%">4%</div></div></div>
+<p><em>比例由原论文柱状图近似读取，并非作者提供的精确统计表。</em></p>
+<p>低流动性股票的 Dark Execution Ratio 接近 45%，高流动性股票也达到约
+25%–30%。</p>
+<p>这与你之前和 AQR 讨论的约 40% Dark Ratio，以及小型股 Dark Liquidity
+的价值，在研究方向上比较一致。</p>
+<p>但不能仅凭这两个现象就认为 40% 是普遍的最优 Dark Ratio。</p>
+<h2 id="一个涉及-broker-incentive-的观点">5.4 一个涉及 Broker Incentive
+的观点</h2>
+<p>论文还指出，传统 VWAP 可能存在 Broker 与客户的 Incentive
+Misalignment：</p>
+<ul>
+<li>Lit Posting 可以给 Broker 带来 Exchange Rebates；</li>
+<li>使用 Broker 自己的 Dark Pool 可能产生额外佣金收入；</li>
+<li>因此，对 Broker 有利的 Routing Strategy，不一定是对客户 Arrival Cost
+最有利的策略。</li>
+</ul>
+<p>这个观点有一定道理，但也需要谨慎看待。BestEx
+本身是算法交易供应商，这篇文章同时也是其产品介绍，因此不能将它对其他
+Broker 的判断视为已经被充分验证的事实。</p>
+<h1 id="六最终实验结果">六、最终实验结果</h1>
+<h2 id="ab-test-设计">6.1 A/B Test 设计</h2>
+<p>BestEx 使用其 Strategy Studio 平台，对低 Urgency
+客户订单进行了为期三个月的随机分配实验。</p>
+<p>总共包含 144,378 笔 Parent Orders。</p>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th style="text-align: right;">VWAP</th>
+<th style="text-align: right;">IS Zero</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parent Orders</td>
+<td style="text-align: right;">39,567</td>
+<td style="text-align: right;">104,811</td>
+</tr>
+<tr class="even">
+<td>Average Duration</td>
+<td style="text-align: right;">85 min</td>
+<td style="text-align: right;">80 min</td>
+</tr>
+<tr class="odd">
+<td>Participation Rate</td>
+<td style="text-align: right;">4.43%</td>
+<td style="text-align: right;">3.97%</td>
+</tr>
+<tr class="even">
+<td>Average Spread</td>
+<td style="text-align: right;">9.6 bps</td>
+<td style="text-align: right;">8.5 bps</td>
+</tr>
+<tr class="odd">
+<td>Performance vs. VWAP</td>
+<td style="text-align: right;">2.6 bps</td>
+<td style="text-align: right;">1.7 bps</td>
+</tr>
+<tr class="even">
+<td>Performance vs. Arrival</td>
+<td style="text-align: right;">20.8 bps</td>
+<td style="text-align: right;">13.1 bps</td>
+</tr>
+</tbody>
+</table>
+<div class="visual">
+<h3>
+不同 Benchmark 下的 Performance 改善
+</h3>
+<div class="metrics">
+<div>
+Arrival Price<strong class="good">37.0%</strong>20.8 → 13.1 bps
+<div class="bar" style="width:100%;background:#8796ad">
+
+</div>
+<div class="bar" style="width:63%;background:#26966e">
+
+</div>
+</div>
+<div>
+VWAP Benchmark<strong class="good">34.6%</strong>2.6 → 1.7 bps
+<div class="bar" style="width:100%;background:#8796ad">
+
+</div>
+<div class="bar" style="width:65.4%;background:#26966e">
+
+</div>
+</div>
+</div>
+<p class="caption">
+虽然 VWAP Benchmark 的相对改善也较大，但绝对改善只有 0.9 bps，而 Arrival
+Cost 改善达到 7.7 bps。
+</p>
+</div>
+<h2 id="market-impact-drift">6.2 Market Impact Drift</h2>
+<p>论文进一步比较了订单开始后的 Average Drift。</p>
+<div class="visual">
+<h3>
+Average Drift from Order Arrival
+</h3>
+<svg viewbox="0 0 340 218" width="100%">
+<path d="M33 17V179H325" fill="none" stroke="#a3acb8"></path><g font-size="10" fill="#64748b"><text x="12" y="182">0</text><text x="12" y="146">4</text><text x="12" y="109">8</text><text x="8" y="73">12</text><text x="8" y="36">16</text></g><path d="M33 187L45 153L57 139L69 120L81 100L93 93L105 91L117 89L129 83L153 75L177 68L201 64L225 53L249 45L273 40L297 34L321 32" stroke="#606D85" stroke-width="3" fill="none"></path><path d="M33 187L45 166L57 153L69 136L81 123L93 110L105 103L117 96L129 96L153 95L177 95L201 98L225 100L249 100L273 101L297 101L321 101" stroke="#2496BD" stroke-width="3" fill="none"></path><text x="320" y="24" text-anchor="end" font-size="11" fill="#606D85">VWAP
+≈ 16
+bps</text><text x="320" y="92" text-anchor="end" font-size="11" fill="#2496BD">IS
+Zero ≈ 9
+bps</text><text x="6" y="13" font-size="10">bps</text><text x="180" y="211" text-anchor="middle" font-size="10">订单开始后经过时间（分钟）</text>
+</svg>
+<p class="caption">
+根据论文第 7 页图表近似重绘，仅用于说明趋势。
+</p>
+</div>
+<p>传统 VWAP 的价格 Drift 随着订单执行持续增加，而 IS Zero 的 Drift
+在大约 30–40 分钟后趋于平稳。</p>
+<p>作者认为，这是 IS Zero 降低 Market Impact 的证据。</p>
+<p>不过，严格来说，这个图只能直接说明观察到的平均 Drift
+存在差异，并不能独立证明全部差异都来自自身订单的 Market Impact。</p>
+<h1 id="七从高级-quant-researcher-和-model-risk-的角度批判这篇论文">七、从高级
+Quant Researcher 和 Model Risk 的角度批判这篇论文</h1>
+<p>我的总体评价是：<strong>设计理念很有价值，但实证结果的说服力还没有达到其商业宣传结论所暗示的程度。</strong></p>
+<p>它更像是一篇有较大实盘样本支持的行业研究白皮书，而不是一篇提供完整可复现方法的学术论文。</p>
+<p>以下几个问题特别值得注意。</p>
+<h2 id="ab-test-的样本并没有完全平衡">7.1 A/B Test
+的样本并没有完全平衡</h2>
+<p>尽管作者强调随机分配，但两组订单存在以下差异：</p>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th style="text-align: right;">VWAP</th>
+<th style="text-align: right;">IS Zero</th>
+<th style="text-align: right;">IS Zero 相对差异</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Spread</td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">8.5</td>
+<td style="text-align: right;">-11.5%</td>
+</tr>
+<tr class="even">
+<td>Participation Rate</td>
+<td style="text-align: right;">4.43%</td>
+<td style="text-align: right;">3.97%</td>
+<td style="text-align: right;">-10.4%</td>
+</tr>
+<tr class="odd">
+<td>Duration</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">-5.9%</td>
+</tr>
+</tbody>
+</table>
+<p>IS Zero 组的平均 Spread 较小，实际 Participation Rate 较低。</p>
+<p>这些差异可能来自：</p>
+<ol type="1">
+<li>随机分配后的样本不平衡；</li>
+<li>不同客户使用了不同的策略分配比例；</li>
+<li>Algorithm 本身改变了实际 Participation Rate 或 Duration；</li>
+<li>不同订单或不同交易时段的构成差异。</li>
+</ol>
+<p>这里不能直接将所有差异解释为 Selection Bias。尤其实际 Participation
+Rate 和 Duration
+可能是算法造成的结果，而不是实验之前已经存在的特征。</p>
+<p>因此，我会要求作者进一步提供：</p>
+<ul>
+<li>Order-entry Spread；</li>
+<li>Requested Duration；</li>
+<li>Order Size / ADV；</li>
+<li>Expected Participation Rate；</li>
+<li>Client Distribution；</li>
+<li>Market Cap Distribution；</li>
+<li>Intraday Start Time；</li>
+<li>Side-adjusted Market Return；</li>
+<li>按随机化分层进行的 adjusted treatment effect。</li>
+</ul>
+<p>样本数量不同本身并不是问题，随机实验完全可以采用不等比例分配。关键在于
+Randomization 是否真正有效，以及实验开始前的订单特征是否平衡。</p>
+<h2 id="bps-改善中到底有多少来自-market-impact">7.2 7.7 bps
+改善中到底有多少来自 Market Impact？</h2>
+<p>这是我认为论文中最值得进一步调查的数字。</p>
+<p>对于同一笔订单，使用一致的计价和近似 bps 定义，可以将 Arrival
+Slippage 分解为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">Arrival</mtext></msub><mo>≈</mo><msub><mi>C</mi><mtext mathvariant="normal">VWAP</mtext></msub><mo>+</mo><msub><mi>D</mi><mtext mathvariant="normal">VWAP</mtext></msub></mrow><annotation encoding="application/x-tex">
+C_{\text{Arrival}}\approx C_{\text{VWAP}}+D_{\text{VWAP}}
+</annotation></semantics></math></p>
+<p>其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mtext mathvariant="normal">VWAP</mtext></msub><annotation encoding="application/x-tex">D_{\text{VWAP}}</annotation></semantics></math>
+表示市场 VWAP 相对于 Arrival Price 的方向性变化。</p>
+<p>利用论文数据进行近似分解：</p>
+<table>
+<thead>
+<tr class="header">
+<th>成本组成</th>
+<th style="text-align: right;">VWAP</th>
+<th style="text-align: right;">IS Zero</th>
+<th style="text-align: right;">改善</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Execution vs. VWAP</td>
+<td style="text-align: right;">2.6</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">0.9</td>
+</tr>
+<tr class="even">
+<td>隐含 VWAP vs. Arrival Drift</td>
+<td style="text-align: right;">18.2</td>
+<td style="text-align: right;">11.4</td>
+<td style="text-align: right;">6.8</td>
+</tr>
+<tr class="odd">
+<td>Total Arrival Cost</td>
+<td style="text-align: right;">20.8</td>
+<td style="text-align: right;">13.1</td>
+<td style="text-align: right;">7.7</td>
+</tr>
+</tbody>
+</table>
+<div class="visual">
+<p>
+7.7 bps Arrival Cost 改善的近似分解
+</p>
+<div class="stacked">
+<div style="width:11.7%;background:#24966e">
+12%
+</div>
+<div style="width:88.3%;background:#547ea8">
+88%
+</div>
+</div>
+<p>
+<strong>0.9 bps</strong> — Execution relative to VWAP 的改善
+</p>
+<p>
+<strong>6.8 bps</strong> — 隐含 Benchmark Drift 的差异
+</p>
+</div>
+<p>也就是说，大约 88% 的 Arrival Cost Improvement，在这个近似的
+Benchmark 分解中表现为 VWAP 相对于 Arrival 的 Drift 差异。</p>
+<p>BestEx 可能会解释说，正是因为 IS Zero 减少了自己的 Market
+Impact，所以整个市场的价格 Drift 变小。</p>
+<p>这是有可能的，而且符合它的设计目标。</p>
+<p>但还存在其他解释：</p>
+<ul>
+<li>两组订单的 Alpha 不同；</li>
+<li>客户交易方向与市场走势的关系不同；</li>
+<li>不同订单的 VWAP Benchmark Window 不同；</li>
+<li>不同股票和交易日期的构成不同；</li>
+<li>两组的 Market Condition 不完全一致。</li>
+</ul>
+<p>另外，如果两个 Performance
+指标采用了不同的加权方式，那么上述算术分解也不能严格成立。</p>
+<p><strong>因此，这 6.8 bps 是值得研究的线索，而不是已经被证明的 Market
+Impact Reduction。</strong></p>
+<h2 id="没有提供充分的统计显著性分析">7.3
+没有提供充分的统计显著性分析</h2>
+<p>论文没有在所提供的页面中展示：</p>
+<ul>
+<li>Standard Deviation；</li>
+<li>Standard Error；</li>
+<li>Confidence Interval；</li>
+<li>p-value；</li>
+<li>Median Performance；</li>
+<li>P90/P95 Tail Cost；</li>
+<li>Client-level Improvement；</li>
+<li>Stock-level Improvement。</li>
+</ul>
+<p>144,378
+笔订单听起来很多，但同一客户、同一股票、同一交易日的订单可能存在相关性，并非
+144,378 个独立的统计观测。</p>
+<p>我会建议使用：</p>
+<ul>
+<li>Client / Symbol / Date 层面的 Clustered Standard Errors；</li>
+<li>Block Bootstrap；</li>
+<li>按 ADV、Spread、Order Size 和 Duration 的分组分析；</li>
+<li>Out-of-sample Test；</li>
+<li>Market Regime Analysis。</li>
+</ul>
+<p>尤其是论文自己承认，提高 Band Flexibility 可能增加 Performance
+Variance，因此不能只评估 Mean IS，还应该检查 Tail Risk。</p>
+<h2 id="缺少完整的-ablation-study">7.4 缺少完整的 Ablation Study</h2>
+<p>IS Zero 同时改变了三个核心模块：</p>
+<ol type="1">
+<li>Reference Schedule；</li>
+<li>Dynamic Band；</li>
+<li>Dark Routing。</li>
+</ol>
+<p>但论文没有分别给出三项功能在相同测试样本中的独立贡献。</p>
+<p>更理想的研究设计应该是：</p>
+<table>
+<thead>
+<tr class="header">
+<th>实验组</th>
+<th style="text-align: center;">Impact Schedule</th>
+<th style="text-align: center;">Dynamic Band</th>
+<th style="text-align: center;">Dark Optimization</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Baseline VWAP</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td>AB</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr class="even">
+<td>AC</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td>BC</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="even">
+<td>Full IS Zero</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+<p>这样才能研究：</p>
+<ul>
+<li>哪一项贡献最大？</li>
+<li>Dynamic Band 是否依赖 Dark Liquidity 才能取得收益？</li>
+<li>修改 Schedule 后，原本最优的 Band 是否还最优？</li>
+<li>Dark Ratio 的改善，是否部分来自更宽的 Band？</li>
+<li>各模块之间是互补关系，还是互相抵消？</li>
+</ul>
+<p>这是你们目前进行 VWAP Redesign 时，也应该特别重视的问题。</p>
+<h2 id="simulation-可能低估-queue-和-posting-的复杂性">7.5 Simulation
+可能低估 Queue 和 Posting 的复杂性</h2>
+<p>作者通过模拟选择 Optimal Band，但是没有公开 Simulator
+的关键细节。</p>
+<p>对于 Passive Execution Simulation，这一点非常重要。</p>
+<p>需要知道：</p>
+<ul>
+<li>如何模拟 Queue Position？</li>
+<li>是否考虑 Cancel Ahead？</li>
+<li>是否考虑 Order Book Replenishment？</li>
+<li>Amend 后是否丢失 Queue Priority？</li>
+<li>自己的 Posting 是否影响其他市场参与者？</li>
+<li>如何模拟 Latency？</li>
+<li>如何模拟 Dark Fill Probability？</li>
+<li>是否考虑 Outstanding Orders 的潜在成交？</li>
+</ul>
+<p>如果只是使用简单的 Touch-based Fill Simulation，很容易高估 Passive
+Posting 的成交概率，从而得到过宽的最优 Band。</p>
+<h2 id="最小化平均-is-不等于没有执行风险">7.6 最小化平均 IS
+不等于没有执行风险</h2>
+<p>在没有 Alpha、订单充分分散的情况下，降低对单笔交易 variance
+的关注是合理的研究方向。</p>
+<p>但是：</p>
+<ul>
+<li>Portfolio-level Risk 可能仍然存在；</li>
+<li>同一个 Basket 中的股票可能高度相关；</li>
+<li>多只 Buy Order 可能共同暴露在上涨的市场中；</li>
+<li>临近结束时间时，剩余订单可能被迫高成本执行。</li>
+</ul>
+<p>因此，我认为 IS Zero 更准确的设计目标应该是：</p>
+<p><strong>在可接受的 Completion Risk 和 Portfolio Risk
+约束下，最小化长期平均 Implementation Shortfall。</strong></p>
+<p>而不是彻底忽略 Execution Risk。</p>
+<h1 id="八对日本股票市场和-tse-的适用性">八、对日本股票市场和 TSE
+的适用性</h1>
+<p>这篇论文的实证数据主要来自美国市场，不能直接把其参数移植到日本市场。</p>
+<p>特别是你最近正在研究的 <strong>Tick Size、Trading Frequency 对
+Posting 和 Taking 的影响</strong>，我认为应该成为日本版 Dynamic Band
+Model 的核心变量。</p>
+<h2 id="adv-并不是足够好的流动性分类指标">8.1 ADV
+并不是足够好的流动性分类指标</h2>
+<p>BestEx 主要展示了按 ADV 划分的 Band Optimization 结果。</p>
+<p>但是，假设两只股票具有相同的 ADV：</p>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th style="text-align: right;">Stock A</th>
+<th style="text-align: right;">Stock B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ADV</td>
+<td style="text-align: right;">100 万股</td>
+<td style="text-align: right;">100 万股</td>
+</tr>
+<tr class="even">
+<td>Trading Frequency</td>
+<td style="text-align: right;">高</td>
+<td style="text-align: right;">低</td>
+</tr>
+<tr class="odd">
+<td>Average Trade Size</td>
+<td style="text-align: right;">小</td>
+<td style="text-align: right;">大</td>
+</tr>
+<tr class="even">
+<td>Spread</td>
+<td style="text-align: right;">1 tick</td>
+<td style="text-align: right;">1 tick</td>
+</tr>
+<tr class="odd">
+<td>Tick Size in bps</td>
+<td style="text-align: right;">2 bps</td>
+<td style="text-align: right;">10 bps</td>
+</tr>
+<tr class="even">
+<td>Queue Length</td>
+<td style="text-align: right;">短</td>
+<td style="text-align: right;">长</td>
+</tr>
+</tbody>
+</table>
+<p>两只股票的 Passive Execution Characteristics 可能截然不同。</p>
+<ul>
+<li>Stock A 的交易机会频繁，Posting Fill 可以更快发生，但 Spread Capture
+的绝对收益较小。</li>
+<li>Stock B 的交易机会较少，Posting 需要更长时间等待，但成功捕获 Spread
+的价值可能较高。</li>
+</ul>
+<p>因此，即使 ADV 一样，也可能需要完全不同的 Band。</p>
+<h2 id="trading-frequency-应该如何影响-band">8.2 Trading Frequency
+应该如何影响 Band？</h2>
+<p>假设两只股票的预期主动成交事件频率分别为：</p>
+<ul>
+<li>Stock A：每分钟 20 次；</li>
+<li>Stock B：每分钟 2 次。</li>
+</ul>
+<p>如果都给予 5 分钟 Posting Flexibility，那么：</p>
+<ul>
+<li>Stock A 预计有 100 次市场成交事件；</li>
+<li>Stock B 预计只有 10 次市场成交事件。</li>
+</ul>
+<p>相同的 Time Band，并不意味着相同的 Execution Opportunity。</p>
+<div id="freqcalc" class="visual">
+<h3>
+Trading Frequency 与 Posting Opportunity
+</h3>
+<label>交易事件频率
+<output id="freqval">
+5 次/分钟
+</output>
+<input id="freq" type="range" min="1" max="30" value="5"></label><label>允许等待时间
+<output id="minval">
+5 分钟
+</output>
+<input id="mins" type="range" min="1" max="30" value="5"></label>
+<div class="metrics">
+<div>
+等待期间的预期市场成交事件数<strong id="events">25 次</strong>
+</div>
+</div>
+<p class="caption">
+简化示例：假设成交事件频率在等待期间稳定。这不是实际 Passive Fill
+数量或成交概率。
+</p>
+</div>
+<p>因此，我建议你们调查的不仅是：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>a</mi><mi>n</mi><mi>d</mi><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>D</mi><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+Band=f(ADV)
+</annotation></semantics></math></p>
+<p>而应该进一步研究：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>a</mi><mi>n</mi><mi>d</mi><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>D</mi><mi>V</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>S</mi><mi>p</mi><mi>r</mi><mi>e</mi><mi>a</mi><mi>d</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>T</mi><mi>i</mi><mi>c</mi><mi>k</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>T</mi><mi>r</mi><mi>a</mi><mi>d</mi><mi>i</mi><mi>n</mi><mi>g</mi><mi>F</mi><mi>r</mi><mi>e</mi><mi>q</mi><mi>u</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>y</mi><mo>,</mo><mi>Q</mi><mi>u</mi><mi>e</mi><mi>u</mi><mi>e</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>V</mi><mi>o</mi><mi>l</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>l</mi><mi>i</mi><mi>t</mi><mi>y</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>T</mi><mi>i</mi><mi>m</mi><mi>e</mi><mi>O</mi><mi>f</mi><mi>D</mi><mi>a</mi><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+Band=f(ADV,\ Spread,\ Tick,\ TradingFrequency,Queue,\ Volatility,\ TimeOfDay)
+</annotation></semantics></math></p>
+<p>甚至可以考虑将部分 Posting Flexibility 从 Clock Time 转换为 Event
+Time。</p>
+<p>例如：</p>
+<ul>
+<li>允许等待 5 分钟；</li>
+<li>允许等待一定数量的 Market Trade Events；</li>
+<li>允许等待一定数量的有效 Queue Depletion Events。</li>
+</ul>
+<p>当然，Event Time 也需要受到最大 Clock Time
+和订单截止时间的限制，不能因为市场迟迟没有成交就一直等待。</p>
+<h2 id="tick-size-reduction-对-dynamic-band-的影响">8.3 Tick Size
+Reduction 对 Dynamic Band 的影响</h2>
+<p>你之前正在分析的 TSE Tick Size
+Reduction，与这篇论文存在直接的研究关联。</p>
+<p>当 Tick Size 减小时，可能发生以下变化：</p>
+<table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Microstructure 变化</th>
+<th>对 Posting 的潜在影响</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Spread in bps 缩小</td>
+<td>Passive Fill 的 Spread Capture 收益降低</td>
+</tr>
+<tr class="even">
+<td>Queue 分布发生变化</td>
+<td>Queue Priority 的价值改变</td>
+</tr>
+<tr class="odd">
+<td>Best Price 更新更加频繁</td>
+<td>Amend 和 Reposting 的必要性可能增加</td>
+</tr>
+<tr class="even">
+<td>Price Improvement 成本降低</td>
+<td>Opportunistic Taking 或 Inside Posting 更有吸引力</td>
+</tr>
+<tr class="odd">
+<td>Trading Frequency 发生变化</td>
+<td>Optimal Waiting Time 改变</td>
+</tr>
+</tbody>
+</table>
+<p>这里面最值得验证的假设是：</p>
+<p><strong>如果 Tick Size Reduction 明显降低了 Spread
+Cost，那么原本较宽的 Posting Band 可能不再最优。</strong></p>
+<p>因为你可以从被动成交获得的收益变小，但 Adverse Selection
+仍然存在。</p>
+<p>这个问题完全可以利用你们已有的 Tick Size Reduction
+数据进行进一步分析。</p>
+<h1 id="九对你当前-vwap-redesign-的具体建议">九、对你当前 VWAP Redesign
+的具体建议</h1>
+<p>结合你们最近关于 Reference、Minimum/Maximum Band、Posting、Dark 和
+Reset/No-Reset 的讨论，我认为可以考虑下面的模块化架构。</p>
+<div class="visual">
+<div class="flowbox">
+Client Execution Objective<small>VWAP tracking / Low-urgency IS</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowbox">
+Reference Schedule<small>Volume Curve / Impact-adjusted Curve</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowbox">
+Dynamic Flexibility Policy<small>Ahead / Behind · Liquidity · Time of
+day</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowbox">
+Global Execution Budget<small>Executed · Working · Pending ·
+MaxVol</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowrow">
+<div class="flowbox">
+Lit Posting<small>Queue / Spread</small>
+</div>
+<div class="flowbox">
+Dark<small>Fill Quality</small>
+</div>
+<div class="flowbox">
+Taking<small>Catch-up / Alpha</small>
+</div>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="flowbox">
+SOR / Child Order Management
+</div>
+<p class="caption">
+建议的分层架构：将 Schedule、Flexibility、Budget、Execution Decision
+相互分离。这是我的设计建议，不是 BestEx 已公开的内部架构。
+</p>
+</div>
+<h2 id="第一层reference-schedule">9.1 第一层：Reference Schedule</h2>
+<p>将 Reference Curve 单独作为一个模块。</p>
+<p>未来可以支持不同模式：</p>
+<ul>
+<li>Standard VWAP Curve；</li>
+<li>Impact-adjusted Volume Curve；</li>
+<li>Alpha-adjusted Curve；</li>
+<li>Client-specific Schedule。</li>
+</ul>
+<p>这样能够避免将所有 Schedule 调整都混入 Posting、Sharpening 或
+Reschedule 的规则中。</p>
+<h2 id="第二层dynamic-band-policy">9.2 第二层：Dynamic Band Policy</h2>
+<p>你们现在的设计中，Band 同时承担了多个职责：</p>
+<ul>
+<li>控制 VWAP Tracking；</li>
+<li>提供 Posting 空间；</li>
+<li>决定 Catch-up；</li>
+<li>限制 Ahead；</li>
+<li>影响 Dark Liquidity；</li>
+<li>间接影响 Taking Frequency。</li>
+</ul>
+<p>我建议把这些职责进一步分开。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Band</th>
+<th>主要职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reference</td>
+<td>期望执行进度</td>
+</tr>
+<tr class="even">
+<td>Effective Minimum</td>
+<td>真正必须达到的最低执行进度</td>
+</tr>
+<tr class="odd">
+<td>Lit Posting Limit</td>
+<td>允许 Lit Passive Execution 的上限</td>
+</tr>
+<tr class="even">
+<td>Dark Posting Limit</td>
+<td>允许 Dark Execution 的上限</td>
+</tr>
+<tr class="odd">
+<td>Global Maximum</td>
+<td>所有执行渠道共同遵守的总上限</td>
+</tr>
+</tbody>
+</table>
+<p>尤其值得考虑的是，Ahead Band 和 Behind Band 不一定需要对称。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>p</mi><mi>p</mi><mi>e</mi><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>R</mi><mi>e</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>B</mi><mtext mathvariant="normal">ahead</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+Upper(t)=Reference(t)+B_{\text{ahead}}(t)
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>o</mi><mi>w</mi><mi>e</mi><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>R</mi><mi>e</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>B</mi><mtext mathvariant="normal">behind</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+Lower(t)=Reference(t)-B_{\text{behind}}(t)
+</annotation></semantics></math></p>
+<p>两个 Band 的最优值可以由不同的市场因素决定。</p>
+<ul>
+<li>Ahead Band 主要涉及提前成交、Spread Capture 和 Adverse
+Selection；</li>
+<li>Behind Band 主要涉及等待流动性的价值和未来 Catch-up Cost。</li>
+</ul>
+<p>BestEx 没有公开是否实际使用非对称
+Band，这是我认为你们可以在其思路基础上进一步研究的方向。</p>
+<h2 id="第三层unified-execution-budget">9.3 第三层：Unified Execution
+Budget</h2>
+<p>这与我们之前讨论的 Lit/Dark 统一 Budget 非常一致。</p>
+<p>Dynamic Band 即使得到了最优宽度，如果 Lit 和 Dark
+各自独立使用可执行空间，仍可能产生：</p>
+<ul>
+<li>Double Ahead；</li>
+<li>Outstanding Order Overlap；</li>
+<li>Potential Overfill；</li>
+<li>Reschedule Loop；</li>
+<li>Dark Fill 后 Lit Posting 无法及时撤回。</li>
+</ul>
+<p>因此，建议建立统一进度预算：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">available</mtext></msub><mo>=</mo><msub><mi>Q</mi><mtext mathvariant="normal">effective max</mtext></msub><mo>−</mo><msub><mi>Q</mi><mtext mathvariant="normal">executed</mtext></msub><mo>−</mo><msub><mi>Q</mi><mtext mathvariant="normal">reserved</mtext></msub></mrow><annotation encoding="application/x-tex">
+Q_{\text{available}}=Q_{\text{effective max}}-Q_{\text{executed}}-Q_{\text{reserved}}
+</annotation></semantics></math></p>
+<p>其中 Reserved Quantity
+应覆盖尚未成交但仍然具有成交可能性的订单，包括必要的 Pending Cancel
+风险。</p>
+<p>在 Global Hard Limit 下，再根据预期成交质量进行 Lit 和 Dark
+的预算分配。</p>
+<p>这比简单地定义不同渠道可以 Ahead 多少，更有系统性。</p>
+<h2 id="第四层posting-taking-decision">9.4 第四层：Posting / Taking
+Decision</h2>
+<p>最终目标不应该是最大化 Passive Ratio，而是最小化预期总成本。</p>
+<p>可以将 Posting 与 Taking 简化为两个成本选项：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>C</mi><mtext mathvariant="normal">post</mtext></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi>p</mi><mtext mathvariant="normal">fill</mtext></msub><msub><mi>C</mi><mtext mathvariant="normal">fill</mtext></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mtext mathvariant="normal">fill</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>C</mi><mtext mathvariant="normal">fallback</mtext></msub></mrow><annotation encoding="application/x-tex">
+\mathbb E[C_{\text{post}}]=p_{\text{fill}}C_{\text{fill}}+(1-p_{\text{fill}})C_{\text{fallback}}
+</annotation></semantics></math></p>
+<p>其中：</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mtext mathvariant="normal">fill</mtext></msub><annotation encoding="application/x-tex">p_{\text{fill}}</annotation></semantics></math>：等待期间的
+Passive Fill Probability；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mtext mathvariant="normal">fill</mtext></msub><annotation encoding="application/x-tex">C_{\text{fill}}</annotation></semantics></math>：被动成交成本，包括
+Adverse Selection；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mtext mathvariant="normal">fallback</mtext></msub><annotation encoding="application/x-tex">C_{\text{fallback}}</annotation></semantics></math>：未成交后重新下单或
+Catch-up 的预期成本。</li>
+</ul>
+<p>然后与立即 Taking 的成本比较。</p>
+<p>在某些情况下，主动 Taking 即使需要支付
+Spread，其整体成本也可能低于继续 Posting。</p>
+<p>这应该成为你们分析 Spread Cap、Posting Frequency、Queue Position 和
+Catch-up 逻辑时的重要出发点。</p>
+<h2 id="与-reset-no-reset-的关系">9.5 与 Reset / No-Reset 的关系</h2>
+<p>这篇论文没有讨论 Reset/No-Reset，但它对你们的设计也有间接启示。</p>
+<p>Dynamic Band 应当是持续变化的策略参数，而不应由于每一次 Band
+调整就触发 Schedule Reset。</p>
+<p>否则可能出现：</p>
+<ol type="1">
+<li>Dynamic Band 收紧；</li>
+<li>当前 Progress 超过新 Upper；</li>
+<li>触发 Reschedule；</li>
+<li>Reference 被重新定义；</li>
+<li>Ahead Capacity 被重新释放；</li>
+<li>算法继续提前执行。</li>
+</ol>
+<p>这正是我们之前讨论过的 Reset Loop 风险。</p>
+<p>所以我认为应该明确区分：</p>
+<ul>
+<li>Reference Schedule Change；</li>
+<li>Band Policy Change；</li>
+<li>Execution Constraint Change；</li>
+<li>Progress Memory Decision。</li>
+</ul>
+<p>不应该把这四种变化统一处理为 Reschedule。</p>
+<h1 id="十建议在你们公司的数据和-codebase-中进行的调查">十、建议在你们公司的数据和
+Codebase 中进行的调查</h1>
+<p>如果由我来安排这个 Research Project，我会分成以下六个方面。</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>Research Topic</th>
+<th>主要调查内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>Spread vs. Adverse Selection</td>
+<td>分析不同流动性股票的 Spread Capture 与后续 Markout</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>Current Band Effect</td>
+<td>分析当前 Upper/Lower Band 对 Ahead、Behind 和 Taking 的实际影响</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>Tick Size &amp; Trading Frequency</td>
+<td>分析 Tick Size Reduction 前后 Posting 经济性及成交概率变化</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>Intraday Impact Curve</td>
+<td>分析相同 Participation Rate 下，不同时段的 Market Impact</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>Dark Liquidity Quality</td>
+<td>比较 Lit/Dark 的 Market Impact、Markout 和 Fill Probability</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>Impact-adjusted Reference</td>
+<td>研究替代传统 Volume Curve 的 Schedule</td>
+</tr>
+</tbody>
+</table>
+<h2 id="最值得先做的分析spread-cost-vs.-adverse-selection">10.1
+最值得先做的分析：Spread Cost vs. Adverse Selection</h2>
+<p>对于每笔 Child Order Fill，建议至少记录：</p>
+<ul>
+<li>Symbol；</li>
+<li>Side；</li>
+<li>Fill Price；</li>
+<li>Midpoint at Fill；</li>
+<li>Midpoint after 1s、5s、30s、1min、5min；</li>
+<li>Passive / Aggressive；</li>
+<li>Lit / Dark；</li>
+<li>Spread in ticks；</li>
+<li>Spread in bps；</li>
+<li>Trading Frequency；</li>
+<li>Queue Position（如果可以获取）；</li>
+<li>Parent Progress Deviation；</li>
+<li>Upper/Lower Band。</li>
+</ul>
+<p>对于 Buy Order，定义：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>p</mi><mi>r</mi><mi>e</mi><mi>a</mi><mi>d</mi><mi>C</mi><mi>o</mi><mi>s</mi><mi>t</mi><mo>=</mo><msub><mi>P</mi><mtext mathvariant="normal">fill</mtext></msub><mo>−</mo><msub><mi>M</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">
+SpreadCost=P_{\text{fill}}-M_t
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>d</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>s</mi><mi>e</mi><mi>S</mi><mi>e</mi><mi>l</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>i</mi><mi>o</mi><msub><mi>n</mi><mi>h</mi></msub><mo>=</mo><msub><mi>M</mi><mi>t</mi></msub><mo>−</mo><msub><mi>M</mi><mrow><mi>t</mi><mo>+</mo><mi>h</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+AdverseSelection_h=M_t-M_{t+h}
+</annotation></semantics></math></p>
+<p>Sell Order 则反转符号，并归一化为 bps。</p>
+<p>例如：</p>
+<ul>
+<li>Passive Buy 成交价：999；</li>
+<li>成交时 Midpoint：1,000；</li>
+<li>30 秒后 Midpoint：997。</li>
+</ul>
+<p>那么：</p>
+<ul>
+<li>Spread Cost：-10 bps；</li>
+<li>Adverse Selection：+30 bps；</li>
+<li>Net Markout Cost：+20 bps。</li>
+</ul>
+<p>虽然完成了一笔 Passive Fill，并且成功捕获 Spread，但从 30
+秒后的价格来看，整体成交质量并不好。</p>
+<p>需要注意，Markout
+中也可能包含市场走势和订单自身的价格影响，不能直接将所有 Markout
+都解释为 Adverse Selection。</p>
+<h2 id="dynamic-band-research-的实验设计">10.2 Dynamic Band Research
+的实验设计</h2>
+<p>建议按以下维度进行分组：</p>
+<ul>
+<li>ADV：Low / Medium / High；</li>
+<li>Spread in bps；</li>
+<li>Tick Size in bps；</li>
+<li>Trading Frequency；</li>
+<li>Volatility；</li>
+<li>Participation Rate；</li>
+<li>Parent Order Duration。</li>
+</ul>
+<p>每组测试多种 Band：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th style="text-align: right;">Ahead</th>
+<th style="text-align: right;">Behind</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td style="text-align: right;">1 min</td>
+<td style="text-align: right;">1 min</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td style="text-align: right;">3 min</td>
+<td style="text-align: right;">3 min</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td style="text-align: right;">5 min</td>
+<td style="text-align: right;">5 min</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td style="text-align: right;">10 min</td>
+<td style="text-align: right;">10 min</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td style="text-align: right;">20 min</td>
+<td style="text-align: right;">20 min</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td style="text-align: right;">3 min</td>
+<td style="text-align: right;">10 min</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td style="text-align: right;">10 min</td>
+<td style="text-align: right;">3 min</td>
+</tr>
+</tbody>
+</table>
+<p>这些只是研究网格，而不是我建议直接投入生产的参数。</p>
+<p>最终不只比较 IS Cost，还应比较：</p>
+<ul>
+<li>VWAP Slippage；</li>
+<li>IS Standard Deviation；</li>
+<li>Tail Cost；</li>
+<li>Passive Ratio；</li>
+<li>Dark Ratio；</li>
+<li>Catch-up Volume；</li>
+<li>Completion Rate；</li>
+<li>Amend/Cancel Frequency；</li>
+<li>Reschedule Frequency；</li>
+<li>MaxVol Constraint Violation。</li>
+</ul>
+<h1 id="十一可以直接交给-coding-agent-的调查-prompt">十一、可以直接交给
+Coding Agent 的调查 Prompt</h1>
+<p>你可以让公司内部的 GitHub Copilot Coding Agent 同时调查 Wiki、Jira 和
+Codebase。</p>
+<section id="research-task-dynamic-execution-bands-and-impact-optimized-scheduling" class="prompt">
+<h1>Research Task: Dynamic Execution Bands and Impact-Optimized
+Scheduling</h1>
+<h2 id="background">Background</h2>
+<p>Review our existing VWAP algorithm architecture in the context of
+BestEx Research’s 2024 IS Zero white paper.</p>
+<p>The research proposes three major improvements for low-urgency
+orders:</p>
+<ol type="1">
+<li>Market-impact-optimized scheduling instead of strict volume-curve
+tracking.</li>
+<li>Dynamic execution bands to balance spread cost and adverse
+selection.</li>
+<li>Optimization of lit versus dark liquidity.</li>
+</ol>
+<h2 id="investigation-requirements">Investigation Requirements</h2>
+<p>Analyze the source code, technical documentation, Wiki pages and
+relevant Jira history.</p>
+<p>Do not modify production code.</p>
+<h3 id="reference-schedule">1. Reference Schedule</h3>
+<ul>
+<li>Identify how the historical volume curve is generated and
+applied.</li>
+<li>Determine whether volatility, spread, liquidity or trading frequency
+affect the reference schedule.</li>
+<li>Identify all mechanisms that modify the schedule during
+execution.</li>
+<li>Assess whether an alternative impact-adjusted reference curve could
+be introduced independently.</li>
+</ul>
+<h3 id="execution-bands">2. Execution Bands</h3>
+<ul>
+<li>Identify all Upper, Lower, Minimum and Maximum band
+definitions.</li>
+<li>Determine whether the bands are expressed in time, quantity or
+percentage points.</li>
+<li>Identify whether band sizes vary by symbol, liquidity, spread,
+trading frequency, order duration or time of day.</li>
+<li>Investigate whether ahead and behind flexibility can be controlled
+independently.</li>
+<li>Determine how band changes interact with sharpening, rescheduling
+and reset/no-reset logic.</li>
+</ul>
+<h3 id="posting-and-adverse-selection">3. Posting and Adverse
+Selection</h3>
+<ul>
+<li>Identify the conditions under which passive child orders are
+generated, amended or cancelled.</li>
+<li>Investigate queue-priority preservation.</li>
+<li>Determine whether passive fill probability or post-trade markout is
+used in execution decisions.</li>
+<li>Identify the conditions that trigger aggressive execution and
+catch-up.</li>
+<li>Investigate interactions between posting bands, spread cap and max
+participation constraints.</li>
+</ul>
+<h3 id="dark-and-lit-execution">4. Dark and Lit Execution</h3>
+<ul>
+<li>Identify how execution capacity is allocated between lit and dark
+venues.</li>
+<li>Determine whether outstanding and pending orders are included in a
+unified execution budget.</li>
+<li>Investigate potential duplicated ahead capacity or simultaneous fill
+risks.</li>
+<li>Identify available mechanisms for assessing dark liquidity
+quality.</li>
+</ul>
+<h3 id="available-research-data">5. Available Research Data</h3>
+<p>Identify the available datasets required to analyze:</p>
+<ul>
+<li>Spread capture;</li>
+<li>Adverse selection and multi-horizon markout;</li>
+<li>Passive fill probability;</li>
+<li>Trading frequency;</li>
+<li>Tick size;</li>
+<li>Queue position;</li>
+<li>Intraday market impact;</li>
+<li>Parent order progress deviation;</li>
+<li>Lit and dark execution quality;</li>
+<li>Catch-up and completion costs.</li>
+</ul>
+<p>Assess whether the available data is sufficient to conduct
+retrospective analysis, simulation and controlled A/B testing.</p>
+<h2 id="expected-deliverables">Expected Deliverables</h2>
+<ol type="1">
+<li>Current architecture and execution flow diagrams.</li>
+<li>Complete inventory of existing band-related parameters.</li>
+<li>Mapping of configuration parameters to source-code locations.</li>
+<li>Identification of overlapping or contradictory execution rules.</li>
+<li>Relevant Jira tickets and historical design decisions.</li>
+<li>Gap analysis against the IS Zero design concepts.</li>
+<li>Proposed research experiments and evaluation metrics.</li>
+<li>Recommended implementation roadmap, ordered by priority, complexity
+and risk.</li>
+</ol>
+<p>Clearly distinguish verified findings from assumptions. Include file
+paths, class names, method names and documentation references for every
+important conclusion.</p>
+</section>
+<h1 id="十二我的最终评价">十二、我的最终评价</h1>
+<table>
+<thead>
+<tr class="header">
+<th>评价维度</th>
+<th>我的评价</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>核心设计理念</td>
+<td>非常有价值</td>
+</tr>
+<tr class="even">
+<td>Market Impact Schedule</td>
+<td>值得深入研究</td>
+</tr>
+<tr class="odd">
+<td>Dynamic Band</td>
+<td>最值得优先借鉴</td>
+</tr>
+<tr class="even">
+<td>Dark Optimization</td>
+<td>有价值，但依赖 Venue Quality</td>
+</tr>
+<tr class="odd">
+<td>实验样本规模</td>
+<td>较强</td>
+</tr>
+<tr class="even">
+<td>统计严谨性</td>
+<td>有改进空间</td>
+</tr>
+<tr class="odd">
+<td>可复现性</td>
+<td>较低</td>
+</tr>
+<tr class="even">
+<td>日本市场适用性</td>
+<td>需要重新校准</td>
+</tr>
+<tr class="odd">
+<td>对你当前项目的参考价值</td>
+<td>很高</td>
+</tr>
+</tbody>
+</table>
+<p>如果我是你们 VWAP Redesign Project
+的负责人，我不会立即去实现一个完整的 IS Zero Clone。</p>
+<p>我会按照以下顺序推进：</p>
+<ol type="1">
+<li><strong>建立 Spread Capture 与 Adverse Selection 的 Cost
+Decomposition Framework。</strong></li>
+<li>研究 Tick Size、Trading Frequency 和 Queue Characteristics 对
+Optimal Posting Band 的影响。</li>
+<li>在不改变现有 Reference Curve 的前提下，验证 Dynamic Band。</li>
+<li>建立统一的 Lit/Dark Execution Budget。</li>
+<li>研究 Impact-adjusted Reference Schedule。</li>
+<li>最终考虑提供独立的 Low-Urgency IS 产品模式。</li>
+</ol>
+<p>这样做的好处是，可以先取得局部、可独立验证的 Performance
+Improvement，同时避免一次修改过多核心模块，导致无法判断收益到底来自哪里。</p>
+<p><strong>这篇论文最值得你记住的三个结论：</strong></p>
+<ul>
+<li>Volume Curve 不一定是 Market Impact 最小的 Schedule。</li>
+<li>Passive Ratio 不一定越高越好，Band 的最优宽度取决于 Spread Capture
+与 Adverse Selection 的权衡。</li>
+<li>Lit 和 Dark
+不应该是相互独立的执行策略，而应该围绕统一的执行目标和预算进行优化。</li>
+</ul>
+<p>我尤其建议你把第二点与最近的 TSE Tick Size Reduction、Trading
+Frequency、Posting/Take Research
+合并起来。这有可能形成一个非常有价值的、针对日本市场微观结构的独立
+Quantitative Research Project。</p>
+<hr>
+<p><em>资料说明：本总结基于你上传的论文第 1–7 页。原文显示共 8
+页，最后一页未提供。文中的曲线模型、成本分解推导、日本市场适用性分析及系统架构建议是我的补充分析，不属于
+BestEx 已公开的具体实现。部分图表数据为图片估读值。</em></p>
+</main><script>const f=document.getElementById('freq');if(f){const m=document.getElementById('mins');function update(){document.getElementById('freqval').textContent=f.value+' 次/分钟';document.getElementById('minval').textContent=m.value+' 分钟';document.getElementById('events').textContent=(f.value*m.value)+' 次'}f.oninput=m.oninput=update;update()}const d=document.getElementById('duration');if(d){function u(){const n=+d.value,x=Math.pow(390/n,.207);document.getElementById('durationval').textContent=n+' 分钟';document.getElementById('mult').textContent=x.toFixed(2)+'×';document.getElementById('increase').textContent='+'+((x-1)*100).toFixed(1)+'%';const c=document.getElementById('speedpoint');if(c){c.setAttribute('cx',34+(n-10)/380*281);c.setAttribute('cy',155-(x-1)*80)}}d.oninput=u;u()}</script></body></html>
