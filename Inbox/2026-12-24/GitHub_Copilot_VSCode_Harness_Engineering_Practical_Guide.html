@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GitHub Copilot + VS Code：Harness Engineering 实践指南</title><style>
+:root{color-scheme:light;--ink:#202c3b;--muted:#657489;--line:#dce4ec;--accent:#1f6d5b;--bg:#f4f7f9;--panel:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 system-ui,-apple-system,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:24px auto;padding:42px 52px;background:var(--panel);border:1px solid var(--line);border-radius:16px}h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}h1{font-size:clamp(27px,5vw,40px);margin:0 0 20px;letter-spacing:-.025em;color:#17273b}h2{font-size:clamp(21px,3.5vw,29px);margin:40px 0 18px;padding-bottom:9px;border-bottom:2px solid #d5e5e0;color:#194f45;scroll-margin-top:16px}h3{font-size:20px;margin:28px 0 12px;color:#293d56}p{margin:12px 0}a{color:#176d9a;text-underline-offset:3px}strong{color:#172e3f}li{margin:4px 0}ul,ol{padding-left:1.65rem}hr{border:0;border-top:1px solid var(--line);margin:26px 0}blockquote{margin:18px 0;padding:10px 18px;background:#f0f7f4;border-left:4px solid var(--accent)}table{width:100%;border-collapse:collapse;table-layout:auto;margin:18px 0;line-height:1.65;font-size:15px;overflow-wrap:anywhere}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#e9f1f1;color:#164b43}tbody tr:nth-child(even){background:#f7f9fa}nav{background:#f3f7fa;border:1px solid var(--line);border-radius:12px;padding:14px 20px}nav summary{font-weight:700;cursor:pointer;color:#194f45}nav ol{list-style:none;padding:0;margin:8px 0;columns:2;column-gap:30px}nav li{break-inside:avoid;margin:7px 0}nav a{text-decoration:none}nav a:hover{text-decoration:underline}.diagram,.snippet{border:1px solid var(--line);background:#fbfcfd;border-radius:12px;padding:20px;margin:20px 0;overflow-wrap:anywhere}.diagram h3:first-child,.barlabel h3{margin:0 0 10px}.node{border:1px solid #cbd8e2;background:white;border-radius:9px;padding:10px;text-align:center;font-weight:650;min-width:0}.node .node{margin-top:6px;font-size:13px;padding:6px}.green{background:#e0f1e7;border-color:#b6d6c4}.blue{background:#e1ebf9;border-color:#c1d5ed}.red{background:#f8e4e4;border-color:#e1b9b9}.bad,.good{padding:14px;border-radius:10px}.bad{background:#fdf1f1;margin-bottom:14px}.good{background:#eef8f2}.arrow{text-align:center;color:#688578;font-size:21px;line-height:1.5}.cols{display:flex;gap:8px;align-items:stretch}.cols>*{flex:1;min-width:0}.caption,small{color:var(--muted);font-size:13px;font-weight:400}small{display:block;line-height:1.5;margin-top:4px}.center{text-align:center}.left{text-align:left}.files{padding-left:20px;border-left:2px solid var(--line)}.files p{margin:10px 0}.track{background:#e3e9ee;border-radius:20px;overflow:hidden;height:9px;margin:4px 0 14px}.bar{height:100%;background:#398e77;border-radius:20px}.gray{background:#929ba8}.indigo{background:#7294be}.gold{background:#c58d45}.barlabel{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:8px 0}.metric{font-size:32px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}.snippet pre{white-space:pre-wrap;word-break:break-word;padding:16px;border-radius:8px;background:#132539;color:#eaf2fa;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;margin:12px 0 0}.roles>div{padding:10px 0;border-bottom:1px solid var(--line)}.roles>div:last-child{border-bottom:0}.roles small{display:inline;margin-left:10px}.roles p{margin:3px 0}.tiers h3{margin-top:16px}.splitbar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:12px 0}.splitbar>div:first-child{background:#7294be;flex:100}.splitbar>div:last-child{background:#c58d45;flex:20}button,input{font:inherit}button{background:white;border:1px solid #bbcbd4;border-radius:8px;color:#194f45;padding:6px 12px;cursor:pointer;font-size:14px}button:hover{background:#e7f1ec}input[type=number]{display:block;margin:5px 0 12px;width:100%;border:1px solid #bdccd5;border-radius:8px;padding:8px;color:var(--ink);background:white}input[type=range]{width:100%;accent-color:var(--accent)}.check{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer}.check input{accent-color:var(--accent);width:19px;height:19px;flex:none;margin:5px 0}.check:has(input:checked){color:#63776e}.check:last-of-type{border-bottom:0}@media(max-width:650px){main{margin:0;padding:22px 16px;border:0;border-radius:0}body{font-size:15px}h2{margin-top:32px}table{font-size:13px}th,td{padding:8px 6px}.diagram,.snippet{padding:12px}.node{font-size:13px;padding:8px 5px}.node .node{font-size:11px}nav ol{columns:1}.bad,.good{padding:8px}.cols{gap:5px}.caption,small{font-size:12px}}@media print{body,main{background:white;margin:0;padding:0;border:none;max-width:none}nav{display:none}h2,h3{break-after:avoid}.diagram,.snippet,table,tr{break-inside:avoid}button{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ .gate{background:#fff0d7;border-color:#e7c98f}.sourceCode,pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;padding:18px;background:#132539;color:#eaf2fa;border-radius:9px;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;margin:10px 0 20px}pre code{font:inherit;color:inherit}.code-group{margin:16px 0}.code-group pre{margin-top:3px}.code-header{display:flex;justify-content:flex-end} .tiers h3{margin:4px 0 10px} @media print{.code-header{display:none}pre{white-space:pre-wrap;break-inside:auto}}</style></head><body><main><h1 id="github-copilot-vs-codeharness-engineering-实践指南">GitHub
+Copilot + VS Code：Harness Engineering 实践指南</h1>
+<p>完全可以。<strong>只用 GitHub Copilot + VS
+Code，实际上就可以实现上一篇文章中相当大一部分 Harness Engineering
+的设计。</strong></p>
+<p>你不需要另外购买 Claude Code 或 Codex，也不需要一开始就引入
+LangGraph、CrewAI 等框架。</p>
+<p>我查了一下 VS Code 目前的官方文档，GitHub Copilot 已经支持 Custom
+Agents、Subagents、Custom Instructions、Prompt Files、MCP
+等功能。不过，你们公司实际能使用哪些功能，取决于 VS Code 的版本、Copilot
+插件版本以及企业权限设置。<a
+href="https://code.visualstudio.com/docs/enterprise/manage-ai-settings">企业设置</a>
+· <a
+href="https://code.visualstudio.com/docs/agents/run/subagents">Subagents</a>
+· <a
+href="https://code.visualstudio.com/docs/agent-customization/custom-agents">Custom
+Agents</a> · <a
+href="https://code.visualstudio.com/docs/agent-customization/prompt-files">Prompt
+Files</a></p>
+<nav aria-label="目录"><details open><summary>目录</summary><ol><li><a href="#harness-engineering-与-github-copilot-的功能对应">1. Harness
+Engineering 与 GitHub Copilot 的功能对应</a></li><li><a href="#我建议你首先建立的架构">2. 我建议你首先建立的架构</a></li><li><a href="#step-1确认你的-copilot-有哪些功能">3. Step 1：确认你的 Copilot
+有哪些功能</a></li><li><a href="#step-2建立-harness-的目录结构">4. Step 2：建立 Harness
+的目录结构</a></li><li><a href="#step-3建立全局规则文件">5. Step 3：建立全局规则文件</a></li><li><a href="#step-4建立不同角色的-custom-agent">6. Step 4：建立不同角色的
+Custom Agent</a></li><li><a href="#step-5使用-prompt-files-标准化调查工作">7. Step 5：使用 Prompt
+Files 标准化调查工作</a></li><li><a href="#step-6真正实现-multi-agent">8. Step 6：真正实现 Multi-Agent</a></li><li><a href="#step-7建立持久化-shared-state">9. Step 7：建立持久化 Shared
+State</a></li><li><a href="#关于-jira-和-confluence-的连接">10. 关于 Jira 和 Confluence
+的连接</a></li><li><a href="#最终如何扩展到完整开发流程">11. 最终如何扩展到完整开发流程</a></li><li><a href="#我建议你的实施顺序">12. 我建议你的实施顺序</a></li><li><a href="#官方参考资料">13. 官方参考资料</a></li></ol></details></nav><h2 id="harness-engineering-与-github-copilot-的功能对应">1. Harness
+Engineering 与 GitHub Copilot 的功能对应</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Harness Engineering 概念</th>
+<th>VS Code / Copilot 实现方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>全局工作规则</td>
+<td><code>.github/copilot-instructions.md</code></td>
+</tr>
+<tr class="even">
+<td>项目规则</td>
+<td><code>AGENTS.md</code></td>
+</tr>
+<tr class="odd">
+<td>角色定义</td>
+<td><code>.github/agents/*.agent.md</code></td>
+</tr>
+<tr class="even">
+<td>标准化任务合同</td>
+<td><code>.github/prompts/*.prompt.md</code></td>
+</tr>
+<tr class="odd">
+<td>模块级规则</td>
+<td><code>.github/instructions/*.instructions.md</code></td>
+</tr>
+<tr class="even">
+<td>多 Agent 协作</td>
+<td>Subagents</td>
+</tr>
+<tr class="odd">
+<td>外部工具</td>
+<td>MCP / VS Code Extensions</td>
+</tr>
+<tr class="even">
+<td>Shared State</td>
+<td>PLAN.md、DECISIONS.md 等</td>
+</tr>
+<tr class="odd">
+<td>Clean-Context Review</td>
+<td>新建独立 Chat Session</td>
+</tr>
+<tr class="even">
+<td>Verification Gate</td>
+<td>Unit Test、CI、验证脚本</td>
+</tr>
+<tr class="odd">
+<td>Failure Feedback</td>
+<td>更新 Rules、Tests、Hooks</td>
+</tr>
+<tr class="even">
+<td>Write Permissions</td>
+<td>Agent Tool Restrictions、Repository 权限</td>
+</tr>
+</tbody>
+</table>
+<p>其中 Instructions、Custom Agents 和 Prompt Files 都可以通过 Markdown
+文件配置。<a
+href="https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference">Custom
+Instructions</a> · <a
+href="https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference">Custom
+Agent File Reference</a> · <a
+href="https://code.visualstudio.com/docs/agent-customization/prompt-files">Prompt
+Files</a></p>
+<p><strong>最重要的是，即使你们公司的 Copilot 版本比较旧，无法自动调用
+Subagent，也可以通过多个独立 Chat Session 和共享 Markdown
+文件，手动实现相同的工作流程。</strong></p>
+<h2 id="我建议你首先建立的架构">2. 我建议你首先建立的架构</h2>
+<p>考虑到你现在主要在做 VWAP、Reset / No-Reset、Posting、MaxVol
+等复杂系统的设计和调查，我建议先建立一个专门用于技术调查和设计的 Agent
+Team。</p>
+<div class="diagram">
+<div class="node blue">
+你 — Business / Technical
+Owner<small>提出业务问题、审核设计、最终决策</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+GitHub Copilot — Lead Agent<small>拆分任务、分配职责、整理结果</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="cols">
+<div class="node">
+Code<small>实际实现</small>
+</div>
+<div class="node">
+Jira<small>变更历史</small>
+</div>
+<div class="node">
+Wiki<small>业务设计</small>
+</div>
+<div class="node">
+Test<small>测试覆盖</small>
+</div>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Shared Investigation Report<small>Markdown Files / Evidence / Open
+Questions</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Independent Reviewer Agent<small>独立 Context，检查调查结果</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node green">
+Technical Specification<small>由你确认最终设计</small>
+</div>
+</div>
+<p>这里所有 Agent 都可以使用 GitHub Copilot，不需要使用不同的 AI
+产品。</p>
+<hr />
+<h2 id="step-1确认你的-copilot-有哪些功能">3. Step 1：确认你的 Copilot
+有哪些功能</h2>
+<p>首先在 VS Code 中打开 Copilot Chat。</p>
+<p>确认下面几个地方。</p>
+<div class="diagram roles">
+<div>
+<b>① Agent Mode</b>
+<p>
+检查 Chat 输入框附近的模式或 Agent 下拉菜单中是否有 Agent 选项。
+</p>
+<a href="https://code.visualstudio.com/blogs/2025/04/07/agentMode">官方功能说明及界面参考</a>
+</div>
+<div>
+<b>② Custom Agents</b>
+<p>
+打开 Command Palette，搜索 Customizations 或 Custom Agents。
+</p>
+<a href="https://code.visualstudio.com/docs/agent-customization/custom-agents">官方功能说明及界面参考</a>
+</div>
+<div>
+<b>③ Tools</b>
+<p>
+检查 Copilot 能够调用哪些工具，例如
+Read、Search、Terminal、Jira、Confluence。
+</p>
+<a href="https://code.visualstudio.com/docs/agents/reference/tools-reference">官方工具参考</a>
+</div>
+</div>
+<p>Command Palette 快捷键：</p>
+<ul>
+<li>Windows / Linux：<code>Ctrl + Shift + P</code></li>
+<li>Mac：<code>Cmd + Shift + P</code></li>
+</ul>
+<p>可以尝试搜索：</p>
+<pre class="text"><code>Chat: Open Customizations
+MCP: List Servers
+Developer: Policy Diagnostics</code></pre>
+<p>如果部分命令找不到，可能是 VS Code
+版本较旧，或者公司没有启用对应功能。</p>
+<hr />
+<h2 id="step-2建立-harness-的目录结构">4. Step 2：建立 Harness
+的目录结构</h2>
+<p>我建议在一个公司批准使用的 Repository 中建立如下结构。</p>
+<pre class="text"><code>Project Repository
+├── .github/
+│   ├── copilot-instructions.md
+│   ├── agents/
+│   │   ├── lead.agent.md
+│   │   ├── code-investigator.agent.md
+│   │   ├── jira-investigator.agent.md
+│   │   ├── wiki-investigator.agent.md
+│   │   ├── reviewer.agent.md
+│   │   ├── builder.agent.md
+│   │   └── verifier.agent.md
+│   └── prompts/
+│       ├── investigate.prompt.md
+│       ├── review.prompt.md
+│       ├── implement.prompt.md
+│       └── verify.prompt.md
+└── investigations/
+    └── vwap-maxvol/
+        ├── PLAN.md
+        ├── DECISIONS.md
+        ├── PROGRESS.md
+        ├── CODE_REPORT.md
+        ├── JIRA_REPORT.md
+        ├── WIKI_REPORT.md
+        ├── FINAL_REPORT.md
+        └── REVIEW.md</code></pre>
+<p>这里主要分为三个层次：</p>
+<table>
+<thead>
+<tr class="header">
+<th>层次</th>
+<th>职责</th>
+<th>是否长期使用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Instructions</td>
+<td>所有 Agent 的行为规则</td>
+<td>是</td>
+</tr>
+<tr class="even">
+<td>Agents / Prompts</td>
+<td>角色定义和工作流程</td>
+<td>是</td>
+</tr>
+<tr class="odd">
+<td>Investigations</td>
+<td>每一次调查的工作状态和结果</td>
+<td>按项目创建</td>
+</tr>
+</tbody>
+</table>
+<p>不需要一开始就把所有文件都建立好，可以逐步增加。</p>
+<h2 id="step-3建立全局规则文件">5. Step 3：建立全局规则文件</h2>
+<p>这是最容易实现，也是 Harness Engineering 最基础的一步。</p>
+<p>创建：</p>
+<p><code>.github/copilot-instructions.md</code></p>
+<p>下面是我针对你们金融电子交易业务设计的初始版本。</p>
+<p><strong>copilot-instructions.md</strong> — 可直接复制使用</p>
+<pre class="markdown"><code># Electronic Trading Engineering Rules
+
+## General Principles
+
+- Prioritize correctness, safety and traceability.
+- Do not invent missing implementation details.
+- Clearly distinguish verified facts, assumptions,
+  inferences and unresolved questions.
+- Do not modify production systems or external records
+  without explicit approval.
+
+## Investigation Rules
+
+- Treat current source code as evidence of implementation,
+  not necessarily intended business behavior.
+- Compare source code with Jira, Confluence and tests.
+- Cite file paths, functions, Jira IDs and document links.
+- Check historical changes when investigating current behavior.
+- Explicitly report contradictory evidence.
+- Do not modify source code during investigation.
+
+## Trading Algorithm Rules
+
+When investigating or changing trading algorithms,
+consider:
+
+- Order lifecycle
+- Schedule and volume curve
+- Minimum / Reference / Upper bands
+- MaxVol and participation constraints
+- Posting and Catch-up logic
+- Reset / No-Reset behavior
+- Rescheduling
+- Outstanding and pending orders
+- Lit and Dark execution
+- LimitAway behavior
+
+## Completion Rules
+
+- A claim is not evidence.
+- Never claim tests passed unless they were executed.
+- Report actual test results and limitations.
+- Preserve existing business behavior unless an approved
+  specification explicitly requires a change.
+
+## Human Approval
+
+- Implementation requires an approved specification.
+- Production changes require authorized human approval.
+- Escalate unresolved business decisions to the owner.</code></pre>
+<p>这个文件相当于你之前文章里面的 Harness Rules。</p>
+<p>以后你发现 Copilot
+经常犯某种错误，就可以把对应的经验补充到这个文件，或者更好地转化为自动化测试。</p>
+<p>不要把所有业务知识都塞进这个文件。具体的 VWAP、SOR、MaxVol
+规范应该放在各自的业务文档中，按需读取。</p>
+<hr />
+<h2 id="step-4建立不同角色的-custom-agent">6. Step 4：建立不同角色的
+Custom Agent</h2>
+<p>如果你的 VS Code 支持 Custom Agents，可以给每一种 Agent
+单独定义工具和职责。</p>
+<h3 id="code-investigator">6.1 Code Investigator</h3>
+<p>创建 <code>.github/agents/code-investigator.agent.md</code>。</p>
+<pre class="markdown"><code>---
+name: Code Investigator
+description: Investigate existing implementation without changing source code.
+tools: [&#39;read&#39;, &#39;search&#39;]
+---
+
+# Role
+
+You are a senior electronic trading software engineer.
+
+Your responsibility is to investigate the current
+implementation of trading algorithms.
+
+# Rules
+
+- Read-only investigation.
+- Do not modify source code or configuration.
+- Identify relevant classes, functions and call paths.
+- Trace runtime behavior and conditional branches.
+- Distinguish actual behavior from intended behavior.
+- Cite concrete code references.
+- Identify edge cases and potential inconsistencies.
+
+# Output
+
+1. Executive Summary
+2. Relevant Files and Functions
+3. Current Implementation
+4. Execution Flow
+5. Edge Cases
+6. Evidence
+7. Unresolved Questions
+8. Recommended Next Investigation</code></pre>
+<p>注意这个 Agent 的 Tools：</p>
+<pre class="yaml"><code>tools: [&#39;read&#39;, &#39;search&#39;]</code></pre>
+<p>它只需要阅读和搜索工具，不需要代码修改或 Terminal 权限。</p>
+<p>当前 Copilot 支持通过 Custom Agent 文件指定工具，包括
+<code>read</code>、<code>search</code>、<code>edit</code>、<code>execute</code>
+等工具类别；具体名称和可用范围需要根据你的版本确认。<a
+href="https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference">Custom
+Agent File Reference</a></p>
+<h3 id="jira-investigator">6.2 Jira Investigator</h3>
+<p>创建 <code>.github/agents/jira-investigator.agent.md</code>。</p>
+<pre class="markdown"><code>---
+name: Jira Investigator
+description: Investigate requirements, ticket history and historical design decisions.
+---
+
+# Role
+
+You are a senior technical business analyst.
+
+# Responsibilities
+
+- Search relevant Jira tickets.
+- Identify original requirements and subsequent changes.
+- Investigate status transition history.
+- Review assignment and ownership changes.
+- Identify dependencies and unresolved issues.
+- Compare original acceptance criteria with current findings.
+
+# Rules
+
+- Read-only investigation.
+- Do not create, update or transition Jira tickets.
+- Distinguish ticket creation date from implementation date.
+- Do not assume a closed ticket proves implementation.
+- Cite Jira IDs and available supporting evidence.
+
+# Output
+
+1. Relevant Tickets
+2. Requirement History
+3. Decision Timeline
+4. Changes in Scope
+5. Contradictions or Gaps
+6. Open Questions</code></pre>
+<p>这里我暂时没有写 <code>tools</code> 配置，因为不知道你们公司的 Jira
+MCP 或 Extension 的具体工具名称。</p>
+<p>真正部署时，应该在 Agent 中只允许使用批准的 Jira 查询工具，排除修改
+Ticket 的工具。仅靠 Prompt 说“不要修改”不是严格的权限隔离。</p>
+<h3 id="independent-reviewer">6.3 Independent Reviewer</h3>
+<p>创建 <code>.github/agents/reviewer.agent.md</code>。</p>
+<pre class="markdown"><code>---
+name: Independent Reviewer
+description: Independently review technical investigations and code changes.
+tools: [&#39;read&#39;, &#39;search&#39;]
+---
+
+# Role
+
+You are an independent senior reviewer of electronic
+trading systems.
+
+# Review Objectives
+
+- Detect incorrect assumptions.
+- Detect unsupported conclusions.
+- Identify missing business scenarios.
+- Check consistency between requirements and implementation.
+- Identify regression risks and missing tests.
+
+# Rules
+
+- Do not assume that the author&#39;s conclusions are correct.
+- Independently inspect supporting evidence.
+- Do not modify implementation.
+- Do not claim to have executed tests.
+- Distinguish verified findings from potential risks.
+
+# Finding Format
+
+- Severity: Critical / High / Medium / Low
+- Finding
+- Supporting Evidence
+- Business Impact
+- Recommended Action
+
+# Final Assessment
+
+- Approved
+- Approved with Conditions
+- Rejected
+- Insufficient Evidence</code></pre>
+<p>使用的时候，给 Reviewer 新建一个 Chat Session，不要直接把之前调查
+Agent 的全部聊天记录传给它。</p>
+<hr />
+<h2 id="step-5使用-prompt-files-标准化调查工作">7. Step 5：使用 Prompt
+Files 标准化调查工作</h2>
+<p>你现在每天需要做很多不同的技术调查，其实完全可以把调查方式统一下来，以后不用每次重新写一套
+Prompt。</p>
+<p>例如创建：</p>
+<p><code>.github/prompts/investigate.prompt.md</code></p>
+<pre class="markdown"><code>---
+description: Conduct an evidence-based technical investigation.
+---
+
+# Technical Investigation
+
+Investigate the problem described by the user.
+
+## Phase 1: Planning
+
+- Clarify the investigation objective.
+- Define the scope and boundaries.
+- Identify required evidence sources.
+- Split the problem into independent investigation areas.
+
+## Phase 2: Investigation
+
+Investigate:
+
+1. Current source code.
+2. Jira requirements and change history.
+3. Confluence and Wiki documentation.
+4. Existing test coverage.
+5. Relevant Git history.
+
+## Phase 3: Comparison
+
+Compare:
+
+- Current behavior
+- Intended behavior
+- Historical design decisions
+- Existing test coverage
+
+Identify inconsistencies and missing evidence.
+
+## Phase 4: Report
+
+Produce a Markdown report containing:
+
+1. Executive Summary
+2. Current Behavior
+3. Intended Behavior
+4. Historical Background
+5. Evidence Matrix
+6. Discrepancies
+7. Business Risks
+8. Open Questions
+9. Recommendations
+
+Do not modify production code.
+Do not modify Jira or Confluence records.
+
+Every major conclusion must be traceable to evidence.</code></pre>
+<p>在支持 Prompt Files 的版本中，可以在 Copilot Chat 输入
+<code>/investigate</code> 调用这个工作流程。<a
+href="https://code.visualstudio.com/docs/agent-customization/prompt-files">Prompt
+Files</a></p>
+<p>以后你就可以直接输入：</p>
+<pre class="text"><code>/investigate
+
+Investigate how an order amendment affects MaxVol,
+Reset / No-Reset and Rescheduling in VWAP.</code></pre>
+<p>而不用每次重复说明要查 Jira、Wiki、Codebase、Git History 等。</p>
+<hr />
+<h2 id="step-6真正实现-multi-agent">8. Step 6：真正实现 Multi-Agent</h2>
+<p>这里有两种方式。</p>
+<h3 id="方案-a手动-multi-agent">方案 A：手动 Multi-Agent</h3>
+<p><strong>这是我建议你现在首先采用的方案。</strong></p>
+<p>即使公司使用比较旧的 VS Code 和 Copilot，也可以实现。</p>
+<div class="diagram roles">
+<div>
+<small>Session 1</small><b>Code Investigator</b>
+<p>
+调查代码，输出 CODE_REPORT.md
+</p>
+</div>
+<div>
+<small>Session 2</small><b>Jira Investigator</b>
+<p>
+调查 Jira，输出 JIRA_REPORT.md
+</p>
+</div>
+<div>
+<small>Session 3</small><b>Wiki Investigator</b>
+<p>
+调查 Wiki，输出 WIKI_REPORT.md
+</p>
+</div>
+<div>
+<small>Session 4</small><b>Lead Agent</b>
+<p>
+读取三个报告，整合 FINAL_REPORT.md
+</p>
+</div>
+<div>
+<small>Session 5</small><b>Independent Reviewer</b>
+<p>
+使用新的 Context，独立审查报告
+</p>
+</div>
+</div>
+<p>你实际上是 Human Lead，手动控制每一个 Agent 的任务分配。</p>
+<p>对于只读 Agent，先让它在 Chat
+中输出调查结果，再由你或者有指定写入权限的 Lead 保存到对应 Markdown
+文件，避免让 Investigator 获得不必要的源码写入权限。</p>
+<h3 id="优点">优点</h3>
+<ul>
+<li>不需要额外框架。</li>
+<li>不需要 API Key。</li>
+<li>对公司环境要求相对较低。</li>
+<li>可以使用公司已经批准的 Copilot。</li>
+<li>每一个调查过程都可以由你监督。</li>
+<li>Reviewer 可以拥有独立 Context。</li>
+</ul>
+<h3 id="缺点">缺点</h3>
+<ul>
+<li>需要手动打开不同 Session。</li>
+<li>任务交接还没有完全自动化。</li>
+<li>你需要负责结果整合或者委派整合工作。</li>
+</ul>
+<h3 id="方案-b自动-subagent">方案 B：自动 Subagent</h3>
+<p>如果你们的 Copilot 版本已经支持 Subagent，那么连手动打开多个 Chat
+都可能不需要。</p>
+<p>VS Code 官方文档确认，可以直接通过 Prompt 要求 Copilot 委派任务给
+Subagent，并让 Subagent 将结果返回给主 Agent。<a
+href="https://code.visualstudio.com/docs/agents/run/subagents">Subagents</a></p>
+<p>你可以用下面的 Prompt 测试。</p>
+<p><strong>Subagent 能力测试 Prompt</strong></p>
+<pre class="text"><code>Act as the investigation lead.
+
+If subagent delegation is available, delegate
+these independent read-only tasks to separate
+subagents:
+
+1. Investigate the implementation of MaxVol.
+2. Investigate the reset/no-reset behavior.
+3. Investigate interactions between MaxVol
+   and rescheduling.
+
+Give each subagent a clear scope, expected
+output, allowed tools, boundaries and
+completion conditions.
+
+Do not allow any subagent to modify
+source code.
+
+Collect their findings, identify contradictions
+and produce a consolidated evidence-based report.
+
+If subagent delegation is unavailable,
+explicitly state this and perform the
+investigation sequentially.
+
+Do not pretend that separate agents were
+launched.</code></pre>
+<p>然后观察 Copilot 运行过程，确认是否真的出现了 Subagent
+工具调用，而不是一个 Agent 在文字上模拟多个角色。</p>
+<hr />
+<h2 id="step-7建立持久化-shared-state">9. Step 7：建立持久化 Shared
+State</h2>
+<p>这一点对你尤其重要，因为你现在经常会遇到：</p>
+<ul>
+<li>Coding Agent 调查了很长时间。</li>
+<li>Context 越来越大。</li>
+<li>后面又开始新的 Session。</li>
+<li>之前调查的结果丢失。</li>
+<li>不得不重复查询 Jira 和 Wiki。</li>
+</ul>
+<p>我建议每个长期技术项目都维护三个文件。</p>
+<h3 id="plan.md">PLAN.md</h3>
+<pre class="markdown"><code># VWAP Reset / No-Reset Investigation
+
+## Objective
+
+Redesign reset and reschedule behavior.
+
+## Investigation Scope
+
+- Current reset logic
+- LimitAway
+- MaxVol
+- Posting
+- Sharpening
+- Order amendment
+
+## Deliverables
+
+- Current implementation report
+- Design alternatives
+- Proposed specification
+- Regression test scenarios</code></pre>
+<h3 id="decisions.md">DECISIONS.md</h3>
+<pre class="markdown"><code># Decision Log
+
+## D-001
+
+Date: YYYY-MM-DD
+
+Topic:
+MaxVol amendment handling
+
+Status:
+Proposed / Approved / Rejected
+
+Decision:
+[Decision description]
+
+Reason:
+[Supporting business rationale]
+
+Evidence:
+[Jira / Wiki / Code reference]
+
+Owner:
+[Decision owner]
+
+Open Questions:
+[Remaining uncertainties]</code></pre>
+<h3 id="progress.md">PROGRESS.md</h3>
+<pre class="markdown"><code># Investigation Progress
+
+## Completed
+
+- Current MaxVol implementation investigation
+
+## In Progress
+
+- Reset and reschedule interaction
+
+## Blocked
+
+- Missing historical Jira requirement
+
+## Next Steps
+
+- Review LimitAway scenarios
+- Compare Wiki and current implementation
+- Confirm unresolved issues with Don</code></pre>
+<p>这样你每次新开一个 Copilot Session，只需要告诉它：</p>
+<pre class="text"><code>Read PLAN.md, DECISIONS.md and PROGRESS.md.
+
+Continue the investigation from the current state.
+
+Do not repeat completed investigations unless
+additional evidence is necessary.</code></pre>
+<p>就可以把之前的工作状态传递给新的 Agent。</p>
+<hr />
+<h2 id="关于-jira-和-confluence-的连接">10. 关于 Jira 和 Confluence
+的连接</h2>
+<p>你之前提到公司的 Coding Agent 已经可以 Access Jira 和 Wiki。</p>
+<p>如果目前 Copilot
+已经能够查询这些系统，就先沿用现有连接，不需要重新安装 MCP。</p>
+<p>如果尚未连接，可以研究公司是否批准了相应的 MCP Server 或 VS Code
+Extension。</p>
+<div class="diagram">
+<div class="node blue">
+VS Code + GitHub Copilot
+</div>
+<div class="arrow">
+↕
+</div>
+<div class="node">
+Approved MCP / Extensions
+</div>
+<div class="arrow">
+↕
+</div>
+<div class="cols">
+<div class="node">
+Jira
+</div>
+<div class="node">
+Confluence
+</div>
+<div class="node">
+Git Repository
+</div>
+</div>
+</div>
+<p>不过你在金融机构工作，我会特别强调：</p>
+<ul>
+<li>使用公司批准的模型与工具。</li>
+<li>不自行连接未经审核的外部 MCP Server。</li>
+<li>Jira、Confluence 优先使用只读权限。</li>
+<li>不在配置文件中直接保存 API Token。</li>
+<li>不因为本地运行 VS Code，就认为 Copilot
+的模型推理也是完全本地运行。</li>
+<li>不启用绕过组织审批的自动执行权限。</li>
+</ul>
+<hr />
+<h2 id="最终如何扩展到完整开发流程">11. 最终如何扩展到完整开发流程</h2>
+<p>当上面的 Investigation Harness 运转稳定以后，再加入 Builder、Reviewer
+和 Verifier。</p>
+<div class="diagram">
+<div class="node">
+Requirement<small>Jira / Business Requirement</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Investigation<small>Code + Wiki + Jira + Test</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Design<small>Specification + Decision Log</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node gate">
+Human Approval<small>业务负责人批准设计</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Builder<small>限定范围修改代码</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Independent Review<small>检查 Diff 与 Specification</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Verification<small>Unit Test / Regression / Simulation</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node gate">
+Human Sign-off<small>最终人工审批</small>
+</div>
+</div>
+<p>尤其在你们的电子交易系统中，我不建议让 Agent
+从业务需求直接自动执行到最终代码合并。Investigation、Specification 和
+Implementation 是应该明确分离的三个阶段。</p>
+<h2 id="我建议你的实施顺序">12. 我建议你的实施顺序</h2>
+<div class="diagram tiers">
+<p class="caption">
+第一阶段
+</p>
+<h3>
+Single Agent Harness
+</h3>
+<ul>
+<li>
+建立 copilot-instructions.md
+</li>
+<li>
+建立标准 Investigation Prompt
+</li>
+<li>
+建立 PLAN / DECISIONS / PROGRESS
+</li>
+</ul>
+<hr>
+<p class="caption">
+第二阶段
+</p>
+<h3>
+Manual Multi-Agent
+</h3>
+<ul>
+<li>
+Code / Jira / Wiki 独立调查
+</li>
+<li>
+不同 Chat Session
+</li>
+<li>
+独立 Reviewer
+</li>
+</ul>
+<hr>
+<p class="caption">
+第三阶段
+</p>
+<h3>
+Automated Multi-Agent
+</h3>
+<ul>
+<li>
+Custom Agents
+</li>
+<li>
+Subagent 自动委派
+</li>
+<li>
+自动报告整合
+</li>
+</ul>
+<hr>
+<p class="caption">
+第四阶段
+</p>
+<h3>
+Full Engineering Harness
+</h3>
+<ul>
+<li>
+Builder / Verifier
+</li>
+<li>
+自动化测试及回归验证
+</li>
+<li>
+CI Gates 和持续 Harness 改进
+</li>
+</ul>
+</div>
+<p>我认为你现在最适合先做完第一、第二阶段。</p>
+<p><strong>你目前最大的生产力提升空间，很可能不是让 Copilot
+自动写更多代码，而是让它系统化地调查已有代码、历史需求、复杂业务逻辑及设计文档，从而提高你做技术决策和
+Specification 设计的效率。</strong></p>
+<hr />
+<h2 id="官方参考资料">13. 官方参考资料</h2>
+<ul>
+<li><a
+href="https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference">VS
+Code — Custom Instructions</a></li>
+<li><a
+href="https://code.visualstudio.com/docs/agent-customization/custom-agents">VS
+Code — Custom Agents</a></li>
+<li><a
+href="https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference">VS
+Code — Custom Agent File Reference</a></li>
+<li><a
+href="https://code.visualstudio.com/docs/agent-customization/prompt-files">VS
+Code — Prompt Files</a></li>
+<li><a href="https://code.visualstudio.com/docs/agents/run/subagents">VS
+Code — Subagents</a></li>
+<li><a
+href="https://code.visualstudio.com/docs/enterprise/manage-ai-settings">VS
+Code — Enterprise AI Settings</a></li>
+</ul>
+<p>接下来，你可以把公司电脑上的 <strong>VS Code 版本、GitHub Copilot
+插件版本，以及 Copilot Chat 输入框附近的截图</strong>
+发给我。这样我就可以根据你实际能使用的功能，帮你设计一套可以直接在公司环境中部署的
+<strong>Electronic Trading Copilot Harness Starter
+Kit</strong>，包括完整的 Agent 配置文件、Prompt
+模板和技术调查工作流程。</p>
+<p>目前上面的设计是基于官方支持的功能制定的，还没有在你的公司环境中实际测试。</p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const group=document.createElement('div');group.className='code-group';pre.before(group);const header=document.createElement('div');header.className='code-header';const button=document.createElement('button');button.textContent='复制';header.append(button);group.append(header,pre);button.addEventListener('click',async()=>{const code=pre.querySelector('code')?.textContent??pre.textContent;try{await navigator.clipboard.writeText(code);button.textContent='已复制';}catch(e){const t=document.createElement('textarea');t.value=code;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();button.textContent=ok?'已复制':'请手动选中复制';}});});</script></body></html>
