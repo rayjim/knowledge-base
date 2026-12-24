@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Harness Engineering: How to Build AI Agent Teams That Actually Work</title><style>
+:root{color-scheme:light;--ink:#202c3b;--muted:#657489;--line:#dce4ec;--accent:#1f6d5b;--bg:#f4f7f9;--panel:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 system-ui,-apple-system,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:24px auto;padding:42px 52px;background:var(--panel);border:1px solid var(--line);border-radius:16px}h1,h2,h3{line-height:1.4;overflow-wrap:anywhere}h1{font-size:clamp(27px,5vw,40px);margin:0 0 20px;letter-spacing:-.025em;color:#17273b}h2{font-size:clamp(21px,3.5vw,29px);margin:40px 0 18px;padding-bottom:9px;border-bottom:2px solid #d5e5e0;color:#194f45;scroll-margin-top:16px}h3{font-size:20px;margin:28px 0 12px;color:#293d56}p{margin:12px 0}a{color:#176d9a;text-underline-offset:3px}strong{color:#172e3f}li{margin:4px 0}ul,ol{padding-left:1.65rem}hr{border:0;border-top:1px solid var(--line);margin:26px 0}blockquote{margin:18px 0;padding:10px 18px;background:#f0f7f4;border-left:4px solid var(--accent)}table{width:100%;border-collapse:collapse;table-layout:auto;margin:18px 0;line-height:1.65;font-size:15px;overflow-wrap:anywhere}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#e9f1f1;color:#164b43}tbody tr:nth-child(even){background:#f7f9fa}nav{background:#f3f7fa;border:1px solid var(--line);border-radius:12px;padding:14px 20px}nav summary{font-weight:700;cursor:pointer;color:#194f45}nav ol{list-style:none;padding:0;margin:8px 0;columns:2;column-gap:30px}nav li{break-inside:avoid;margin:7px 0}nav a{text-decoration:none}nav a:hover{text-decoration:underline}.diagram,.snippet{border:1px solid var(--line);background:#fbfcfd;border-radius:12px;padding:20px;margin:20px 0;overflow-wrap:anywhere}.diagram h3:first-child,.barlabel h3{margin:0 0 10px}.node{border:1px solid #cbd8e2;background:white;border-radius:9px;padding:10px;text-align:center;font-weight:650;min-width:0}.node .node{margin-top:6px;font-size:13px;padding:6px}.green{background:#e0f1e7;border-color:#b6d6c4}.blue{background:#e1ebf9;border-color:#c1d5ed}.red{background:#f8e4e4;border-color:#e1b9b9}.bad,.good{padding:14px;border-radius:10px}.bad{background:#fdf1f1;margin-bottom:14px}.good{background:#eef8f2}.arrow{text-align:center;color:#688578;font-size:21px;line-height:1.5}.cols{display:flex;gap:8px;align-items:stretch}.cols>*{flex:1;min-width:0}.caption,small{color:var(--muted);font-size:13px;font-weight:400}small{display:block;line-height:1.5;margin-top:4px}.center{text-align:center}.left{text-align:left}.files{padding-left:20px;border-left:2px solid var(--line)}.files p{margin:10px 0}.track{background:#e3e9ee;border-radius:20px;overflow:hidden;height:9px;margin:4px 0 14px}.bar{height:100%;background:#398e77;border-radius:20px}.gray{background:#929ba8}.indigo{background:#7294be}.gold{background:#c58d45}.barlabel{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:8px 0}.metric{font-size:32px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}.snippet pre{white-space:pre-wrap;word-break:break-word;padding:16px;border-radius:8px;background:#132539;color:#eaf2fa;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;margin:12px 0 0}.roles>div{padding:10px 0;border-bottom:1px solid var(--line)}.roles>div:last-child{border-bottom:0}.roles small{display:inline;margin-left:10px}.roles p{margin:3px 0}.tiers h3{margin-top:16px}.splitbar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:12px 0}.splitbar>div:first-child{background:#7294be;flex:100}.splitbar>div:last-child{background:#c58d45;flex:20}button,input{font:inherit}button{background:white;border:1px solid #bbcbd4;border-radius:8px;color:#194f45;padding:6px 12px;cursor:pointer;font-size:14px}button:hover{background:#e7f1ec}input[type=number]{display:block;margin:5px 0 12px;width:100%;border:1px solid #bdccd5;border-radius:8px;padding:8px;color:var(--ink);background:white}input[type=range]{width:100%;accent-color:var(--accent)}.check{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer}.check input{accent-color:var(--accent);width:19px;height:19px;flex:none;margin:5px 0}.check:has(input:checked){color:#63776e}.check:last-of-type{border-bottom:0}@media(max-width:650px){main{margin:0;padding:22px 16px;border:0;border-radius:0}body{font-size:15px}h2{margin-top:32px}table{font-size:13px}th,td{padding:8px 6px}.diagram,.snippet{padding:12px}.node{font-size:13px;padding:8px 5px}.node .node{font-size:11px}nav ol{columns:1}.bad,.good{padding:8px}.cols{gap:5px}.caption,small{font-size:12px}}@media print{body,main{background:white;margin:0;padding:0;border:none;max-width:none}nav{display:none}h2,h3{break-after:avoid}.diagram,.snippet,table,tr{break-inside:avoid}button{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><main><h1
+id="harness-engineering-how-to-build-ai-agent-teams-that-actually-work">Harness
+Engineering: How to Build AI Agent Teams That Actually Work</h1>
+<p><strong>如何构建真正有效的 AI Agent 团队</strong></p>
+<ul>
+<li>作者：Pontiuz（<a href="https://x.com/0xPontiuz"><span
+class="citation" data-cites="0xPontiuz">@0xPontiuz</span></a>）</li>
+<li>发布日期：2026 年 12 月 5 日</li>
+<li><a
+href="https://x.com/0xPontiuz/status/2129232013731176610">原文链接</a></li>
+<li>核心主题：Harness Engineering、Multi-Agent Architecture、Agent
+Orchestration、Context Engineering、自动化验证。</li>
+</ul>
+<p>这篇文章和你之前看的 Claude Code Best Practices、12-Factor
+Agents、Opus 5.6 Agent Engineering
+有很强的关联性。不过，它更侧重于<strong>多个 Agent
+之间如何分工、协作、管理权限，以及如何保证最终交付质量</strong>。</p>
+<p>以下是基于你提供的原文进行的详细总结，以及我结合你目前公司开发环境给出的实践建议。</p>
+<hr />
+<nav aria-label="目录"><details open><summary>目录</summary><ol><li><a href="#核心结论agent-的数量不是生产力">1. 核心结论：Agent
+的数量不是生产力</a></li><li><a href="#什么是-team-harness">2. 什么是 Team Harness？</a></li><li><a href="#同一个任务两种完全不同的-agent-团队">3.
+同一个任务，两种完全不同的 Agent 团队</a></li><li><a href="#行业实践与经验">4. 行业实践与经验</a></li><li><a href="#multi-agent-系统的七大失败模式">5. Multi-Agent
+系统的七大失败模式</a></li><li><a href="#推荐的五种-agent-角色">6. 推荐的五种 Agent 角色</a></li><li><a href="#如何分阶段建立-multi-agent-系统">7. 如何分阶段建立 Multi-Agent
+系统</a></li><li><a href="#结合你的工作如何应用到金融电子交易开发">8.
+结合你的工作：如何应用到金融电子交易开发</a></li><li><a href="#我的批判性评价">9. 我的批判性评价</a></li><li><a href="#agent-team-实施检查表">10. Agent Team 实施检查表</a></li><li><a href="#最终总结">11. 最终总结</a></li></ol></details></nav><h2 id="核心结论agent-的数量不是生产力">1. 核心结论：Agent
+的数量不是生产力</h2>
+<p>作者认为，很多 Multi-Agent System
+的失败并不是因为模型不够聪明，而是因为缺乏合理的
+Harness（运行与治理机制）。</p>
+<p>当一个 Agent 表现不佳时，人们通常会：</p>
+<table>
+<thead>
+<tr class="header">
+<th>遇到的问题</th>
+<th>常见解决方法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Agent 工作太慢</td>
+<td>增加并行 Agent</td>
+</tr>
+<tr class="even">
+<td>Agent 经常犯错</td>
+<td>增加 Reviewer Agent</td>
+</tr>
+<tr class="odd">
+<td>任务太复杂</td>
+<td>增加 Manager Agent</td>
+</tr>
+<tr class="even">
+<td>输出质量不好</td>
+<td>更换更强的模型</td>
+</tr>
+<tr class="odd">
+<td>Agent 之间发生冲突</td>
+<td>更换 Multi-Agent Framework</td>
+</tr>
+</tbody>
+</table>
+<p>但是，如果没有改善底层的协作机制，增加 Agent 只会放大原有问题。</p>
+<p><strong>Agents multiply the harness you already have.</strong></p>
+<p>Agent 放大的是现有系统的能力，也包括现有系统的缺陷。</p>
+<h2 id="什么是-team-harness">2. 什么是 Team Harness？</h2>
+<p>单个 Agent 和 Agent
+团队最大的区别，是团队需要额外的一层协作治理机制。</p>
+<div class="diagram">
+<h3>
+Single Agent
+</h3>
+<div class="node green">
+LLM / Model
+</div>
+<div class="arrow">
+↕
+</div>
+<div class="node">
+Individual Harness<small>Tools · Rules · Context · Memory · Checks ·
+Exit</small>
+</div>
+<h3>
+Multi-Agent Team
+</h3>
+<div class="node blue">
+Team Harness<small>角色 · 权限 · 任务合同 · 共享状态 · 验证 ·
+预算</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="cols">
+<div class="node">
+Agent A
+<div class="node green">
+Model
+</div>
+<div class="node">
+Individual Harness
+</div>
+</div>
+<div class="node">
+Agent B
+<div class="node green">
+Model
+</div>
+<div class="node">
+Individual Harness
+</div>
+</div>
+<div class="node">
+Agent C
+<div class="node green">
+Model
+</div>
+<div class="node">
+Individual Harness
+</div>
+</div>
+</div>
+<p class="caption">
+每一个 Agent 都需要自己的 Harness，而整个团队还需要一层独立的 Team
+Harness。
+</p>
+</div>
+<p>Team Harness 主要负责：</p>
+<ul>
+<li>Role Definition：角色定义。</li>
+<li>Write Permissions：写入权限。</li>
+<li>Shared State：共享状态。</li>
+<li>Delegation：任务委派。</li>
+<li>Handoff：任务交接。</li>
+<li>Review：独立审查。</li>
+<li>Verification：客观验证。</li>
+<li>Budget：资源与成本管理。</li>
+<li>Exit Conditions：停止条件。</li>
+</ul>
+<p>作者认为，大多数 Multi-Agent System 并不是在 Agent 内部失败，而是在
+<strong>Agent 与 Agent 之间</strong>失败。</p>
+<hr />
+<h2 id="同一个任务两种完全不同的-agent-团队">3.
+同一个任务，两种完全不同的 Agent 团队</h2>
+<p>假设任务是：</p>
+<blockquote>
+<p>给 API 增加 Rate Limiting
+功能，同时更新文档、编写测试并提交代码。</p>
+</blockquote>
+<div class="diagram">
+<div class="bad">
+<h3>
+Team A：无协作机制 — 失败
+</h3>
+<div class="cols five">
+<div class="node">
+A1
+</div>
+<div class="node">
+A2
+</div>
+<div class="node">
+A3
+</div>
+<div class="node">
+A4
+</div>
+<div class="node">
+A5
+</div>
+</div>
+<div class="arrow">
+↓　↓　↓　↓　↓
+</div>
+<div class="node red">
+同一个 Repository<small>所有 Agent 均有写入权限</small>
+</div>
+<p>
+代码相互覆盖、配置冲突、文档与实现不一致。
+</p>
+</div>
+<div class="good">
+<h3>
+Team B：有 Team Harness — 成功
+</h3>
+<div class="node">
+Lead Agent<small>PLAN.md / Contract</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="cols">
+<div class="node">
+Reader A<small>调查现有代码</small>
+</div>
+<div class="node">
+Reader B<small>调查文档</small>
+</div>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node green">
+Builder Agent<small>唯一代码写入者</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="cols">
+<div class="node">
+Reviewer<small>独立代码审查</small>
+</div>
+<div class="node">
+Verifier<small>运行测试</small>
+</div>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node green">
+✓ Verified Pull Request
+</div>
+</div>
+</div>
+<p>两组团队使用的模型完全相同。</p>
+<p>改变结果的不是模型能力，而是：</p>
+<ul>
+<li>谁负责思考。</li>
+<li>谁负责执行。</li>
+<li>谁可以修改文件。</li>
+<li>谁负责检查结果。</li>
+<li>满足什么条件才可以宣布完成。</li>
+</ul>
+<hr />
+<h2 id="行业实践与经验">4. 行业实践与经验</h2>
+<p>文章引用了多家 AI 公司及开发者的经验。</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>来源</th>
+<th>主要观点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Anthropic</td>
+<td>并行 Research Agent
+可以显著提升研究质量，但成本较高，任务委派非常重要</td>
+</tr>
+<tr class="even">
+<td>Cognition</td>
+<td>并行增加智能分析能力，但尽量保持写入操作的串行性</td>
+</tr>
+<tr class="odd">
+<td>OpenAI Codex</td>
+<td>工程师的职责逐渐转向设计 Agent 的工作环境与约束</td>
+</tr>
+<tr class="even">
+<td>Andrew Ng</td>
+<td>Multi-Agent 是重要的设计模式，但质量不如 Reflection 和 Tool Use
+容易预测</td>
+</tr>
+<tr class="odd">
+<td>Andrej Karpathy</td>
+<td>工程师需要掌握 Agent、Context、Memory、Permissions、Tools、Hooks
+等新的编程抽象层</td>
+</tr>
+<tr class="even">
+<td>Mitchell Hashimoto</td>
+<td>每次 Agent 犯错，都应改进其运行环境，防止同类问题再次出现</td>
+</tr>
+<tr class="odd">
+<td>Boris Cherny</td>
+<td>给 Agent 提供验证自身工作的方法，比单纯增加 Agent 数量更重要</td>
+</tr>
+</tbody>
+</table>
+<h3 id="anthropic-的性能与成本数据">Anthropic 的性能与成本数据</h3>
+<p>根据文章引用的 Anthropic 内部 Research Evaluation：</p>
+<div class="diagram">
+<p class="caption">
+特定内部研究任务的相对表现
+</p>
+<div class="barlabel">
+Single Agent <b>100</b>
+</div>
+<div class="track">
+<div class="bar gray" style="width:52.58%">
+
+</div>
+</div>
+<div class="barlabel">
+Multi-Agent <b>190.2</b>
+</div>
+<div class="track">
+<div class="bar" style="width:100%">
+
+</div>
+</div>
+<div class="metric">
++90.2%
+</div>
+<hr>
+<p class="caption">
+Token 消耗，以普通 Chat 为 1x
+</p>
+<div class="barlabel">
+普通 Chat <b>1x</b>
+</div>
+<div class="track">
+<div class="bar gray" style="width:6.67%">
+
+</div>
+</div>
+<div class="barlabel">
+Single Agent <b>4x</b>
+</div>
+<div class="track">
+<div class="bar indigo" style="width:26.67%">
+
+</div>
+</div>
+<div class="barlabel">
+Multi-Agent <b>15x</b>
+</div>
+<div class="track">
+<div class="bar gold" style="width:100%">
+
+</div>
+</div>
+</div>
+<p>需要注意，这是文章引用的特定研究任务结果，并不意味着 Multi-Agent 在
+Coding 或其他任务中普遍能够提升
+90.2%。这些数字也未在本次总结中独立核实。</p>
+<hr />
+<h2 id="multi-agent-系统的七大失败模式">5. Multi-Agent
+系统的七大失败模式</h2>
+<p>这是整篇文章最有实践价值的部分。</p>
+<h3 id="agent-相互覆盖代码定义写入权限">5.1 Agent
+相互覆盖代码：定义写入权限</h3>
+<p><strong>One Writer per Area</strong></p>
+<p>多个 Agent
+可以同时读取代码，但是不应该在缺乏隔离与协调机制的情况下，同时修改同一个区域。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Read</th>
+<th>Write</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lead</td>
+<td>全部</td>
+<td>PLAN.md、合并管理</td>
+</tr>
+<tr class="even">
+<td>Reader 1</td>
+<td>全部</td>
+<td>无代码写入权限</td>
+</tr>
+<tr class="odd">
+<td>Reader 2</td>
+<td>全部</td>
+<td>无代码写入权限</td>
+</tr>
+<tr class="even">
+<td>Builder</td>
+<td>全部</td>
+<td>指定代码区域、独立分支</td>
+</tr>
+<tr class="odd">
+<td>Reviewer</td>
+<td>Diff、相关代码</td>
+<td>Review Comments</td>
+</tr>
+<tr class="even">
+<td>Verifier</td>
+<td>代码、测试</td>
+<td>验证报告</td>
+</tr>
+</tbody>
+</table>
+<p>典型问题是，一个 Agent 修改了某个函数，而另一个 Agent
+在不知道前者设计决策的情况下，又修改了该函数的调用逻辑。</p>
+<p>即使 Git 没有发生 Merge Conflict，也可能发生逻辑冲突。</p>
+<p>核心原则：</p>
+<p><strong>Parallel Intelligence, Serialized Actions.</strong></p>
+<p>尽量并行化思考、调查和分析，而将相互依赖的实际修改操作串行化。</p>
+<h3 id="subagent-执行了错误的任务delegation-contract">5.2 Subagent
+执行了错误的任务：Delegation Contract</h3>
+<p>只告诉 Subagent：</p>
+<blockquote>
+<p>Investigate the MaxVol logic.</p>
+</blockquote>
+<p>是不够的。</p>
+<p>一个有效的委派任务应该包含五个要素。</p>
+<table>
+<thead>
+<tr class="header">
+<th>要素</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TASK</td>
+<td>具体要完成什么任务</td>
+</tr>
+<tr class="even">
+<td>OUTPUT</td>
+<td>输出格式和必须提供的信息</td>
+</tr>
+<tr class="odd">
+<td>TOOLS</td>
+<td>允许使用哪些工具和数据源</td>
+</tr>
+<tr class="even">
+<td>BOUNDARY</td>
+<td>不允许做什么，调查范围在哪里</td>
+</tr>
+<tr class="odd">
+<td>DONE WHEN</td>
+<td>满足什么条件才算完成</td>
+</tr>
+</tbody>
+</table>
+<p>例如，你现在有 Coding Agent 可以访问 Jira、Confluence 和
+Codebase，就可以这样设计一个 Subagent 的任务：</p>
+<div class="snippet">
+<div class="barlabel">
+<b>Delegation Contract
+Example</b><button id="copy" onclick="copyContract()">复制</button>
+</div>
+<pre id="contract">TASK:
+Investigate the current VWAP MaxVol handling
+during order amendments.
+
+OUTPUT:
+- Current behavior
+- Relevant code paths and functions
+- Jira and Confluence references
+- Existing test coverage
+- Documentation/code discrepancies
+- Unresolved questions
+
+TOOLS:
+Read-only access to Jira, Confluence,
+Git history and codebase.
+
+BOUNDARY:
+Do not modify source code, Jira tickets
+or documentation.
+Do not investigate unrelated posting logic
+unless directly relevant.
+
+DONE WHEN:
+Every conclusion has a traceable source,
+code reference or explicit uncertainty label.</pre>
+</div>
+<p>任务说明的质量，与 Subagent 本身的模型能力同样重要。</p>
+<h3 id="各部分无法组合shared-state">5.3 各部分无法组合：Shared
+State</h3>
+<p>Agent 之间不能仅依赖聊天记录传递信息。</p>
+<p>应该在 Repository 中维护统一、持久化的状态。</p>
+<div class="diagram">
+<h3>
+Repository
+</h3>
+<div class="files">
+<p>
+<b>PLAN.md</b><small>任务目标、设计合同、职责分配</small>
+</p>
+<p>
+<b>DECISIONS.md</b><small>已经做出的决定、原因和依据</small>
+</p>
+<p>
+<b>PROGRESS.md</b><small>已完成、进行中、受阻的任务</small>
+</p>
+<p>
+<b>AGENTS.md</b><small>Agent 工作规范与权限约束</small>
+</p>
+<p>
+<b>REVIEW.md</b><small>审查结果、风险与待修复问题</small>
+</p>
+</div>
+</div>
+<p>这种方式可以解决：</p>
+<ul>
+<li>Agent Context Window 不一致。</li>
+<li>长时间任务中 Context Compaction 造成的信息丢失。</li>
+<li>不同 Agent 对同一个设计决策的理解不一致。</li>
+<li>New Session 无法继承之前的调查结果。</li>
+<li>Lead Agent 不知道 Subagent 的最新进展。</li>
+</ul>
+<p>这实际上是 Context Engineering 在团队层面的应用。</p>
+<p>更准确地说，文件并不会天然保证信息一致，还需要明确文件的
+Owner、更新机制和冲突处理规则。</p>
+<h3 id="reviewer-总是批准clean-context-review">5.4 Reviewer
+总是批准：Clean-Context Review</h3>
+<p>作者认为，Reviewer 不应该看到 Builder 的完整对话历史。</p>
+<p>因为如果 Reviewer 继承了 Builder
+的所有思考过程，也可能继承同样的错误假设。</p>
+<div class="diagram">
+<h3>
+独立审查机制
+</h3>
+<div class="cols">
+<div class="node left">
+<b>Builder Context</b>
+<hr>
+任务合同<br>设计过程<br>历史对话<br>实现过程<br>错误尝试
+</div>
+<div class="node left green">
+<b>Reviewer Context</b>
+<hr>
+✓ 任务合同<br>✓ Code Diff<br>✓ Test Results<br>✕ Builder 对话<br>✕
+Builder 推理历史
+</div>
+</div>
+<p class="caption">
+Reviewer 根据需求与客观证据独立判断，而不是顺着 Builder 的思路进行确认。
+</p>
+</div>
+<p>这一点和 Andrew Ng 的 Reflection Pattern 非常接近。</p>
+<p>但我认为，在复杂的软件系统中，还应该允许 Reviewer
+独立读取相关代码、业务规范和架构约束。只提供 Diff
+有时无法发现系统范围内的问题。</p>
+<p>尤其是你们的 Trading Algo，一个局部修改可能影响
+VWAP、MaxVol、Posting、Reschedule 等多个模块。</p>
+<h3 id="agent-宣称完成但实际上不能运行">5.5 Agent
+宣称完成，但实际上不能运行</h3>
+<p><strong>Done Means Evidence.</strong></p>
+<p>Agent 的文字描述不能作为任务完成的唯一依据。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Agent 的声明</th>
+<th>必须提供的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tests passed</td>
+<td>实际 Test Execution Log</td>
+</tr>
+<tr class="even">
+<td>Bug fixed</td>
+<td>原来失败的测试，现在成功</td>
+</tr>
+<tr class="odd">
+<td>Documentation updated</td>
+<td>对应文档的 Diff</td>
+</tr>
+<tr class="even">
+<td>UI works</td>
+<td>实际浏览器运行或截图</td>
+</tr>
+<tr class="odd">
+<td>Performance improved</td>
+<td>可重复的 Benchmark</td>
+</tr>
+<tr class="even">
+<td>Specification implemented</td>
+<td>Requirement-to-Test Mapping</td>
+</tr>
+<tr class="odd">
+<td>No regression</td>
+<td>回归测试结果</td>
+</tr>
+</tbody>
+</table>
+<p>Reviewer 和 Verifier 的职责也应该区分。</p>
+<ul>
+<li><strong>Reviewer：</strong> 判断实现是否合理、是否符合需求。</li>
+<li><strong>Verifier：</strong>
+运行客观检查，证明实现满足验收条件。</li>
+</ul>
+<hr />
+<h3 id="token-成本失控动态决定-agent-数量">5.6 Token 成本失控：动态决定
+Agent 数量</h3>
+<p>不是所有任务都值得使用 Multi-Agent。</p>
+<table>
+<thead>
+<tr class="header">
+<th>任务复杂度</th>
+<th style="text-align: right;">建议规模</th>
+<th>工作方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>简单查询</td>
+<td style="text-align: right;">1 个</td>
+<td>单 Agent</td>
+</tr>
+<tr class="even">
+<td>一行代码修改</td>
+<td style="text-align: right;">1 个</td>
+<td>单 Agent + Test</td>
+</tr>
+<tr class="odd">
+<td>多方案比较</td>
+<td style="text-align: right;">2–4 个</td>
+<td>并行调查</td>
+</tr>
+<tr class="even">
+<td>跨模块代码调查</td>
+<td style="text-align: right;">3–5 个</td>
+<td>Lead + Readers</td>
+</tr>
+<tr class="odd">
+<td>复杂研究</td>
+<td style="text-align: right;">10+ 个（视任务而定）</td>
+<td>分层委派</td>
+</tr>
+<tr class="even">
+<td>达到预算上限</td>
+<td style="text-align: right;">停止</td>
+<td>返回部分结果和阻塞原因</td>
+</tr>
+</tbody>
+</table>
+<p>每个 Agent 应具备明确的：</p>
+<ul>
+<li>Maximum Turns</li>
+<li>Token Budget</li>
+<li>Timeout</li>
+<li>Retry Limit</li>
+<li>Stop Conditions</li>
+<li>Escalation Rules</li>
+</ul>
+<p>下面可以直观地看出，为什么 Agent 数量不能无限增加。</p>
+<div class="diagram" id="calculator">
+<h3>
+Multi-Agent Token 消耗估算
+</h3>
+<p class="caption">
+简化估算模型，可调整参数
+</p>
+<div class="cols">
+<label>Agent
+数量<input id="agents" type="number" min="0" value="5"></label><label>每个
+Agent 平均
+Tokens<input id="tokens" type="number" min="0" value="30000"></label>
+</div>
+<div class="barlabel">
+<label for="overhead">额外协调开销</label><b id="overout">20%</b>
+</div>
+<input id="overhead" type="range" min="0" max="100" step="5" value="20">
+<hr>
+<p class="caption">
+预计总 Tokens
+</p>
+<div id="total" class="metric">
+180,000
+</div>
+<div class="splitbar">
+<div id="executionbar">
+
+</div>
+<div id="coordbar">
+
+</div>
+</div>
+<div class="barlabel caption">
+<span id="execution">● Agent 执行：150,000</span><span
+id="coord">协调：30,000</span>
+</div>
+<p class="caption">
+实际消耗还会受到 Context 重复、工具输出、重试次数及缓存机制影响。
+</p>
+</div>
+<h3 id="同样的错误不断发生把失败变成-harness">5.7
+同样的错误不断发生：把失败变成 Harness</h3>
+<p>这是我认为整篇文章最重要的长期工程思想。</p>
+<p>不要只是修复 Agent
+本次犯下的错误，而是要修改系统，使下一次能够预防或检测同类型的错误。</p>
+<div class="diagram">
+<div class="node">
+Agent Failure<small>发现失败或错误</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Root Cause Analysis<small>判断缺失的是规则、工具、权限还是测试</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Harness Improvement<small>将经验转化为 Rule、Test、Hook 或
+Guardrail</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Commit to Repository<small>持久化改进，纳入版本管理</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node green">
+Next Agent Run<small>所有后续 Agent 继承新的约束与检查机制</small>
+</div>
+<p class="caption center">
+↻ 持续改进 Harness
+</p>
+</div>
+<p>例如：</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Agent 犯过的错误</th>
+<th>Harness 改进</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>修改 MaxVol 时意外改变 Reset Logic</td>
+<td>增加针对 Reset 行为的回归测试</td>
+</tr>
+<tr class="even">
+<td>没有检查 Jira 的历史变更</td>
+<td>在调查流程中强制检查 Change History</td>
+</tr>
+<tr class="odd">
+<td>根据过时的 Wiki 得出错误结论</td>
+<td>要求比较 Wiki 更新时间、Git History 和当前代码</td>
+</tr>
+<tr class="even">
+<td>声称完成但没有运行测试</td>
+<td>将测试通过设置为 Completion Gate</td>
+</tr>
+<tr class="odd">
+<td>错误修改其他模块</td>
+<td>限制文件写入范围</td>
+</tr>
+<tr class="even">
+<td>重复调查相同问题</td>
+<td>增加共享 Investigation Index</td>
+</tr>
+<tr class="odd">
+<td>混淆推测与真实实现</td>
+<td>强制区分 Verified、Inferred、Unknown</td>
+</tr>
+</tbody>
+</table>
+<p>模型本身未必会在下一次运行中记住错误，但是工程环境可以保留经验。</p>
+<hr />
+<h2 id="推荐的五种-agent-角色">6. 推荐的五种 Agent 角色</h2>
+<div class="diagram roles">
+<div>
+<b>Lead Agent</b><small>计划与协调</small>
+<p>
+负责需求理解、任务拆分、委派合同、资源预算和结果整合。
+</p>
+</div>
+<div>
+<b>Reader Agent</b><small>只读</small>
+<p>
+读取代码、Wiki、Jira、历史记录，提供有证据的独立调查。
+</p>
+</div>
+<div>
+<b>Builder Agent</b><small>限定范围写入</small>
+<p>
+根据明确的设计合同修改代码，实现功能。
+</p>
+</div>
+<div>
+<b>Reviewer Agent</b><small>审查与评论</small>
+<p>
+独立检查实现是否符合需求、架构和业务逻辑。
+</p>
+</div>
+<div>
+<b>Verifier Agent</b><small>执行验证</small>
+<p>
+实际运行测试、静态分析及其他验收检查。
+</p>
+</div>
+</div>
+<p>这五种角色不一定对应五个独立运行的 Agent。</p>
+<p>简单任务中，一个 Agent
+可以承担多个角色；复杂任务中，再把角色分离，尤其是需要独立验证的角色。</p>
+<p><strong>角色定义比 Agent 数量更重要。</strong></p>
+<hr />
+<h2 id="如何分阶段建立-multi-agent-系统">7. 如何分阶段建立 Multi-Agent
+系统</h2>
+<p>作者不建议一上来就构建 Agent
+Swarm，而是分四个成熟度阶段逐步增加复杂性。</p>
+<div class="diagram tiers">
+<h3>
+T0 — Single Agent + Harness
+</h3>
+<div class="track">
+<div class="bar" style="width:25%">
+
+</div>
+</div>
+<ul>
+<li>
+明确 Rules File
+</li>
+<li>
+限制工具和权限
+</li>
+<li>
+自动化测试
+</li>
+<li>
+任务退出条件
+</li>
+</ul>
+<h3>
+T1 — + Independent Reviewer
+</h3>
+<div class="track">
+<div class="bar" style="width:50%">
+
+</div>
+</div>
+<ul>
+<li>
+独立 Context
+</li>
+<li>
+Contract + Diff
+</li>
+<li>
+结构化 Review
+</li>
+</ul>
+<h3>
+T2 — + Parallel Readers
+</h3>
+<div class="track">
+<div class="bar" style="width:75%">
+
+</div>
+</div>
+<ul>
+<li>
+并行代码调查
+</li>
+<li>
+只读权限
+</li>
+<li>
+独立任务范围
+</li>
+<li>
+持久化调查结果
+</li>
+</ul>
+<h3>
+T3 — + Delegating Lead
+</h3>
+<div class="track">
+<div class="bar" style="width:100%">
+
+</div>
+</div>
+<ul>
+<li>
+自动任务拆分
+</li>
+<li>
+任务合同
+</li>
+<li>
+预算控制
+</li>
+<li>
+共享状态
+</li>
+<li>
+整合与交付管理
+</li>
+</ul>
+</div>
+<p>每个阶段都保留前一个阶段的规则。</p>
+<p>如果 T0 本身无法可靠完成任务，那么 T3 只是让多个不可靠的 Agent
+同时运行。</p>
+<hr />
+<h2 id="结合你的工作如何应用到金融电子交易开发">8.
+结合你的工作：如何应用到金融电子交易开发</h2>
+<p>我认为，这篇文章对你们当前的工作特别有价值，因为你们已经能够让 Coding
+Agent 访问：</p>
+<ul>
+<li>Jira</li>
+<li>Confluence / Wiki</li>
+<li>Codebase</li>
+<li>Git History</li>
+<li>测试环境（如具备相应权限）</li>
+</ul>
+<p>但你们现在大量任务还不是直接
+Coding，而是调查现有系统、分析历史设计、确认复杂业务逻辑，以及准备新的
+Specification。</p>
+<p>因此，我建议优先构建 <strong>Multi-Agent Investigation
+Harness</strong>，而不是立即建立一个自动编程团队。</p>
+<h3 id="推荐架构">推荐架构</h3>
+<div class="diagram">
+<div class="node blue">
+Human — Business / Technical Owner<small>定义业务问题与决策目标</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Investigation Lead Agent<small>任务拆分 · 调查合同 · 范围管理</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="cols four">
+<div class="node">
+Code<small>实际实现</small>
+</div>
+<div class="node">
+Wiki<small>原始设计</small>
+</div>
+<div class="node">
+Jira<small>需求历史</small>
+</div>
+<div class="node">
+Test<small>验证覆盖</small>
+</div>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Shared Investigation Report<small>Evidence · Discrepancies ·
+Unknowns</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node">
+Independent Reviewer<small>检查证据、逻辑冲突和遗漏</small>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="node green">
+Human Decision<small>确认 Specification → 批准实施</small>
+</div>
+</div>
+<h3 id="以-vwap-reset-no-reset-调查为例">以 VWAP Reset / No-Reset
+调查为例</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Agent</th>
+<th>调查职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lead</td>
+<td>定义 Reset / No-Reset 调查目标</td>
+</tr>
+<tr class="even">
+<td>Code Reader</td>
+<td>确认现有 Reset、Reschedule、Sharpening 代码逻辑</td>
+</tr>
+<tr class="odd">
+<td>Wiki Reader</td>
+<td>确认原始设计、业务规范和历史决策</td>
+</tr>
+<tr class="even">
+<td>Jira Reader</td>
+<td>调查 Bug、Change Request、历史修改原因</td>
+</tr>
+<tr class="odd">
+<td>Test Reader</td>
+<td>确认现有测试覆盖及特殊场景</td>
+</tr>
+<tr class="even">
+<td>Reviewer</td>
+<td>比较所有调查结论，查找矛盾、证据不足及遗漏</td>
+</tr>
+</tbody>
+</table>
+<p>最终交付不应该仅仅是一个普通 Summary，而应该是结构化的 Evidence
+Report。</p>
+<table>
+<thead>
+<tr class="header">
+<th>Investigation Item</th>
+<th>需要包含的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Current Behavior</td>
+<td>当前代码实际行为</td>
+</tr>
+<tr class="even">
+<td>Intended Behavior</td>
+<td>Specification 规定的行为</td>
+</tr>
+<tr class="odd">
+<td>Historical Reason</td>
+<td>过去为什么这样设计</td>
+</tr>
+<tr class="even">
+<td>Discrepancy</td>
+<td>文档与实现之间的差异</td>
+</tr>
+<tr class="odd">
+<td>Evidence</td>
+<td>Jira ID、文件路径、函数、Commit</td>
+</tr>
+<tr class="even">
+<td>Test Coverage</td>
+<td>当前验证覆盖</td>
+</tr>
+<tr class="odd">
+<td>Open Questions</td>
+<td>无法通过现有资料确定的问题</td>
+</tr>
+<tr class="even">
+<td>Recommendation</td>
+<td>建议修改方案</td>
+</tr>
+<tr class="odd">
+<td>Risk</td>
+<td>潜在回归及业务风险</td>
+</tr>
+</tbody>
+</table>
+<p>这种分析方式也适用于你最近正在做的 <strong>IT Vendor
+任务分配调查、Jira Gate History 分析、Posting 和 MaxVol Specification
+整理</strong>。</p>
+<hr />
+<h2 id="我的批判性评价">9. 我的批判性评价</h2>
+<p>这篇文章的整体方向非常正确，但其中有几个原则不能绝对化。</p>
+<h3 id="single-writer-不是禁止所有并行开发">① Single Writer
+不是禁止所有并行开发</h3>
+<p>如果任务之间有明确的模块边界，并且使用独立 Git Branch 或
+Worktree，同时编写代码是完全可行的。</p>
+<p>真正应该避免的是：</p>
+<ul>
+<li>文件所有权重叠。</li>
+<li>Interface Contract 不明确。</li>
+<li>隐含的系统状态依赖。</li>
+<li>缺乏 Integration Test。</li>
+</ul>
+<p>因此，更准确的原则应该是 <strong>One Writer per Ownership
+Boundary</strong>。</p>
+<h3 id="共享文件不能替代-context-management">② 共享文件不能替代 Context
+Management</h3>
+<p>所有 Agent 读取同一个 PLAN.md 并不意味着它们理解一致。</p>
+<p>还需要：</p>
+<ul>
+<li>Schema 或统一格式。</li>
+<li>版本管理。</li>
+<li>Artifact Ownership。</li>
+<li>Status 更新规则。</li>
+<li>Conflict Resolution。</li>
+<li>Context 优先级管理。</li>
+</ul>
+<h3 id="独立-reviewer-不一定真正独立">③ 独立 Reviewer
+不一定真正独立</h3>
+<p>即使使用不同 Context，如果 Builder 和 Reviewer
+使用相同模型，也可能存在相似的知识盲区。</p>
+<p>高风险任务应该结合：</p>
+<ul>
+<li>不同模型或独立审查策略。</li>
+<li>Deterministic Test。</li>
+<li>Static Analysis。</li>
+<li>Simulation。</li>
+<li>Human Review。</li>
+</ul>
+<h3 id="每次错误都增加规则可能造成-harness-膨胀">④
+每次错误都增加规则可能造成 Harness 膨胀</h3>
+<p>如果每次错误都直接向 AGENTS.md 增加一条规则，最终可能导致：</p>
+<ul>
+<li>Context 越来越长。</li>
+<li>规则之间相互矛盾。</li>
+<li>Agent 无法确定优先级。</li>
+<li>维护成本不断上升。</li>
+</ul>
+<p>应该区分错误的性质，并选择适当的解决手段。</p>
+<table>
+<thead>
+<tr class="header">
+<th>错误类型</th>
+<th>更合适的解决方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>可确定的程序行为错误</td>
+<td>Automated Test</td>
+</tr>
+<tr class="even">
+<td>权限违规</td>
+<td>Permission / Sandbox</td>
+</tr>
+<tr class="odd">
+<td>输出格式错误</td>
+<td>Schema Validation</td>
+</tr>
+<tr class="even">
+<td>重复调查</td>
+<td>Shared State</td>
+</tr>
+<tr class="odd">
+<td>缺乏业务知识</td>
+<td>Documentation</td>
+</tr>
+<tr class="even">
+<td>工作流程遗漏</td>
+<td>Hook / Workflow Gate</td>
+</tr>
+<tr class="odd">
+<td>复杂设计错误</td>
+<td>Review / Human Approval</td>
+</tr>
+</tbody>
+</table>
+<p><strong>能用程序保证的事情，不要只依赖 Prompt 来保证。</strong></p>
+<h3 id="对金融业务来说tests-pass-不代表-business-correctness">⑤
+对金融业务来说，Tests Pass 不代表 Business Correctness</h3>
+<p>这是你们特别需要注意的一点。</p>
+<p>例如，VWAP 的一个修改可能通过全部现有 Unit Tests，但仍然造成：</p>
+<ul>
+<li>Catch-up 过度执行。</li>
+<li>MaxVol 限制失效。</li>
+<li>Dark Posting 与 Lit Posting 的预算冲突。</li>
+<li>Reschedule 次数异常增加。</li>
+<li>Reset / No-Reset 行为不符合业务预期。</li>
+</ul>
+<p>因此金融交易系统还需要：</p>
+<ul>
+<li>Business Invariant Checks。</li>
+<li>Historical Replay。</li>
+<li>Scenario Simulation。</li>
+<li>Regression Benchmark。</li>
+<li>Performance Validation。</li>
+<li>Human Business Sign-off。</li>
+</ul>
+<hr />
+<h2 id="agent-team-实施检查表">10. Agent Team 实施检查表</h2>
+<div id="checklist" class="diagram">
+<div class="barlabel">
+<h3>
+Team Harness Readiness
+</h3>
+<b id="count">0/12</b>
+</div>
+<div class="track">
+<div id="checkbar" class="bar" style="width:0%">
+
+</div>
+</div>
+<label class="check"><input type="checkbox">每个代码区域有明确的写入
+Owner</label> <label class="check"><input type="checkbox">每个 Subagent
+都有完整的 Delegation Contract</label>
+<label class="check"><input type="checkbox">Plan、Decisions、Progress
+持久化保存</label> <label class="check"><input type="checkbox">Reviewer
+使用独立 Context</label>
+<label class="check"><input type="checkbox">每一个完成声明都有可追踪的证据</label>
+<label class="check"><input type="checkbox">根据任务复杂度决定 Agent
+数量</label> <label class="check"><input type="checkbox">每个 Agent
+都有预算及停止条件</label>
+<label class="check"><input type="checkbox">高风险操作具备 Sandbox
+和权限约束</label>
+<label class="check"><input type="checkbox">重复出现的错误转化为规则、测试或
+Hook</label>
+<label class="check"><input type="checkbox">任务所有权及当前状态清晰可见</label>
+<label class="check"><input type="checkbox">业务关键行为有 Simulation 或
+Regression 验证</label>
+<label class="check"><input type="checkbox">最终业务决策保留 Human
+Approval</label>
+<div class="barlabel">
+<span class="caption">可用于评估现有 Agent
+开发环境。</span><button onclick="resetChecks()">重置</button>
+</div>
+</div>
+<hr />
+<h2 id="最终总结">11. 最终总结</h2>
+<p>这篇文章真正想表达的是，AI Engineering 的重点正在从 Prompt
+Engineering 转向系统工程。</p>
+<table>
+<thead>
+<tr class="header">
+<th>工程层级</th>
+<th>核心问题</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prompt Engineering</td>
+<td>怎样让模型理解任务？</td>
+</tr>
+<tr class="even">
+<td>Context Engineering</td>
+<td>怎样让模型获得正确的信息？</td>
+</tr>
+<tr class="odd">
+<td>Harness Engineering</td>
+<td>怎样让模型可靠地执行、验证和完成任务？</td>
+</tr>
+<tr class="even">
+<td>Team Harness Engineering</td>
+<td>怎样让多个模型可靠地分工、协作和交付？</td>
+</tr>
+</tbody>
+</table>
+<p>对于你现在的工作，我认为最值得优先实施的是以下五项：</p>
+<ol type="1">
+<li><strong>Delegation Contract</strong>：建立统一的 Agent
+任务委派模板。</li>
+<li><strong>Parallel Read-only Investigation</strong>：并行调查
+Jira、Wiki、Codebase 和 Test。</li>
+<li><strong>Shared State</strong>：通过文件保存调查结果和设计决策。</li>
+<li><strong>Clean-Context Review</strong>：独立审查调查报告和证据。</li>
+<li><strong>Evidence-based
+Completion</strong>：没有证据，不允许宣布任务完成。</li>
+</ol>
+<p>你不一定需要立即引入 LangGraph、CrewAI 或其他复杂的 Multi-Agent
+Framework。完全可以先利用现有的 Coding Agent，通过 Markdown
+文件、角色定义、独立 Session 和标准化 Prompt 建立第一版 Harness。</p>
+<p><strong>真正的生产力提升，不是让更多 Agent
+开始工作，而是让整个系统能够持续、可验证、可追踪地完成正确的工作。</strong></p>
+</main><script>
+const $=id=>document.getElementById(id);
+function updateCalc(){const a=Math.max(0,Number($('agents').value)||0),t=Math.max(0,Number($('tokens').value)||0),p=Number($('overhead').value)||0,base=a*t,extra=base*p/100;const fmt=x=>Math.round(x).toLocaleString('en-US');$('overout').textContent=p+'%';$('total').textContent=fmt(base+extra);$('execution').textContent='● Agent 执行：'+fmt(base);$('coord').textContent='协调：'+fmt(extra);$('executionbar').style.flex=100;$('coordbar').style.flex=p;}
+for(const id of ['agents','tokens','overhead'])$(id).addEventListener('input',updateCalc);updateCalc();
+const checks=[...document.querySelectorAll('#checklist input[type=checkbox]')];
+function updateChecks(){const n=checks.filter(x=>x.checked).length;$('count').textContent=n+'/'+checks.length;$('checkbar').style.width=(100*n/checks.length)+'%';}
+for(const x of checks)x.addEventListener('change',updateChecks);
+function resetChecks(){checks.forEach(x=>x.checked=false);updateChecks();}updateChecks();
+async function copyContract(){const value=$('contract').textContent;try{await navigator.clipboard.writeText(value);$('copy').textContent='已复制';}catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();$('copy').textContent=ok?'已复制':'请手动选中复制';}}
+</script></body></html>
