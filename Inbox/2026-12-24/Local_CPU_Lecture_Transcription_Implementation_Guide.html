@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local CPU Lecture Transcription — 实施手册</title>
+<style>
+:root{--ink:#162436;--muted:#526477;--accent:#12675f;--line:#dce5eb;--bg:#f4f7f9}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.75 system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif}main{max-width:1040px;margin:auto;padding:28px 22px 64px}header{background:#143048;color:white;padding:36px 32px;border-radius:16px}header p{color:#d4e6ee;margin-bottom:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:10px 0}h2{font-size:25px;line-height:1.35;margin-top:0}h3{font-size:19px;margin-bottom:8px}section,nav{background:white;border:1px solid var(--line);border-radius:12px;padding:24px;margin:18px 0}nav a{display:inline-block;margin:3px 18px 3px 0}a{color:var(--accent);overflow-wrap:anywhere}header a{color:white}.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a9dcd2}.callout{border-left:4px solid var(--accent);background:#e9f5f2;padding:12px 16px;margin:18px 0}.warn{border-color:#b17624;background:#fff6e7}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0}.flow span{background:#edf4f6;border:1px solid var(--line);padding:10px 13px;border-radius:8px;font-weight:650}.flow b{color:var(--accent)}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#edf3f6}pre{overflow:auto;background:#172c40;color:#e9f3fa;padding:16px;border-radius:9px;line-height:1.55;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}li{margin:5px 0}.gate{font-weight:650;color:var(--accent);margin-top:12px}.small{color:var(--muted);font-size:14px}button{color:white;background:var(--accent);border:0;border-radius:7px;padding:10px 16px;font:inherit;cursor:pointer}textarea{width:100%;height:28em;border:1px solid var(--line);border-radius:8px;padding:15px;font:13px/1.55 ui-monospace,Consolas,monospace;color:var(--ink);background:#f9fbfc}footer{color:var(--muted);font-size:13px}@media(max-width:600px){main{padding:12px}header,section,nav{padding:18px}th,td{padding:8px;font-size:14px}}@media print{body{background:white}main{max-width:none;padding:0}section,nav,header{border-radius:0}header{background:white;color:var(--ink);border-bottom:2px solid var(--ink)}header p,.eyebrow{color:var(--muted)}button{display:none}pre{background:#f1f4f6;color:var(--ink)}textarea{height:12em}}
+</style></head><body><main>
+<header><div class="eyebrow">Implementation guide · Phase 1 · 2026-12-24</div><h1>Local CPU Lecture Transcription</h1><p>企业环境下完全离线的批量课程视频转录工具：从本地视频到 TXT、SRT 和 JSON。面向 Coding Agent 的设计与逐步实施手册。</p></header>
+<nav aria-label="目录"><strong>实施目录</strong><div><a href="#scope">1. 目标与架构</a><a href="#environment">2. 环境检查</a><a href="#model">3. 模型准备</a><a href="#config">4. 配置</a><a href="#implementation">5. 开发步骤</a><a href="#verify">6. 验证</a><a href="#benchmark">7. CPU Benchmark</a><a href="#operate">8. 日常运行</a><a href="#prompt">9. 完整 Agent Prompt</a><a href="#sources">10. 参考资料</a></div></nav>
+<section id="scope"><h2>1. 目标、范围与技术架构</h2>
+<p>将一个目录内的全部 Lecture 视频批量转为文字，保留原始语言及时间戳，能够中断后继续。仅实施 Phase 1；不做 AI 总结、RAG、OCR、Web App、数据库或自动上传。</p>
+<div class="flow"><span>Input Folder</span><b>→</b><span>File Scanner</span><b>→</b><span>PyAV Audio Decoder</span><b>→</b><span>Faster-Whisper CPU INT8</span><b>→</b><span>TXT / SRT / JSON</span></div>
+<table><thead><tr><th>项目</th><th>推荐设计</th></tr></thead><tbody><tr><td>语言与推理</td><td>Python + Faster-Whisper + CTranslate2</td></tr><tr><td>默认模型</td><td>多语言 Whisper small；medium 用于精度对照</td></tr><tr><td>设备及计算类型</td><td>CPU / INT8；线程可配置；默认单文件串行</td></tr><tr><td>视频解码</td><td>PyAV；仅必要时使用批准的本地 FFmpeg</td></tr><tr><td>配置与状态</td><td>YAML + JSON manifest；无需数据库</td></tr><tr><td>输出</td><td>UTF-8 TXT、SRT、JSON；保留输入相对目录结构</td></tr><tr><td>安全</td><td>运行阶段完全离线；禁止 API、遥测、自动下载及上传</td></tr></tbody></table>
+<div class="callout">开发、依赖及模型准备可以使用公司批准的网络渠道；实际转录必须从本地模型加载，并在断网或出站网络被阻断时照常工作。</div></section>
+<section id="environment"><h2>2. Step 1 — 检查公司环境</h2><ol><li>确认 OS、CPU 架构、物理核心与逻辑线程数、内存及剩余磁盘。</li><li>确认可用 Python 版本、虚拟环境、公司软件安装政策、模型审批和数据处理政策。</li><li>确认 GitHub、PyPI 或内部软件包仓库，以及 Hugging Face 或内部模型仓库的访问情况。</li><li>选择适配目标 OS / Python / CPU 的依赖版本，记录版本及许可证。不要假设仅能访问 GitHub 就能获得全部依赖。</li></ol>
+<pre><code>python --version
+python -c "import platform, os; print(platform.platform()); print(platform.machine()); print('logical CPUs:', os.cpu_count())"
+python -m pip --version</code></pre>
+<p class="gate">完成条件：Agent 给出环境清单与依赖、模型取得路径；如被公司政策阻断，停止并报告，不绕过控制。</p></section>
+<section id="model"><h2>3. Step 2 — 准备依赖与离线模型</h2>
+<table><thead><tr><th>模型</th><th>参数量约</th><th>适用场景</th></tr></thead><tbody><tr><td>tiny</td><td>39M</td><td>快速验证</td></tr><tr><td>base</td><td>74M</td><td>轻量转录</td></tr><tr><td><strong>small</strong></td><td>244M</td><td>默认，CPU 优先</td></tr><tr><td>medium</td><td>769M</td><td>更高精度候选</td></tr><tr><td>turbo</td><td>809M</td><td>可选性能对照</td></tr><tr><td>large-v3</td><td>1550M</td><td>资源充足才测试</td></tr></tbody></table>
+<h3>依赖安装（示例；须先经公司批准）</h3><pre><code>python -m venv .venv
+# Activate the virtual environment using the command for your OS.
+# Approved package source only:
+python -m pip install faster-whisper pyyaml pytest
+# After compatibility validation: generate and retain pinned dependencies.</code></pre>
+<p>隔离环境可由授权的联网准备机生成与目标平台匹配的 wheelhouse，再通过内部审批渠道安装（不使用在线索引）。以下命令仅在 wheelhouse 和锁定依赖完整时使用。</p><pre><code>python -m pip install --no-index --find-links ./wheelhouse -r requirements.txt</code></pre>
+<h3>模型准备</h3><ol><li>取得经批准的 CTranslate2 转换版 Whisper small（不是普通 PyTorch 权重）。如需比较，同样准备 medium。</li><li>固定来源与 revision，记录模型许可证、文件大小和校验值。</li><li>保存完整模型目录，包含权重、配置及 tokenizer 等必要资产（如 model.bin、config.json、tokenizer.json、preprocessor_config.json；以锁定版本实际要求为准）。</li><li>检查本地资产完整性；运行时禁止 fallback download，缺失时立即失败。</li></ol>
+<pre><code>models/
+  whisper-small/
+    model.bin
+    config.json
+    tokenizer.json
+    preprocessor_config.json</code></pre>
+<div class="callout warn">务必确认下载渠道得到公司授权。运行时不得使用远程模型 ID 替代本地目录；环境变量和 local_files_only 并不等同于操作系统级出站网络隔离，仍需实际离线验收。</div>
+<p class="gate">完成条件：模型已放在可读的本地目录，依赖均已安装并锁定版本。</p></section>
+<section id="config"><h2>4. Step 3 — 配置与核心推理设计</h2><p>以下是拟实施的配置接口，而不是声称已经实现的程序。CPU 线程 4–8 可以作为初始值；实际最优值取决于机器和工作负载。</p>
+<pre><code>paths:
+  input: ./input
+  output: ./output
+  manifest: ./manifest.json
+transcription:
+  model_path: ./models/whisper-small
+  device: cpu
+  compute_type: int8
+  cpu_threads: 8
+  num_workers: 1
+  language: null  # auto, or en / ja / zh
+  beam_size: 5
+  vad_filter: true
+  local_files_only: true
+  initial_prompt: null
+processing:
+  parallel_files: 1
+  recursive: true
+  skip_completed: true
+output:
+  formats: [txt, srt, json]
+  encoding: utf-8
+security:
+  offline: true</code></pre>
+<h3>推理代码示意（供 Coding Agent 实现）</h3><pre><code>import os
+from pathlib import Path
+
+# Set offline options before importing inference dependencies.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+from faster_whisper import WhisperModel
+
+model_path = Path("./models/whisper-small").resolve()
+if not model_path.is_dir():
+    raise FileNotFoundError(model_path)
+
+# Validate required local assets before constructing the model.
+model = WhisperModel(
+    str(model_path),
+    device="cpu",
+    compute_type="int8",
+    cpu_threads=8,
+    num_workers=1,
+    local_files_only=True,
+)
+segments, info = model.transcribe(
+    "input/Lecture_01.mp4",
+    task="transcribe",
+    language=None,
+    beam_size=5,
+    vad_filter=True,
+)
+# The segments generator must be fully consumed.
+segments = list(segments)
+# Export UTF-8 text, standard SRT and structured JSON.
+# Reuse the same model for other files in the batch.</code></pre>
+<p>具体实现需要加上配置校验、运行状态、错误隔离及原子文件写入；上面的代码只展示核心机制。</p></section>
+<section id="implementation"><h2>5. Step 4 — Coding Agent 开发顺序</h2>
+<ol><li><strong>建立 CLI 骨架：</strong>实现配置文件、输入/输出路径、帮助信息、dry-run，不初始化模型。</li><li><strong>文件扫描：</strong>递归扫描 MP4、MOV、MKV、AVI、WEBM、MP3、WAV、M4A、FLAC；保持原始目录层次；支持中日文、空格及特殊字符；拒绝输出路径逃逸，避免文件同名冲突。</li><li><strong>转录引擎：</strong>每批次加载模型一次，逐文件消费生成器，保留原始语言；可配置语言、线程、beam size、VAD 及术语提示。无音轨、坏文件及不支持格式要明确报错。</li><li><strong>输出：</strong>TXT 为清晰、完整的文本；SRT 为字幕及时间戳；JSON 保存文件名、模型与版本、语言与概率、音频时长、处理时长、参数及每段起止秒数和原始文本。</li><li><strong>可恢复执行：</strong>JSON manifest 保存 PENDING / PROCESSING / COMPLETED / FAILED、源文件指纹与配置指纹。源文件或关键配置变化后重新处理；支持强制重跑和失败重试。先写临时文件，全部输出成功后标记完成；中断后恢复。</li><li><strong>安全：</strong>源文件只读，不上传、不联网、不自动下载；日志只包含状态与必要的非敏感元数据，不写原文。</li><li><strong>测试：</strong>先用 mock 验证功能，再用获准的非敏感视频集成测试；生成 README、锁定依赖、示例输出及实测 benchmark。</li></ol>
+<h3>建议目录</h3><pre><code>lecture-transcriber/
+├── README.md
+├── pyproject.toml
+├── requirements.txt
+├── config.yaml
+├── lecture_transcriber/
+│   ├── __main__.py
+│   ├── cli.py
+│   ├── config.py
+│   ├── scanner.py
+│   ├── transcriber.py
+│   ├── exporters.py
+│   ├── manifest.py
+│   └── benchmark.py
+├── models/whisper-small/
+├── input/
+├── output/
+├── logs/
+├── tests/
+└── manifest.json</code></pre><p class="gate">完成条件：所有模块实现、代码检查与单元测试通过；不引入超出 Phase 1 的功能。</p></section>
+<section id="verify"><h2>6. Step 5 — 功能与安全验收</h2>
+<table><thead><tr><th>测试</th><th>验收标准</th></tr></thead><tbody>
+<tr><td>递归、Unicode、同名文件</td><td>正确发现输入及生成不冲突的输出路径</td></tr><tr><td>TXT / SRT / JSON</td><td>UTF-8 正常读取；时间戳顺序正确；JSON 可解析；原文保留</td></tr><tr><td>无音轨、损坏文件</td><td>标记失败并继续下一个文件</td></tr><tr><td>重复执行、配置变更</td><td>跳过已完成且指纹相同的文件；变化时重跑</td></tr><tr><td>中断恢复</td><td>不把部分输出认定为完成；重启可继续</td></tr><tr><td>缺少模型、配置错误</td><td>明确失败，不调用下载或外部服务</td></tr><tr><td>离线运行</td><td>获批准的本地测试环境在禁止出站网络下完整转录</td></tr><tr><td>日志与源文件</td><td>无敏感原文、无上传；源文件保持不变</td></tr></tbody></table>
+<p>使用 3–5 个代表性非敏感样本，覆盖不同语言、技术术语、音质与长度。人工核查术语、数字、否定词、遗漏及静音段幻觉；不只看整段文字的流畅度。</p>
+<pre><code>python -m pytest
+python -m lecture_transcriber run --dry-run
+# Then run on approved, non-sensitive samples with outbound network blocked.</code></pre><p class="gate">完成条件：测试结果有记录；未执行或失败项目必须明确列出，不得声称已通过。</p></section>
+<section id="benchmark"><h2>7. Step 6 — CPU Benchmark</h2><p>测试同一批样本，分别比较 small 与 medium、4/8/12 线程（资源不足则减少）；其余条件保持一致。可选测试 beam_size 1、3、5。默认单 worker、单文件，避免线程超额。</p>
+<p><strong>RTF = Processing Time / Audio Duration</strong>。RTF 0.5 表示 60 分钟音频需约 30 分钟；RTF 1.0 表示等于音频时长。批量总耗时约为视频总时长 × 实测 RTF，另计初始化和其他开销。</p>
+<table><thead><tr><th>组合</th><th>处理时长 / RTF</th><th>峰值内存</th><th>术语及遗漏检查</th></tr></thead><tbody><tr><td>small / 4 threads</td><td>待测</td><td>待测</td><td>待测</td></tr><tr><td>small / 8 threads</td><td>待测</td><td>待测</td><td>待测</td></tr><tr><td>small / 12 threads</td><td>待测</td><td>待测</td><td>待测</td></tr><tr><td>medium / 最佳候选线程</td><td>待测</td><td>待测</td><td>待测</td></tr></tbody></table>
+<p>例：30 个视频、平均 60 分钟，总时长 30 小时。如果实际 RTF 为 0.5，预计推理约 15 小时。这只是计算示例，非实测速度。</p><p class="gate">完成条件：在不影响公司其他应用的前提下，确定准确率、耗时与资源消耗的折中，并记录最终配置。</p></section>
+<section id="operate"><h2>8. Step 7 — 日常使用</h2><p>以下是约定的 CLI 接口，须由 Coding Agent 实现并验证后才能运行。把视频放入 input，运行批处理，output 保存结果；新增文件下次自动处理。</p>
+<pre><code>python -m lecture_transcriber run --config config.yaml
+python -m lecture_transcriber run --input ./input --output ./output
+python -m lecture_transcriber run --cpu-threads 8
+python -m lecture_transcriber run --retry-failed
+python -m lecture_transcriber run --dry-run
+python -m lecture_transcriber benchmark --input ./samples
+python -m lecture_transcriber status</code></pre>
+<p class="callout">未来 Phase 2 可以直接读取 TXT/JSON，并使用公司批准的 LLM 生成学习笔记；现在不要把公司视频或文字自动提交给远程 Coding Agent 或个人 GitHub。</p></section>
+<section id="prompt"><h2>9. 完整 Coding Agent Prompt（英文，可直接复制）</h2><p>将下面的项目要求交给 Coding Agent。先输出环境检查结果以及实施计划，再按顺序实现、验证和报告。复制按钮在支持剪贴板的页面环境下可用，也可以直接选中文本复制。</p>
+<button type="button" id="copy">Copy full prompt</button> <span id="copy-status" role="status" class="small"></span>
+<textarea id="agent" readonly spellcheck="false" aria-label="Complete Coding Agent prompt"># Project: Fully Offline CPU-Based Batch Video Transcription Tool
+
+## 1. Role
+Act as a senior Python software engineer and machine learning engineer experienced in speech recognition, CPU inference optimization, enterprise security, and reliable batch processing. Design and implement a lightweight, maintainable Python application for batch transcription of lecture videos into text files.
+
+## 2. Background and Environment
+- GitHub repositories are accessible. Approved open-source models and dependencies can be obtained.
+- The target machine primarily uses CPU resources. GPU availability must not be assumed.
+- CPU thread usage must be configurable.
+- All video, audio, and transcription processing must take place locally.
+- No external speech-to-text API or cloud AI service is permitted.
+- Once dependencies and model weights have been prepared, the application must operate fully offline.
+- Input consists of lecture videos containing technical and professional discussions, potentially including English, Japanese, and Chinese.
+
+## 3. Scope
+Implement Phase 1 only: Lecture Video to Local Speech Recognition to Transcript Files.
+Do not implement LLM summarization, RAG, vector databases, web applications, cloud infrastructure, external APIs, automatic uploads, OCR or image recognition. Keep the architecture simple and extensible.
+
+## 4. Technical Approach
+Use Faster-Whisper with CTranslate2 as the default transcription engine.
+Official repositories:
+- https://github.com/SYSTRAN/faster-whisper
+- https://github.com/OpenNMT/CTranslate2
+- https://github.com/openai/whisper
+
+Defaults:
+- Device: CPU
+- Compute type: INT8
+- Model: multilingual Whisper small
+- CPU threads: configurable
+- Number of workers: 1
+- Concurrent file processing: 1
+- Voice Activity Detection: enabled
+- Language: automatic unless explicitly configured
+- Beam size: 5, configurable
+- Task: transcription, not translation
+Investigate whisper.cpp as a fallback only if Faster-Whisper is incompatible with the target environment. Do not implement multiple inference backends unless necessary.
+
+## 5. Offline Model Management
+Separate model preparation from transcription execution.
+Preparation:
+1. Download an approved CTranslate2-compatible Whisper model.
+2. Store all required model weights and tokenizer assets in a local directory.
+3. Record model version, revision, source, licenses and checksums.
+4. Validate all required local assets.
+Do not assume unrestricted Hugging Face or PyPI access. Support approved internal mirrors or locally prepared artifacts when necessary.
+
+Execution:
+- Load only from an explicit local filesystem path.
+- Set device="cpu", compute_type="int8", local_files_only=True.
+- Set supported offline environment options before loading dependencies.
+- Never automatically download missing models or tokenizer assets.
+- Fail with a clear error if required assets are missing.
+- Never transmit source files, audio, transcripts, metadata or telemetry externally.
+- Verify this behavior in an approved environment with outbound network access disabled.
+
+## 6. Functional Requirements
+### Input discovery
+Recursively scan the configurable input directory. Support MP4, MOV, MKV, AVI, WEBM, MP3, WAV, M4A and FLAC. Preserve source directory structure, handle Japanese/Chinese filenames, spaces and special characters, and avoid collisions and path escapes. Do not modify, move or delete source files.
+
+### Audio processing
+Use Faster-Whisper's built-in audio decoding through PyAV where possible. Avoid unnecessary intermediate WAV files. If required, use a locally installed and approved FFmpeg binary. Handle corrupted files, files without audio and unsupported formats gracefully.
+
+### Transcription engine
+Initialize the model once per batch and reuse it. Configure model directory, CPU threads, workers, compute type, language, beam size, VAD and optional initial prompt/technical glossary. Preserve original spoken language. Do not translate, summarize or rewrite the original content. Consume the segments generator fully.
+
+### Output
+Generate three files for every successfully processed video:
+TXT: complete UTF-8 transcription, readable paragraph formatting, no unnecessary timestamps or metadata, suitable for later LLM summarization.
+SRT: valid standard subtitle file with segment start/end timestamps.
+JSON: source filename; model name/version; detected language and probability where available; audio duration; processing duration; transcription parameters; individual segments including start, end and exact model-generated text.
+
+## 7. Batch Processing and Reliability
+- Process sequentially by default.
+- Skip successful files with matching source and relevant configuration fingerprints.
+- Reprocess when source or settings change.
+- Support explicit force-reprocess, retry-failed and status.
+- Record PENDING, PROCESSING, COMPLETED, FAILED in a local JSON manifest.
+- Continue after individual failures and handle interruptions gracefully.
+- Write outputs atomically where possible; mark completed only when all required outputs succeed.
+- Do not introduce a database unless justified.
+
+## 8. CPU Performance and Resource Management
+Expose cpu_threads, num_workers, parallel_files, compute_type, beam_size and model_path.
+Avoid oversubscription from worker/thread combinations. Default to safe sequential execution.
+Implement benchmark mode measuring audio duration, processing time, Real-Time Factor (RTF), throughput and peak memory where measurable.
+RTF = Processing Time / Audio Duration.
+Compare 4, 8 and 12 CPU threads where supported, and multilingual small vs medium where assets and RAM permit. Keep sample and settings comparable. Do not assume more threads improve performance. Report measured results rather than theoretical estimates.
+
+## 9. Configuration
+Use a human-readable YAML configuration with sections for input/output directories, model, CPU, language, transcription, output formats, batch processing, logging, and offline security. Validate settings at startup. Default to multilingual small, CPU INT8, one worker and one concurrent file.
+
+## 10. CLI
+Implement:
+python -m lecture_transcriber run --config config.yaml
+python -m lecture_transcriber run --input ./input --output ./output
+python -m lecture_transcriber run --cpu-threads 8
+python -m lecture_transcriber run --retry-failed
+python -m lecture_transcriber run --dry-run
+python -m lecture_transcriber benchmark --input ./samples
+python -m lecture_transcriber status
+Also support force reprocessing. Dry-run must not load the model. Provide progress with current file, completed count, failed count and elapsed time.
+
+## 11. Security
+No cloud services, external APIs, telemetry, automatic model downloads, file uploads or network-dependent features. Do not send transcripts to coding assistants or include sensitive content in logs. Pin dependency versions after compatibility testing. Document required licenses and dependencies. Use only approved software acquisition mechanisms; stop if corporate policy blocks access.
+
+## 12. Testing
+Automated tests covering input discovery, configuration validation, Unicode filenames, filename collisions, output formats, SRT timestamp correctness, local model validation, resume, failures, configuration change detection, atomic output and offline behavior. Use mocks for unit tests. Integration-test with approved non-sensitive sample videos, including corrupted or silent samples. Review technical terminology, omissions, numbers and hallucinations. Do not claim quality or performance until tests have been performed.
+
+## 13. Deliverables
+1. Working Python application
+2. README with installation and execution instructions
+3. Example config.yaml
+4. Pinned dependencies
+5. Offline dependency and model preparation guide
+6. Automated tests
+7. Example output files
+8. CPU benchmark results where execution is available
+9. Known limitations and unresolved issues
+
+## 14. Implementation Process
+Before implementing:
+1. Inspect available Python environment and CPU architecture.
+2. Verify dependency compatibility.
+3. Confirm target OS, available RAM and disk.
+4. Check approved model and dependency acquisition routes.
+5. Propose a minimal project structure and step-by-step plan.
+6. Identify security and offline execution risks.
+
+Implement the smallest viable version, then validate configuration and CLI, scanning, local inference, exported output, resumability, offline behavior and CPU benchmarking in that order. Report evidence and failures at each gate. Use only approved non-sensitive media for testing.
+
+Prioritize correctness, reliability, offline operation and simplicity over additional features. Do not expand scope without explicit approval.</textarea></section>
+<section id="sources"><h2>10. 官方参考资料及未决事项</h2><ul><li><a href="https://github.com/SYSTRAN/faster-whisper">Faster-Whisper — GitHub 官方仓库</a></li><li><a href="https://github.com/SYSTRAN/faster-whisper/blob/master/faster_whisper/transcribe.py">WhisperModel 参数及本地路径实现</a></li><li><a href="https://github.com/OpenNMT/CTranslate2">CTranslate2 — GitHub 官方仓库</a></li><li><a href="https://github.com/openai/whisper">OpenAI Whisper — 模型与许可证</a></li><li><a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp — 可选 CPU 后备方案</a></li></ul><p>未确定：目标 OS、CPU 型号、内存、公司模型与依赖获取权限、实际课程语言及质量要求。本文是实施设计而非已经完成的应用；示例命令、模型速度、安全性与线程最优值都必须在目标环境验证。</p></section>
+<footer>自包含 HTML，无外部样式、字体或脚本依赖。参考链接仅在主动访问时联网。Phase 1 implementation design.</footer></main>
+<script>document.getElementById('copy').addEventListener('click',async()=>{const t=document.getElementById('agent'),s=document.getElementById('copy-status');try{if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(t.value);s.textContent='Copied.'}catch(e){t.focus();t.select();s.textContent='Text selected; use your copy command.'}})</script></body></html>
