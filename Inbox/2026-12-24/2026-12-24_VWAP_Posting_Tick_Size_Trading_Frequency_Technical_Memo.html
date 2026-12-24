@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VWAP Technical Memo — Posting Logic、Tick Size、Trading Frequency
+与 Take Logic 的重新设计</title>
+<style>
+:root{color-scheme:light;--ink:#1c293b;--muted:#59697b;--border:#d9e2ed;--blue:#266bb1;--green:#218866;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:1000px;margin:0 auto;padding:46px 48px 70px;background:#fff;box-shadow:0 0 40px #2339540b}header{border-bottom:3px solid var(--blue);padding-bottom:22px;margin-bottom:30px}header h1{font-size:clamp(25px,3.8vw,38px);border:none;margin:0;color:#163e67;line-height:1.35}h1{font-size:25px;line-height:1.45;color:#163e67;margin:52px 0 20px;padding:14px 0 10px;border-bottom:2px solid #2b6da6}h2{font-size:21px;color:#26445f;margin-top:33px;line-height:1.5}h3{font-size:17px;color:#354c67;margin-top:23px;line-height:1.6}p{margin:12px 0}li{margin:4px 0}strong{color:#163e67}a{color:#2367a4}nav#TOC{background:#f1f6fb;border:1px solid var(--border);padding:17px 25px;border-radius:10px;margin:0 0 28px}nav#TOC ul{padding-left:19px;margin:5px 0;list-style:none}nav#TOC>ul{columns:2;column-gap:30px}nav#TOC>ul>li{break-inside:avoid;font-size:14px}nav#TOC a{text-decoration:none}nav#TOC a:hover{text-decoration:underline}
+table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:14px;table-layout:auto}thead{background:#e7eff8;color:#133b60}th,td{padding:11px 12px;border:1px solid #dce4ec;text-align:left;vertical-align:top}tbody tr:nth-child(even){background:#f7f9fc}blockquote{margin:18px 0;border-left:4px solid #7eafd4;padding:8px 15px;background:#edf5fc}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6fb;color:#12253a;border:1px solid #d9e2ed;border-radius:8px;padding:16px;line-height:1.6;font-size:13px;overflow:auto}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}math[display=block]{max-width:100%;overflow:auto;margin:22px auto;display:block;text-align:center}
+.figure,.diagram{border:1px solid var(--border);border-radius:12px;padding:18px;margin:20px 0;background:#fff}.figure small{display:block;color:var(--muted);line-height:1.5;margin:10px 0}.figure svg{display:block;width:100%;max-width:620px;margin:8px auto}.stage{background:#f0f4f8;border:1px solid #dbe4ec;border-radius:8px;padding:12px;text-align:center;line-height:1.55}.blue{background:#e3effa}.green{background:#e0f1e9}.warm{background:#fff0d9}.redstage{background:#fcedea}.pair,.matrix{display:grid;grid-template-columns:1fr 1fr;gap:12px}.arrow{text-align:center;color:#8191a4;font-size:22px;line-height:1.4}.barrow{display:grid;grid-template-columns:minmax(105px,36%) 1fr 48px;gap:12px;align-items:center;margin:7px 0;font-size:12px;line-height:1.4}.track{height:15px;background:#edf1f5;border-radius:4px;overflow:hidden}.fill{height:100%;background:#4388bf;border-radius:4px}.stackbar{display:flex;height:34px;border-radius:5px;overflow:hidden}.stackbar span{background:#2878c8;color:#fff;text-align:center;line-height:34px;font-size:13px;white-space:nowrap}.stackbar .other{background:#ced9e5;color:#213d56}.stackbar .red{background:#e69b94;color:#75251f}.stackbar .greenbar{background:#218866}.tickrange{display:flex;gap:3px;margin:20px 0}.tickcell{flex:1;text-align:center;font-size:10px}.tickcell i{display:block;height:35px;background:#d9dfe5;border-radius:4px}.tickcell .visible{background:#83bde3}.tickcell .best{background:#218866}.tickcell .retain{background:#b9d9f0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.controls label{font-size:13px;display:block}.controls input,.controls select{display:block;width:100%;padding:7px;margin-top:5px;font:inherit;accent-color:var(--blue)}.result{padding:12px;background:#f2f7fc;border-radius:8px;font-weight:600;margin:12px 0}.topline{display:flex;justify-content:space-between;gap:8px;align-items:center}progress{width:100%;accent-color:var(--green)}#checklist label{display:flex;align-items:baseline;gap:8px;margin:6px 0;font-size:14px}#checklist input{accent-color:var(--green)}#checklist label:has(input:checked){text-decoration:line-through;color:#667785}button{padding:9px 13px;font:inherit;font-size:13px;background:#eaf2fa;border:1px solid #b8cfe4;border-radius:6px;color:#154b79;cursor:pointer}button:hover{background:#dcebf8}.copyholder{text-align:right;margin:0 0 -10px;position:relative}.groupchart{display:flex;align-items:flex-end;gap:12px;justify-content:space-around;height:180px;margin:36px 0 25px}.group{height:100%;display:flex;align-items:end;gap:4px;position:relative;flex:1;justify-content:center}.group span{width:25%;min-height:3px;position:relative;border-radius:3px 3px 0 0}.group span::before{content:attr(data-val);position:absolute;top:-19px;font-size:9px;left:50%;transform:translateX(-50%)}.group em{position:absolute;bottom:-22px;font-style:normal;font-size:11px}.smalllink{position:fixed;bottom:16px;right:16px;text-decoration:none;padding:8px 12px;border:1px solid #cdd8e4;background:#fff;border-radius:22px;font-size:13px}
+@media(max-width:650px){main{padding:25px 16px 60px}body{font-size:15px}nav#TOC>ul{columns:1}table{display:block;overflow-x:auto;white-space:normal;font-size:12px}th,td{padding:8px}h1{font-size:22px}.figure,.diagram{padding:12px}.barrow{grid-template-columns:minmax(80px,42%) 1fr 40px;gap:6px;font-size:11px}.pair,.controls{gap:8px}.stage{padding:9px;font-size:13px}.smalllink{bottom:8px;right:8px}}
+@media print{body{background:white}main{padding:0;box-shadow:none;max-width:none}.smalllink,button{display:none}h1,h2,h3{break-after:avoid}tr,.figure,.diagram{break-inside:avoid}pre{font-size:10px}nav#TOC>ul{columns:2}}
+
+</style>
+</head>
+<body>
+<main id="top">
+<header><h1>VWAP Technical Memo — Posting Logic、Tick Size、Trading
+Frequency 与 Take Logic 的重新设计</h1></header>
+<nav id="TOC" aria-label="目录"><h2>目录</h2><ul>
+<li><a href="#part-i.-executive-summary"
+id="toc-part-i.-executive-summary">Part I. Executive Summary</a>
+<ul>
+<li><a href="#本次会议的主要结论" id="toc-本次会议的主要结论">1.
+本次会议的主要结论</a></li>
+<li><a href="#建议的工作优先顺序" id="toc-建议的工作优先顺序">2.
+建议的工作优先顺序</a></li>
+</ul></li>
+<li><a href="#part-ii.-现有-catch-up-与-posting-的计算机制"
+id="toc-part-ii.-现有-catch-up-与-posting-的计算机制">Part II. 现有
+Catch-up 与 Posting 的计算机制</a>
+<ul>
+<li><a href="#catch-up-quantity-与实际-fill-的差异"
+id="toc-catch-up-quantity-与实际-fill-的差异">3. Catch-up Quantity
+与实际 Fill 的差异</a></li>
+</ul></li>
+<li><a href="#part-iii.-best-posting-与-random-allocation"
+id="toc-part-iii.-best-posting-与-random-allocation">Part III. Best
+Posting 与 Random Allocation</a>
+<ul>
+<li><a href="#现有-posting-allocation"
+id="toc-现有-posting-allocation">4. 现有 Posting Allocation</a></li>
+<li><a href="#问题一random-allocation-导致-best-quantity-不必要地减少"
+id="toc-问题一random-allocation-导致-best-quantity-不必要地减少">5.
+问题一：Random Allocation 导致 Best Quantity 不必要地减少</a></li>
+<li><a href="#问题二非-best-档位的随机数量配置过于机械"
+id="toc-问题二非-best-档位的随机数量配置过于机械">6. 问题二：非 Best
+档位的随机数量配置过于机械</a></li>
+<li><a href="#问题三选中档位被-cap-后不再尝试其他档位"
+id="toc-问题三选中档位被-cap-后不再尝试其他档位">7. 问题三：选中档位被
+Cap 后，不再尝试其他档位</a></li>
+</ul></li>
+<li><a href="#part-iv.-peggingposting-range-与现有订单的管理"
+id="toc-part-iv.-peggingposting-range-与现有订单的管理">Part IV.
+Pegging、Posting Range 与现有订单的管理</a>
+<ul>
+<li><a href="#现有-pegging-logic" id="toc-现有-pegging-logic">8. 现有
+Pegging Logic</a></li>
+<li><a href="#五档限制是否仍然合理" id="toc-五档限制是否仍然合理">9.
+五档限制是否仍然合理？</a></li>
+<li><a href="#为什么不应该立即-cancel-超出五档的订单"
+id="toc-为什么不应该立即-cancel-超出五档的订单">10. 为什么不应该立即
+Cancel 超出五档的订单</a></li>
+<li><a href="#建议的订单削减顺序" id="toc-建议的订单削减顺序">11.
+建议的订单削减顺序</a></li>
+</ul></li>
+<li><a href="#part-v.-randomization-机制的内在矛盾"
+id="toc-part-v.-randomization-机制的内在矛盾">Part V. Randomization
+机制的内在矛盾</a>
+<ul>
+<li><a href="#三分钟固定-random-ratio"
+id="toc-三分钟固定-random-ratio">12. 三分钟固定 Random Ratio</a></li>
+<li><a href="#建议state-based-randomization"
+id="toc-建议state-based-randomization">13. 建议：State-Based
+Randomization</a></li>
+</ul></li>
+<li><a href="#part-vi.-display-cap-的设计问题"
+id="toc-part-vi.-display-cap-的设计问题">Part VI. Display Cap
+的设计问题</a>
+<ul>
+<li><a href="#current-display-cap" id="toc-current-display-cap">14.
+Current Display Cap</a></li>
+<li><a href="#固定-display-cap-导致路径依赖"
+id="toc-固定-display-cap-导致路径依赖">15. 固定 Display Cap
+导致路径依赖</a></li>
+<li><a href="#display-cap-是安全机制还是实际执行瓶颈"
+id="toc-display-cap-是安全机制还是实际执行瓶颈">16. Display Cap
+是安全机制，还是实际执行瓶颈？</a></li>
+</ul></li>
+<li><a
+href="#part-vii.-tse-tick-sizetrading-frequency-与-market-microstructure"
+id="toc-part-vii.-tse-tick-sizetrading-frequency-与-market-microstructure">Part
+VII. TSE Tick Size、Trading Frequency 与 Market Microstructure</a>
+<ul>
+<li><a href="#tick-size-变化如何改变-posting-的实际意义"
+id="toc-tick-size-变化如何改变-posting-的实际意义">17. Tick Size
+变化如何改变 Posting 的实际意义</a></li>
+<li><a href="#topix-100-的盘口可能比想象中更薄更活跃"
+id="toc-topix-100-的盘口可能比想象中更薄更活跃">18. TOPIX 100
+的盘口可能比想象中更薄、更活跃</a></li>
+<li><a href="#trading-frequency-必须区分六种不同的概念"
+id="toc-trading-frequency-必须区分六种不同的概念">19. Trading Frequency
+必须区分六种不同的概念</a></li>
+<li><a href="#为什么不能直接用一分钟统计量除以二推算30秒"
+id="toc-为什么不能直接用一分钟统计量除以二推算30秒">20.
+为什么不能直接用一分钟统计量除以二推算30秒</a></li>
+</ul></li>
+<li><a href="#part-viii.-trading-frequency-对-posting-logic-的影响"
+id="toc-part-viii.-trading-frequency-对-posting-logic-的影响">Part VIII.
+Trading Frequency 对 Posting Logic 的影响</a>
+<ul>
+<li><a href="#高频更新股票不一定应该把最多数量放在-best"
+id="toc-高频更新股票不一定应该把最多数量放在-best">21.
+高频更新股票不一定应该把最多数量放在 Best</a></li>
+<li><a href="#会议内部一个值得明确的设计矛盾"
+id="toc-会议内部一个值得明确的设计矛盾">22.
+会议内部一个值得明确的设计矛盾</a></li>
+</ul></li>
+<li><a href="#part-ix.-trading-frequency-对-take-logic-的影响"
+id="toc-part-ix.-trading-frequency-对-take-logic-的影响">Part IX.
+Trading Frequency 对 Take Logic 的影响</a>
+<ul>
+<li><a href="#当前-take-trigger-的根本问题"
+id="toc-当前-take-trigger-的根本问题">23. 当前 Take Trigger
+的根本问题</a></li>
+<li><a href="#posting-不足可能成为-take-增加的上游原因"
+id="toc-posting-不足可能成为-take-增加的上游原因">24. Posting
+不足可能成为 Take 增加的上游原因</a></li>
+<li><a href="#推荐将-take-logic-拆分成三个决策层"
+id="toc-推荐将-take-logic-拆分成三个决策层">25. 推荐将 Take Logic
+拆分成三个决策层</a></li>
+</ul></li>
+<li><a href="#part-x.-小野さん的分析数据问题矛盾及调查方向"
+id="toc-part-x.-小野さん的分析数据问题矛盾及调查方向">Part X.
+小野さん的分析数据：问题、矛盾及调查方向</a>
+<ul>
+<li><a href="#矛盾一display-cap-理论上不应该经常被触发"
+id="toc-矛盾一display-cap-理论上不应该经常被触发">26. 矛盾一：Display
+Cap 理论上不应该经常被触发</a></li>
+<li><a href="#矛盾二execution-flow-不等于-outstanding-stock"
+id="toc-矛盾二execution-flow-不等于-outstanding-stock">27.
+矛盾二：Execution Flow 不等于 Outstanding Stock</a></li>
+<li><a href="#display-cap-数量级验证工具"
+id="toc-display-cap-数量级验证工具">28. Display Cap
+数量级验证工具</a></li>
+<li><a href="#矛盾三平均值掩盖了极端股票"
+id="toc-矛盾三平均值掩盖了极端股票">29.
+矛盾三：平均值掩盖了极端股票</a></li>
+<li><a href="#矛盾四adv-不等于实际-intraday-participation-rate"
+id="toc-矛盾四adv-不等于实际-intraday-participation-rate">30.
+矛盾四：ADV% 不等于实际 Intraday Participation Rate</a></li>
+<li><a
+href="#矛盾五display-cap-的历史深度与市场分析中的实时深度可能不是同一口径"
+id="toc-矛盾五display-cap-的历史深度与市场分析中的实时深度可能不是同一口径">31.
+矛盾五：Display Cap
+的历史深度与市场分析中的实时深度可能不是同一口径</a></li>
+<li><a href="#矛盾六cap-hit-不等于-posting-opportunity-loss"
+id="toc-矛盾六cap-hit-不等于-posting-opportunity-loss">32. 矛盾六：Cap
+Hit 不等于 Posting Opportunity Loss</a></li>
+<li><a
+href="#矛盾七小野さん的数据可能存在-low-touch-high-touch-分类问题"
+id="toc-矛盾七小野さん的数据可能存在-low-touch-high-touch-分类问题">33.
+矛盾七：小野さん的数据可能存在 Low Touch / High Touch 分类问题</a></li>
+<li><a href="#矛盾八high-touch-take-更多但-vwap-performance-并没有更差"
+id="toc-矛盾八high-touch-take-更多但-vwap-performance-并没有更差">34.
+矛盾八：High Touch Take 更多，但 VWAP Performance 并没有更差</a></li>
+<li><a href="#为什么-take-多不一定意味着-vwap-performance-差"
+id="toc-为什么-take-多不一定意味着-vwap-performance-差">35. 为什么 Take
+多不一定意味着 VWAP Performance 差</a></li>
+</ul></li>
+<li><a href="#part-xi.-建议重新设计-market-microstructure-cluster"
+id="toc-part-xi.-建议重新设计-market-microstructure-cluster">Part XI.
+建议重新设计 Market Microstructure Cluster</a>
+<ul>
+<li><a href="#不建议单纯使用-market-cap-cluster"
+id="toc-不建议单纯使用-market-cap-cluster">36. 不建议单纯使用 Market Cap
+Cluster</a></li>
+<li><a href="#四种可能的市场结构类型"
+id="toc-四种可能的市场结构类型">37. 四种可能的市场结构类型</a></li>
+</ul></li>
+<li><a href="#part-xii.-coding-agent-调查任务"
+id="toc-part-xii.-coding-agent-调查任务">Part XII. Coding Agent
+调查任务</a>
+<ul>
+<li><a href="#investigation-checklist"
+id="toc-investigation-checklist">38. Investigation Checklist</a></li>
+<li><a href="#coding-agent-prompt-1-小野さん的数据及矛盾调查"
+id="toc-coding-agent-prompt-1-小野さん的数据及矛盾调查">39. Coding Agent
+Prompt 1 — 小野さん的数据及矛盾调查</a></li>
+<li><a href="#coding-agent-prompt-2-tse-tick-size-与-trading-frequency"
+id="toc-coding-agent-prompt-2-tse-tick-size-与-trading-frequency">40.
+Coding Agent Prompt 2 — TSE Tick Size 与 Trading Frequency</a></li>
+<li><a href="#coding-agent-prompt-3-posting-code-investigation"
+id="toc-coding-agent-prompt-3-posting-code-investigation">41. Coding
+Agent Prompt 3 — Posting Code Investigation</a></li>
+<li><a href="#coding-agent-prompt-4-posting-不足是否导致-take-增加"
+id="toc-coding-agent-prompt-4-posting-不足是否导致-take-增加">42. Coding
+Agent Prompt 4 — Posting 不足是否导致 Take 增加</a></li>
+</ul></li>
+<li><a href="#part-xiii.-implementation-roadmap"
+id="toc-part-xiii.-implementation-roadmap">Part XIII. Implementation
+Roadmap</a>
+<ul>
+<li><a href="#不建议同时修改所有参数"
+id="toc-不建议同时修改所有参数">43. 不建议同时修改所有参数</a></li>
+<li><a href="#建议新增-monitoring-metrics"
+id="toc-建议新增-monitoring-metrics">44. 建议新增 Monitoring
+Metrics</a></li>
+</ul></li>
+<li><a href="#part-xiv.-我的最终技术判断"
+id="toc-part-xiv.-我的最终技术判断">Part XIV. 我的最终技术判断</a>
+<ul>
+<li><a href="#我认为当前最主要的五个问题"
+id="toc-我认为当前最主要的五个问题">45.
+我认为当前最主要的五个问题</a></li>
+<li><a href="#与之前-vwap-整体重构的关系"
+id="toc-与之前-vwap-整体重构的关系">46. 与之前 VWAP
+整体重构的关系</a></li>
+</ul></li>
+<li><a href="#final-conclusion" id="toc-final-conclusion">Final
+Conclusion</a></li>
+</ul></nav>
+<p><strong>会议日期：2026年12月24日</strong><br />
+<strong>原始会议记录：注文配置ロジック見直し</strong><br />
+<strong>核心主题：VWAP Posting / Catch-up / Pegging / Display Cap / TSE
+Market Microstructure / Performance Analysis</strong></p>
+<p>本次会议不仅是在讨论现有 Posting Logic
+的局部修改，实际上已经涉及一个更基础的问题：</p>
+<p><strong>现有 VWAP 的订单配置逻辑所依赖的市场微观结构假设，在东证 Tick
+Size 发生变化之后，是否仍然成立？</strong></p>
+<p>特别是 TOPIX 100 等 Tick Size
+较小、盘口较薄、价格更新频繁的股票，现有的 Posting Range、Best
+Allocation、Pegging、Display Cap 和 Take Trigger
+之间，可能存在系统性的设计冲突。</p>
+<p>此外，会议最后对小野さん（Onote，姓名在转录中存在识别误差）制作的分析数据提出了若干疑问。这些问题需要在修改参数和实施新逻辑之前优先调查。</p>
+<p>以下将会议中确认的现有行为、提出的设计方向，以及我补充的技术分析分开整理。由于原始会议转录存在部分语音识别错误，具体参数和数据定义仍需通过
+Wiki、Code Base 和原始分析确认。</p>
+<h1 id="part-i.-executive-summary">Part I. Executive Summary</h1>
+<h2 id="本次会议的主要结论">1. 本次会议的主要结论</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>讨论项目</th>
+<th>当前问题</th>
+<th>改善方向</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Catch-up</td>
+<td>理论 Take 数量与实际 Fill 存在差异</td>
+<td>暂时维持现有 Limit Order 机制</td>
+</tr>
+<tr class="even">
+<td>Best Posting</td>
+<td>Random Allocation 导致不必要的减量</td>
+<td>尽量保留已有订单和 Queue Position</td>
+</tr>
+<tr class="odd">
+<td>Posting Allocation</td>
+<td>固定比例及随机选档可能造成预算浪费</td>
+<td>根据现有订单和剩余容量配置</td>
+</tr>
+<tr class="even">
+<td>Posting Range</td>
+<td>固定五档范围可能不适应细 Tick 股票</td>
+<td>考虑扩大至十档或动态范围</td>
+</tr>
+<tr class="odd">
+<td>Pegging</td>
+<td>过于频繁地跟随 Best 可能造成不必要的订单更新</td>
+<td>重新定义 Pegging 的必要条件</td>
+</tr>
+<tr class="even">
+<td>Randomization</td>
+<td>三分钟固定随机数与隐藏订单模式的目的存在冲突</td>
+<td>改为状态驱动的随机化</td>
+</tr>
+<tr class="odd">
+<td>Display Cap</td>
+<td>固定随机上限可能限制全天 Posting 能力</td>
+<td>Cluster-based Display Cap</td>
+</tr>
+<tr class="even">
+<td>Take Logic</td>
+<td>一旦低于 Minimum Band 就集中 Take</td>
+<td>重新设计 Trigger、Timing 和 Quantity</td>
+</tr>
+<tr class="odd">
+<td>TSE Tick Analysis</td>
+<td>大型股的价格更新频率高、盘口薄</td>
+<td>按市场微观结构重新设计参数</td>
+</tr>
+<tr class="even">
+<td>小野さん的数据</td>
+<td>Posting Cap、ADV 与实际执行结果之间存在疑点</td>
+<td>验证数据定义、样本及计算逻辑</td>
+</tr>
+<tr class="odd">
+<td>High Touch / Low Touch</td>
+<td>性能结果与预期机制不完全一致</td>
+<td>进行可比性分析和独立验证</td>
+</tr>
+</tbody>
+</table>
+<h2 id="建议的工作优先顺序">2. 建议的工作优先顺序</h2>
+<ul>
+<li><strong>P0 — 验证现有分析数据</strong>：检查小野さん的统计口径，确认
+Low Touch 的真实 Display Cap 命中率及实际 Take / Posting 比例。</li>
+<li><strong>P1 — 消除现有 Posting 的非必要损失</strong>：保留 Best
+Quantity，避免随机减量，对被 Cap 限制的预算重新分配。</li>
+<li><strong>P2 — 按 Tick 和 Trading Frequency 重新设计
+Posting</strong>：重新评估 Posting Range、Best Allocation 及
+Pegging。</li>
+<li><strong>P3 — 重新设计 Take Logic</strong>：从单纯基于 Minimum Band
+的 Trigger 转向考虑执行紧迫度和被动成交机会的机制。</li>
+</ul>
+<p>上述优先级是我根据会议内容给出的建议，并非会议中已经正式确定的开发顺序。</p>
+<h1 id="part-ii.-现有-catch-up-与-posting-的计算机制">Part II. 现有
+Catch-up 与 Posting 的计算机制</h1>
+<h2 id="catch-up-quantity-与实际-fill-的差异">3. Catch-up Quantity
+与实际 Fill 的差异</h2>
+<p>会议时间：03:45–06:05、21:30–23:16</p>
+<h3 id="当前机制">3.1 当前机制</h3>
+<p>目前 VWAP 大约每30秒进行一次整体计算，包括：</p>
+<ul>
+<li>当前执行进度；</li>
+<li>Maximum Band；</li>
+<li>Catch-up Quantity；</li>
+<li>TSE Posting Budget；</li>
+<li>MIX Posting Budget；</li>
+<li>各价格档位的订单配置。</li>
+</ul>
+<p>Catch-up 和 Posting 数量基本是在同一个 Calculation Cycle
+中统一计算，而不是先完成 Catch-up，再根据实际成交结果计算 Posting。</p>
+<div class="diagram">
+<div class="stage">
+30秒 Calculation Cycle<br>Market Data / Execution Progress / Budget
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="pair">
+<div class="stage blue">
+Take Calculation<br>计算理论 Catch-up Quantity
+</div>
+<div class="stage green">
+Posting Calculation<br>根据理论 Take 后的 Budget 配置
+</div>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage">
+同时进行订单发送及管理
+</div>
+</div>
+<p>因此理论上的 Catch-up 数量，与实际的 Catch-up Fill
+数量可能并不一致。</p>
+<p>例如：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th style="text-align: right;">数量</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>理论 Catch-up Quantity</td>
+<td style="text-align: right;">900股</td>
+</tr>
+<tr class="even">
+<td>实际 Take Fill</td>
+<td style="text-align: right;">700股</td>
+</tr>
+<tr class="odd">
+<td>未成交部分</td>
+<td style="text-align: right;">200股</td>
+</tr>
+<tr class="even">
+<td>差额</td>
+<td style="text-align: right;">200股</td>
+</tr>
+</tbody>
+</table>
+<p>造成差异的可能原因包括：</p>
+<ul>
+<li>从读取 Order Book 到实际发送订单存在延迟；</li>
+<li>其他市场参与者先行成交；</li>
+<li>Opposite Side 的订单被取消；</li>
+<li>Market Price 发生变化；</li>
+<li>Price Cap 限制了实际可成交数量。</li>
+</ul>
+<h3 id="为什么本次会议认为暂时不需要进行大规模修改">3.2
+为什么本次会议认为暂时不需要进行大规模修改</h3>
+<p>原本担心的是，如果 Catch-up 使用
+IOC，那么没有成交的200股会立即被取消，而 Posting Budget 又已经按照理论
+Catch-up 900股进行了计算。</p>
+<p>这样就会造成 Execution Budget 的空缺，直到下一个30秒 Calculation
+Cycle。</p>
+<p>但会议确认，普通 V100 的 Take 和 Posting 使用的是 Limit Order，而不是
+IOC。未立即成交的 Take Quantity 可以继续作为 Resting Order 存在。</p>
+<p>因此，会议倾向于暂时保留现有架构。</p>
+<h3 id="仍然需要调查的问题">3.3 仍然需要调查的问题</h3>
+<p>虽然剩余订单留在市场上，但并不代表风险完全消失。</p>
+<p>需要确认：</p>
+<ol type="1">
+<li>未成交的 Take Order 是不是会被纳入 Outstanding Quantity？</li>
+<li>是否会被重新分类为 Posting Order？</li>
+<li>下一次 Calculation Cycle 会不会重复分配同一部分 Budget？</li>
+<li>市场价格远离 Take Limit Price 后，其被动成交概率有多高？</li>
+<li>MIX、TSE、Pending Order 之间是否存在重复占用 Budget 的情况？</li>
+</ol>
+<p><strong>结论：短期不需要为了理论 Fill 与实际 Fill 的差异重构整个
+Calculation Cycle，但需要确认订单状态与 Budget Accounting
+的一致性。</strong></p>
+<h1 id="part-iii.-best-posting-与-random-allocation">Part III. Best
+Posting 与 Random Allocation</h1>
+<h2 id="现有-posting-allocation">4. 现有 Posting Allocation</h2>
+<p>会议时间：06:05–11:15</p>
+<p>根据会议中的说明，现有 Posting 机制大致包含以下规则：</p>
+<ul>
+<li>TSE 与 MIX 初始 Budget 大致为50:50。</li>
+<li>Posting 不使用 PTS。</li>
+<li>Best Price 分配约50%–80%的 TSE Posting Quantity。</li>
+<li>根据 Spread 条件决定 Posting 的价格档位数量。</li>
+<li>在非 Best 的候选价格档位中随机选择部分档位。</li>
+<li>每个档位受到 Display Cap 限制。</li>
+<li>如果选中的档位达到 Display Cap，未配置的部分可能被转移至 MIX。</li>
+</ul>
+<p>上述比例和具体 Spread Threshold 仍需通过代码验证。</p>
+<div class="figure">
+<strong>现有 Posting 示例（100 Lots）</strong>
+<div class="bars"
+data-bars="[[&quot;Best&quot;,60],[&quot;Best − 1 Tick&quot;,30],[&quot;Best − 2 Ticks&quot;,0],[&quot;Best − 3 Ticks&quot;,10],[&quot;Best − 4 Ticks&quot;,0]]">
+
+</div>
+<small>买单示例；价格越往下越远离 Best
+Bid。数量为说明机制而构造。</small>
+</div>
+<h2 id="问题一random-allocation-导致-best-quantity-不必要地减少">5.
+问题一：Random Allocation 导致 Best Quantity 不必要地减少</h2>
+<p>会议时间：14:28–18:15</p>
+<p>假设当前 Posting Budget 为100 Lots，Best Price 已经有60
+Lots，而下一次计算的随机比例是50%。</p>
+<p>现有逻辑可能会：</p>
+<ul>
+<li>将 Best Quantity 从60 Lots减少到50 Lots；</li>
+<li>将释放出来的10 Lots重新配置至其他价格档位。</li>
+</ul>
+<p>但实际上，60 Lots仍然处于原本允许的50%–80%范围内。</p>
+<p>因此，这次调整不是因为 Budget 不足，也不是因为违反 Display
+Cap，而仅仅是因为 Random Target 发生了变化。</p>
+<div class="figure">
+<strong>Best Quantity Reduction</strong><small>总预算保持100
+Lots</small>
+<p>
+现有订单
+</p>
+<div class="stackbar">
+<span style="width:60%">Best 60</span><span class="other"
+style="width:40%">其他 40</span>
+</div>
+<p>
+↓ Random Ratio 变为50%
+</p>
+<p>
+当前逻辑
+</p>
+<div class="stackbar">
+<span style="width:50%">Best 50</span><span class="red"
+style="width:10%">10</span><span class="other" style="width:40%">其他
+40</span>
+</div>
+<small>10 Lots从原有Best订单中移除。</small>
+<p>
+建议逻辑
+</p>
+<div class="stackbar">
+<span class="greenbar" style="width:60%">Best 60</span><span
+class="other" style="width:40%">其他 40</span>
+</div>
+<small>保留仍处于合法范围内的Best订单。</small>
+</div>
+<h3 id="为什么这个问题重要">5.1 为什么这个问题重要</h3>
+<p>虽然减少订单数量不一定会使剩余订单丧失原有 Queue
+Priority，但是被减少的数量如果之后重新加入，则可能成为新的排队订单。</p>
+<p>具体优先级处理还需要核对交易所规则以及系统采用的 Amend 方式。</p>
+<p>因此可能产生以下损失：</p>
+<ul>
+<li>Queue Position 损失；</li>
+<li>Passive Fill Probability 下降；</li>
+<li>不必要的 Order Amendment；</li>
+<li>增加系统和交易所消息负担；</li>
+<li>由于 Passive Fill 不足，后续被迫 Take。</li>
+</ul>
+<h3 id="推荐的-best-quantity-管理原则">5.2 推荐的 Best Quantity
+管理原则</h3>
+<p>如果当前数量满足：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mtext mathvariant="normal">best</mtext></msub><mo>≤</mo><msub><mi>Q</mi><mtext mathvariant="normal">best</mtext></msub><mo>≤</mo><msub><mi>U</mi><mtext mathvariant="normal">best</mtext></msub></mrow><annotation encoding="application/x-tex">L_{\text{best}}\leq Q_{\text{best}}\leq U_{\text{best}}</annotation></semantics></math></p>
+<p>且没有违反 Global Budget、Display Cap、Limit Price
+等硬性约束，则不应仅因为 Random Target 变化而调整 Best Quantity。</p>
+<p>但是这里还需要明确两类范围：</p>
+<ul>
+<li><strong>Preferred Range</strong>：理想配置比例，例如50%–80%；</li>
+<li><strong>Hard
+Constraint</strong>：真正不能违反的数量上限和风险限制。</li>
+</ul>
+<p>即使现有 Best Quantity 超过 Preferred
+Range，也不一定需要立即减量。应根据是否存在真实的预算冲突作出决定。</p>
+<p>我建议将 Best Allocation 从严格的 Target-Based Management 改为
+<strong>Range-Based / State-Preserving Management</strong>。</p>
+<h2 id="问题二非-best-档位的随机数量配置过于机械">6. 问题二：非 Best
+档位的随机数量配置过于机械</h2>
+<p>会议时间：07:38–10:24</p>
+<p>会议中提到，当前两个非 Best 档位的分配逻辑似乎是：</p>
+<ol type="1">
+<li>两边各分配25%；</li>
+<li>将剩余50%随机分配给其中一个档位；</li>
+<li>最终形成75:25或25:75。</li>
+</ol>
+<p>这个逻辑虽然包含随机计算，但实际分配结果非常有限。</p>
+<p>建议改成：</p>
+<ul>
+<li>随机选择一个连续分配比例；</li>
+<li>优先将较多数量配置给更接近 Best 的档位；</li>
+<li>剩余数量分配给另一档；</li>
+<li>考虑各档位已经存在的 Outstanding Quantity；</li>
+<li>考虑各档位剩余 Display Capacity。</li>
+</ul>
+<p>例如：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">near</mtext></msub><mo>=</mo><mi>α</mi><msub><mi>Q</mi><mtext mathvariant="normal">remaining</mtext></msub></mrow><annotation encoding="application/x-tex">Q_{\text{near}}=\alpha Q_{\text{remaining}}</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">far</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>Q</mi><mtext mathvariant="normal">remaining</mtext></msub></mrow><annotation encoding="application/x-tex">Q_{\text{far}}=(1-\alpha)Q_{\text{remaining}}</annotation></semantics></math></p>
+<p>其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+可以在经过验证的范围内随机取值，而不是仅产生两个离散比例。</p>
+<h2 id="问题三选中档位被-cap-后不再尝试其他档位">7. 问题三：选中档位被
+Cap 后，不再尝试其他档位</h2>
+<p>会议时间：07:40–08:35、27:21–30:12</p>
+<p>这是我认为当前 Posting Allocation 中最值得优先修改的问题之一。</p>
+<p>假设剩余 Posting Budget 为80 Lots。</p>
+<div class="figure">
+<strong>候选价格档位的剩余容量</strong>
+<div class="bars"
+data-bars="[[&quot;Best − 1（选中）&quot;,10],[&quot;Best − 2（未选中）&quot;,40],[&quot;Best − 3（选中）&quot;,15],[&quot;Best − 4（未选中）&quot;,50]]">
+
+</div>
+<div class="pair">
+<div class="stage">
+当前选中档位总容量 <b>25</b><br>55 Lots无法配置
+</div>
+<div class="stage green">
+全部候选档位总容量 <b>115</b><br>足够配置80 Lots
+</div>
+</div>
+</div>
+<p>这种情况下，并不是真正的市场 Posting Capacity
+不足，而是随机选择算法没有充分使用可用容量。</p>
+<h3 id="建议的新流程">建议的新流程</h3>
+<ol type="1">
+<li>保留符合约束的 Existing Orders。</li>
+<li>计算 Remaining Budget。</li>
+<li>计算每个价格档位的 Available Capacity。</li>
+<li>选择有剩余容量的档位进行补充。</li>
+<li>当选中档位达到 Cap 后，尝试其他合法档位。</li>
+<li>只有在全部合理档位均无法继续 Posting 时，才考虑向 MIX 转移
+Budget。</li>
+</ol>
+<p>需要注意的是，MIX 与 TSE 最终如何分配，仍然需要服从整个 VWAP 的 Venue
+Budget 设计，不能单纯为了把 TSE Budget 用完而扩大市场暴露。</p>
+<h1 id="part-iv.-peggingposting-range-与现有订单的管理">Part IV.
+Pegging、Posting Range 与现有订单的管理</h1>
+<h2 id="现有-pegging-logic">8. 现有 Pegging Logic</h2>
+<p>会议时间：11:15–20:28</p>
+<p>目前 Best Posting 存在 Pegging 机制。当 Best Price 移动时，Pegged
+Order 会跟随 Best Price 移动，而订单数量基本保持不变。</p>
+<p>到下一个30秒 Calculation Cycle，再根据新的 Market Price、Budget 和
+Random Allocation 重新计算数量。</p>
+<p>现有系统主要观察五档 Order Book。</p>
+<p>因此，原来处于 Best − 3 Ticks 的订单，在 Best Price
+向上移动后，有可能超出当前允许的五档范围，进而被取消。</p>
+<h2 id="五档限制是否仍然合理">9. 五档限制是否仍然合理？</h2>
+<p>会议中确认了一个重要的技术事实：</p>
+<p><strong>系统目前观察五档盘口数据，但并不意味着系统只能在五档范围内保留或发送订单。</strong></p>
+<p>系统可以记录自身订单的价格和数量。只是超过可见盘口后，无法准确掌握该价格档位的其他市场订单情况。</p>
+<p>这意味着以下三项实际上应当分开定义：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>含义</th>
+<th>当前情况</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Market Data Depth</td>
+<td>系统可以观察多少档盘口</td>
+<td>五档</td>
+</tr>
+<tr class="even">
+<td>New Posting Range</td>
+<td>允许新订单配置到距离Best多少档的位置</td>
+<td>主要为五档范围</td>
+</tr>
+<tr class="odd">
+<td>Existing Order Retention Range</td>
+<td>已存在订单允许保留到多远</td>
+<td>当前主要受五档范围约束</td>
+</tr>
+</tbody>
+</table>
+<p>我认为，过去实际上将三个不同的概念绑定在了一起。</p>
+<p>但从设计上讲，它们没有必要完全一致。</p>
+<div class="figure">
+<strong>Posting Range 与 Retention Range 分离示例</strong>
+<div id="tickrange" class="tickrange">
+
+</div>
+<small>例如，仍然观察前五档盘口，但允许特定股票的已有订单保留在距离Best十档以内的位置。具体阈值需根据数据确定。</small>
+</div>
+<h2 id="为什么不应该立即-cancel-超出五档的订单">10. 为什么不应该立即
+Cancel 超出五档的订单</h2>
+<p>假设一个股票在30秒内经常向上或向下移动多个 Ticks。</p>
+<p>原有订单可能因为暂时远离 Best 而被取消，但几秒之后 Market Price
+又回到该订单附近。</p>
+<p>这时候，如果保留原来的订单：</p>
+<ul>
+<li>可能以更有利的价格成交；</li>
+<li>不需要重新发送订单；</li>
+<li>对于尚未改变价格的订单，能够尽可能保留原有 Queue Position；</li>
+<li>减少 Cancellation 和 Reposting。</li>
+</ul>
+<p>但保留过远的订单也有缺点：</p>
+<ul>
+<li>占用 Global Posting Budget；</li>
+<li>可能导致 Best Price 没有足够的可配置数量；</li>
+<li>无法准确观察远端价格档位的市场深度；</li>
+<li>在价格持续单向移动时，订单可能长期无法执行；</li>
+<li>当市场价格返回时，可能面临 Adverse Selection。</li>
+</ul>
+<p>因此，会议提出的十档范围更适合作为 <strong>Existing Order Retention
+Range
+的初始研究参数</strong>，而不是直接将所有新订单配置到十档甚至十五档范围。</p>
+<h2 id="建议的订单削减顺序">11. 建议的订单削减顺序</h2>
+<p>当 Outstanding Quantity 超过当前允许的 Budget
+时，建议在其他条件相同的情况下优先削减远离 Best 的订单。</p>
+<div class="figure">
+<div class="bars"
+data-bars="[[&quot;Best（优先保留）&quot;,60],[&quot;Best − 1（尽量保留）&quot;,20],[&quot;Best − 2（必要时减少）&quot;,10],[&quot;Best − 5（优先减少）&quot;,20],[&quot;Best − 8（优先取消）&quot;,10]]">
+
+</div>
+<p>
+当前 Outstanding：120 Lots；新 Posting Budget：90 Lots
+</p>
+<small>示例：先从最远的两个价格档位减少30
+Lots，而不是重新随机配置全部订单。</small>
+</div>
+<p>进一步的设计可以考虑每张订单的：</p>
+<ul>
+<li>Distance from Best；</li>
+<li>Order Age；</li>
+<li>Queue Position Estimate；</li>
+<li>Expected Fill Probability；</li>
+<li>Expected Execution Cost；</li>
+<li>Adverse Selection Risk。</li>
+</ul>
+<p>但第一阶段没有必要直接引入复杂的预测模型，可以先实现简单、可解释的订单保留规则。</p>
+<h1 id="part-v.-randomization-机制的内在矛盾">Part V. Randomization
+机制的内在矛盾</h1>
+<h2 id="三分钟固定-random-ratio">12. 三分钟固定 Random Ratio</h2>
+<p>会议时间：23:48–27:21</p>
+<p>当前 Random Ratio
+据会议描述会保持约三分钟，可能是从订单开始时间起每三分钟更新一次。</p>
+<p>它最初的设计目标可能包括：</p>
+<ul>
+<li>防止每30秒重新计算 Random Allocation 导致订单数量持续变化；</li>
+<li>降低 Amendment Frequency；</li>
+<li>降低市场参与者识别算法交易模式的可能性。</li>
+</ul>
+<p>但是，这三个目标并没有完全一致。</p>
+<h3 id="当前设计的矛盾">12.1 当前设计的矛盾</h3>
+<table>
+<thead>
+<tr class="header">
+<th>设计目标</th>
+<th>当前实现</th>
+<th>潜在矛盾</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>隐藏订单模式</td>
+<td>使用随机比例</td>
+<td>三分钟内比例保持不变</td>
+</tr>
+<tr class="even">
+<td>减少订单修改</td>
+<td>固定随机数三分钟</td>
+<td>三分钟到期后仍可能集中修改</td>
+</tr>
+<tr class="odd">
+<td>保持Best订单</td>
+<td>使用随机Target</td>
+<td>Target变化时可能不必要地减量</td>
+</tr>
+<tr class="even">
+<td>引入随机性</td>
+<td>定时改变比例</td>
+<td>固定更新周期本身可能形成规律</td>
+</tr>
+</tbody>
+</table>
+<p>这里不能简单认为三分钟固定一定会被市场识别。还需要结合真实的 Order
+Message Pattern 判断。</p>
+<p>但从机制设计来看，随机数的生命周期不应该直接决定 Existing Order
+是否需要被修改。</p>
+<h2 id="建议state-based-randomization">13. 建议：State-Based
+Randomization</h2>
+<p>将 Randomization 从全量订单配置规则改为 <strong>Incremental Order
+Allocation Rule</strong>。</p>
+<p>也就是说：</p>
+<ul>
+<li>对于已经存在且符合约束的订单，不重新随机配置；</li>
+<li>只有新增 Posting Budget 时，才决定新增数量的随机分配；</li>
+<li>只有出现真实的约束冲突时，才需要削减原有订单；</li>
+<li>Random Target 的改变本身不应成为 Cancel 或 Amend 的触发条件。</li>
+</ul>
+<p>这样的设计可以同时保留随机性和订单稳定性。</p>
+<h1 id="part-vi.-display-cap-的设计问题">Part VI. Display Cap
+的设计问题</h1>
+<h2 id="current-display-cap">14. Current Display Cap</h2>
+<p>会议时间：30:12–38:30</p>
+<p>根据会议内容推断，现有 Display Cap 大致是：</p>
+<ul>
+<li>根据历史 Order Book Depth 计算基准数量；</li>
+<li>使用随机比例决定允许展示的最大数量；</li>
+<li>会中反复提及80%–500%左右的范围；</li>
+<li>可能针对 Best、Best − 1、Best − 2 等相对档位分别设置比例；</li>
+<li>在订单或股票层面较长时间固定，可能午间更新一次。</li>
+</ul>
+<p>但是以下细节尚未明确：</p>
+<ul>
+<li>基准究竟是过去五日平均 Best Depth，还是各档位平均 Depth？</li>
+<li>是否使用 Bid 和 Ask 两侧平均？</li>
+<li>Random Cap 是以 Parent Order、Symbol、Child Order
+还是其他对象为单位？</li>
+<li>各档位是否使用独立随机数？</li>
+<li>午间重新计算的是历史基准还是 Random Multiplier？</li>
+</ul>
+<p>需要通过代码确认，不能仅凭会议里的例子认定这些都是实际生产参数。</p>
+<h2 id="固定-display-cap-导致路径依赖">15. 固定 Display Cap
+导致路径依赖</h2>
+<p>假设两个相同股票、相同方向、相同规模的 VWAP 订单：</p>
+<div class="figure">
+<div class="pair">
+<div class="stage">
+<small>Order A</small>
+<h3>
+80%
+</h3>
+较严格的 Display Cap<br>全天可能受到较严的数量限制。
+</div>
+<div class="stage green">
+<small>Order B</small>
+<h3>
+500%
+</h3>
+较宽松的 Display Cap<br>理论上拥有更高的展示容量。
+</div>
+</div>
+<div class="bars"
+data-bars="[[&quot;Order A&quot;,80],[&quot;Order B&quot;,500]]"
+data-max="500">
+
+</div>
+</div>
+<p>两个订单的理论 Cap 相差6.25倍。</p>
+<p>如果这个上限确实成为 Binding Constraint，那么随机数可能对整笔 Parent
+Order 的执行结果产生实质性影响。</p>
+<p>尤其是薄板股票：</p>
+<ol type="1">
+<li>历史 Best Depth 较小；</li>
+<li>随机抽取到较低的 Display Cap；</li>
+<li>Best Posting Quantity 受到限制；</li>
+<li>部分非 Best 档位也受到限制；</li>
+<li>五档以内无法配置全部 Posting Budget；</li>
+<li>未配置数量转移至 MIX；</li>
+<li>若 MIX 成交不足，VWAP Progress 落后；</li>
+<li>后续触发 Take。</li>
+</ol>
+<p>如果这一链条真实存在，Display Cap
+就不仅是一个用于防止过量展示的保护参数，而可能成为主动影响执行速度的参数。</p>
+<h2 id="display-cap-是安全机制还是实际执行瓶颈">16. Display Cap
+是安全机制，还是实际执行瓶颈？</h2>
+<p>这是会议后半段出现的重要问题。</p>
+<p>如果正常订单几乎从来不会达到 Display Cap，那么：</p>
+<ul>
+<li>增加随机范围意义有限；</li>
+<li>将300%改为80%–500%的随机比例，可能不会产生实际效果；</li>
+<li>不需要频繁更新 Display Cap；</li>
+<li>可以考虑使用更加简单、可解释的固定保护上限。</li>
+</ul>
+<p>反之，如果 Display Cap 经常被触发，那么就需要重新评估：</p>
+<ul>
+<li>历史深度基准；</li>
+<li>股票 Cluster；</li>
+<li>Posting Range；</li>
+<li>Time of Day；</li>
+<li>Parent Order Size；</li>
+<li>Order Allocation。</li>
+</ul>
+<p>所以在修改 Display Cap 之前，应该先回答：</p>
+<p><strong>Display Cap 在真实 Low Touch VWAP 中到底是否为 Binding
+Constraint？</strong></p>
+<p>这也是小野さん数据调查中最重要的部分之一。</p>
+<h1
+id="part-vii.-tse-tick-sizetrading-frequency-与-market-microstructure">Part
+VII. TSE Tick Size、Trading Frequency 与 Market Microstructure</h1>
+<p>这一部分是我认为本次会议最有价值的讨论。</p>
+<p>它直接关系到为什么之前设计的 VWAP Posting Logic，在现在的 TSE
+股票中可能表现得不够合理。</p>
+<h2 id="tick-size-变化如何改变-posting-的实际意义">17. Tick Size
+变化如何改变 Posting 的实际意义</h2>
+<p>旧 Posting Logic 的设计时代，部分股票的 Tick Size 与目前不同。</p>
+<p>会议指出，现有规则制定时，TOPIX Mid400 等股票尚未经历后来的 Tick Size
+调整。</p>
+<p>当 Tick Size
+缩小时，即使股票实际的经济价格波动幅度完全没有变化，同样的波动也会对应更多个
+Ticks。</p>
+<p>下面可以交互查看这个关系。</p>
+<div id="tickcalc" class="figure">
+<strong>Tick Size 与 Posting Coverage</strong>
+<div class="controls">
+<label>股票价格（JPY）<input id="price" type="number" value="1000" min="1"></label><label>Tick
+Size（JPY）<select id="tick"><option>0.1</option><option selected>0.5</option><option>1.0</option><option>5.0</option></select></label><label>观察期间的价格波动（bps）：
+<output id="moveval">
+40
+</output>
+<input id="move" type="range" min="5" max="100" step="5" value="40"></label>
+</div>
+<div id="tickresult" class="result">
+
+</div>
+<div id="tickbars">
+
+</div>
+<small>简化模型，假设Tick
+Size在整个价格区间保持不变。这里显示的是示例参数，并非东证最新的实际Tick
+Size表。</small>
+</div>
+<p>因此，固定五档 Posting
+Range，在不同股票上对应的真实经济幅度可能完全不同。</p>
+<p>例如：</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Tick Size</th>
+<th style="text-align: right;">五个Ticks对应的价格距离</th>
+<th style="text-align: right;">股价1,000日元时</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">5日元</td>
+<td style="text-align: right;">25日元</td>
+<td style="text-align: right;">250bps</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1日元</td>
+<td style="text-align: right;">5日元</td>
+<td style="text-align: right;">50bps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.5日元</td>
+<td style="text-align: right;">2.5日元</td>
+<td style="text-align: right;">25bps</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.1日元</td>
+<td style="text-align: right;">0.5日元</td>
+<td style="text-align: right;">5bps</td>
+</tr>
+</tbody>
+</table>
+<p>这张表仅用于说明 Tick Size 与价格距离的关系。</p>
+<p>由此可见：</p>
+<p><strong>固定 Tick 数量并不是固定的经济价格暴露范围。</strong></p>
+<h2 id="topix-100-的盘口可能比想象中更薄更活跃">18. TOPIX 100
+的盘口可能比想象中更薄、更活跃</h2>
+<p>会议时间：38:34–48:50</p>
+<p>会上提出的观察包括：</p>
+<ul>
+<li>TOPIX 100 的单档 Order Book Depth 相对较薄；</li>
+<li>Market Trading Volume 相对于单档 Depth 非常大；</li>
+<li>一分钟内可能经历多次 Best Price 变化；</li>
+<li>某些股票一分钟内的波动可能达到十至二十个 Ticks；</li>
+<li>Mid400 的部分统计中，30秒左右也可能出现多次 Best Price 变化；</li>
+<li>Cluster 2 和 Cluster 3 的标签可能存在颠倒问题。</li>
+</ul>
+<p>其中具体频率及 Tick 数值并未得到最终验证。</p>
+<p>这与过去对于大型股的直觉存在一定差异。</p>
+<p>通常会认为大型股：</p>
+<ul>
+<li>Liquidity 较好；</li>
+<li>Order Book 较厚；</li>
+<li>Price 较稳定；</li>
+<li>Posting 比较容易。</li>
+</ul>
+<p>但 Liquidity 较好，并不一定意味着每个 Tick 的显示深度较大。</p>
+<p>在 Tick Size
+较细的情况下，流动性可以分散到更多价格档位，单档深度较薄，而成交和报价更新非常频繁。</p>
+<div class="figure">
+<div class="pair">
+<div>
+<b>较粗 Tick</b>
+<div class="bars"
+data-bars="[[&quot;Best&quot;,90],[&quot;−1&quot;,110],[&quot;−2&quot;,72],[&quot;−3&quot;,60],[&quot;−4&quot;,38]]"
+data-max="110">
+
+</div>
+<small>数量集中在相对较少的档位。</small>
+</div>
+<div>
+<b>较细 Tick</b>
+<div class="bars"
+data-bars="[[&quot;Best&quot;,40],[&quot;−1&quot;,28],[&quot;−2&quot;,34],[&quot;−3&quot;,23],[&quot;−4&quot;,32],[&quot;−5&quot;,30],[&quot;−6&quot;,24],[&quot;−7&quot;,18],[&quot;−8&quot;,23],[&quot;−9&quot;,16]]"
+data-max="110">
+
+</div>
+<small>流动性可能分散在更多档位。</small>
+</div>
+</div>
+<small>示意图，不代表实际 TOPIX 100 Order Book 数据，也不意味着细 Tick
+必然导致单档深度下降。</small>
+</div>
+<h2 id="trading-frequency-必须区分六种不同的概念">19. Trading Frequency
+必须区分六种不同的概念</h2>
+<p>会议中的讨论把 Trading Frequency、Best Price 的移动以及 Tick
+波动联系在了一起。但是在正式分析时，不能把这些统计量当作同一个指标。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th>定义</th>
+<th>对Posting的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Trade Frequency</td>
+<td>单位时间内市场成交笔数</td>
+<td>市场主动成交机会</td>
+</tr>
+<tr class="even">
+<td>Quote Update Frequency</td>
+<td>单位时间内报价更新次数</td>
+<td>Order Book 更新速度</td>
+</tr>
+<tr class="odd">
+<td>Best Price Change Frequency</td>
+<td>Best Bid或Best Ask发生价格变化的次数</td>
+<td>Pegging及Repricing频率</td>
+</tr>
+<tr class="even">
+<td>Mid Price Change Frequency</td>
+<td>Mid Price发生变化的次数</td>
+<td>短期价格运动</td>
+</tr>
+<tr class="odd">
+<td>Tick Range</td>
+<td>观察期间最高与最低价格的Tick距离</td>
+<td>Posting Range及订单保留范围</td>
+</tr>
+<tr class="even">
+<td>Gross Tick Movement</td>
+<td>所有价格变化绝对值的合计</td>
+<td>市场运动路径、Churn风险</td>
+</tr>
+</tbody>
+</table>
+<p>例如，30秒内 Best Price 发生十次变化，并不代表价格净移动十个
+Ticks。</p>
+<p>价格可能只在两个相邻 Tick 之间反复变化。</p>
+<div class="figure">
+<b>示例A：高频往返波动</b>
+<div class="linechart" data-values="[0,1,0,1,0,1,0,-1,0,1,0]"
+data-color="#D58C39" data-min="-2" data-max="2" data-start="0s"
+data-end="30s">
+
+</div>
+<small>变化10次，净位移0 Tick，价格范围2
+Ticks。</small><b>示例B：单向价格移动</b>
+<div class="linechart" data-values="[0,1,2,3,4,5,6,7,8,9,10]"
+data-min="0" data-max="10" data-start="0s" data-end="30s">
+
+</div>
+<small>同样变化10次，但净位移和价格范围都为10 Ticks。</small>
+</div>
+<p>这两种股票对于 VWAP Posting 应该使用不同的策略。</p>
+<h3 id="示例a高频往返波动">示例A：高频往返波动</h3>
+<p>可能更适合：</p>
+<ul>
+<li>降低 Pegging 的敏感度；</li>
+<li>保留已有 Passive Orders；</li>
+<li>避免频繁 Cancel / Replace；</li>
+<li>适当在 Best 以外配置订单；</li>
+<li>给 Passive Fill 更多时间。</li>
+</ul>
+<h3 id="示例b单向持续移动">示例B：单向持续移动</h3>
+<p>可能更需要：</p>
+<ul>
+<li>根据订单方向调整紧迫度；</li>
+<li>检查远端订单是否长期占用预算；</li>
+<li>根据价格趋势改变 Posting 和 Take 的平衡；</li>
+<li>防止因保留旧订单而导致执行进度持续落后。</li>
+</ul>
+<p><strong>单纯依据 Best Price Change Count 不能决定最优 Posting
+Range。</strong></p>
+<h2 id="为什么不能直接用一分钟统计量除以二推算30秒">20.
+为什么不能直接用一分钟统计量除以二推算30秒</h2>
+<p>会议中讨论了一分钟内价格移动约七个
+Ticks，以及30秒频率下可能对应的波动量。</p>
+<p>但是这取决于所谓“移动七个 Ticks”具体指什么。</p>
+<p>不同指标具有不同的时间尺度关系：</p>
+<table>
+<thead>
+<tr class="header">
+<th>一分钟指标</th>
+<th>能否直接除以2估计30秒</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>成交笔数</td>
+<td>在稳定成交强度假设下，可以近似</td>
+</tr>
+<tr class="even">
+<td>Quote Update Count</td>
+<td>在事件强度稳定时，可以近似</td>
+</tr>
+<tr class="odd">
+<td>Gross Tick Movement</td>
+<td>在平稳条件下，期望值可能近似线性</td>
+</tr>
+<tr class="even">
+<td>Absolute Net Price Change</td>
+<td>不应直接除以2</td>
+</tr>
+<tr class="odd">
+<td>High-Low Range</td>
+<td>不应直接除以2</td>
+</tr>
+<tr class="even">
+<td>Maximum Adverse Excursion</td>
+<td>不应直接除以2</td>
+</tr>
+</tbody>
+</table>
+<p>例如，在简化的随机扩散模型中，价格波动规模通常更接近：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∝</mo><msqrt><mi>T</mi></msqrt></mrow><annotation encoding="application/x-tex">\sigma(T)\propto\sqrt{T}</annotation></semantics></math></p>
+<p>因此，如果一分钟价格波动为七个
+Ticks，在这一特定模型下，30秒对应的典型波动尺度约为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><msqrt><mfrac><mn>30</mn><mn>60</mn></mfrac></msqrt><mo>≈</mo><mn>4.95</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> Ticks</mtext></mrow></mrow><annotation encoding="application/x-tex">7\sqrt{\frac{30}{60}}\approx4.95\text{ Ticks}</annotation></semantics></math></p>
+<p>而不是3.5个 Ticks。</p>
+<p>当然，真实市场存在价格跳跃、买卖价差反弹以及交易强度变化，不应该直接使用这一公式替代真实统计。</p>
+<h3 id="建议实际计算以下时间窗口">建议实际计算以下时间窗口</h3>
+<ul>
+<li>1秒；</li>
+<li>4秒；</li>
+<li>10秒；</li>
+<li>30秒；</li>
+<li>60秒；</li>
+<li>180秒。</li>
+</ul>
+<p>其中4秒和30秒尤其重要，因为会议中讨论到这两个不同的处理频率。</p>
+<p>需要精确核对：</p>
+<ul>
+<li>Algorithim Calculation Cycle；</li>
+<li>Market Data Update；</li>
+<li>Pegging Evaluation；</li>
+<li>Benchmark Order Management；</li>
+</ul>
+<p>这些动作是否由不同的 Timer 或 Market Event 驱动。</p>
+<h1 id="part-viii.-trading-frequency-对-posting-logic-的影响">Part VIII.
+Trading Frequency 对 Posting Logic 的影响</h1>
+<h2 id="高频更新股票不一定应该把最多数量放在-best">21.
+高频更新股票不一定应该把最多数量放在 Best</h2>
+<p>目前 Posting Allocation 要求 Best Price 持有约50%–80%的数量。</p>
+<p>在价格比较稳定的股票中，这个设计容易理解，因为 Best
+通常拥有较高的成交优先级。</p>
+<p>但对于价格更新非常频繁的股票，这个假设需要重新分析。</p>
+<h3 id="潜在问题">21.1 潜在问题</h3>
+<p>如果 Best Price 每隔几秒就发生变化，且 Pegging 自动跟随
+Best，那么大量订单可能反复 Reprice。</p>
+<p>这样可能导致：</p>
+<ul>
+<li>Pegging Frequency 上升；</li>
+<li>无法充分利用旧价格的 Queue；</li>
+<li>增加订单修改数量；</li>
+<li>比较容易暴露持续性的订单行为；</li>
+<li>在价格回撤时错过原本可以获得的更有利成交。</li>
+</ul>
+<h3 id="更深价格档位的-posting-机会">21.2 更深价格档位的 Posting
+机会</h3>
+<p>对于有明显往返波动的股票，可以研究将部分订单配置在 Best − 1 至 Best −
+3 Ticks 等位置。</p>
+<p>当价格向下波动时，这些订单可能自然成为新的
+Best，并获得成交机会，而不需要持续追随原来的 Best。</p>
+<div class="figure">
+<div class="linechart"
+data-values="[100,99,100,99,98,99,97,98,99,100,99]" data-min="95"
+data-max="100" data-start="开始" data-end="时间" data-hlines="[98,97]">
+
+</div>
+<small>蓝线：Best Bid变化；绿色虚线：Existing Buy
+Orders。绿色订单预先配置在较低价格，价格回落时可能获得被动成交机会。但Best到达该价格不等于订单必然成交。</small>
+</div>
+<p>这里有一个重要前提：</p>
+<p><strong>高频率报价变化必须真的转换为有利的被动成交机会。</strong></p>
+<p>如果价格频繁变化主要是因为行情信息冲击，而不是暂时性的流动性扰动，那么深档位
+Posting 同样可能遭受 Adverse Selection。</p>
+<p>所以要同时分析：</p>
+<ul>
+<li>Price Reversal Probability；</li>
+<li>Passive Fill Probability；</li>
+<li>Queue Depletion；</li>
+<li>Markout；</li>
+<li>Trade Direction；</li>
+<li>Quote-to-Trade Ratio。</li>
+</ul>
+<h2 id="会议内部一个值得明确的设计矛盾">22.
+会议内部一个值得明确的设计矛盾</h2>
+<p>会议前半段强调：</p>
+<blockquote>
+<p>Best 应当尽量保留，不应该减少其数量。</p>
+</blockquote>
+<p>后半段又提出：</p>
+<blockquote>
+<p>对于高频波动股票，可能不应该把大量订单放在 Best，甚至可以从 Best − 2
+或 Best − 3 Ticks 开始配置。</p>
+</blockquote>
+<p>这两个观点表面上存在矛盾。</p>
+<p>但实际上可以通过分离两层逻辑解决。</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>负责的事情</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Strategic Posting Policy</td>
+<td>决定应该在什么价格区域配置多少数量</td>
+</tr>
+<tr class="even">
+<td>Existing Order Management</td>
+<td>决定已经存在的订单是否应该保留、减少或取消</td>
+</tr>
+</tbody>
+</table>
+<p>战略层可以决定：</p>
+<ul>
+<li>对稳定股票，Best Allocation 较高；</li>
+<li>对高频波动股票，Best Allocation 较低；</li>
+<li>对某些股票，允许 Best 以外的 Initial Posting。</li>
+</ul>
+<p>订单管理层则负责：</p>
+<ul>
+<li>不因为随机数变化而随意 Cancel；</li>
+<li>不因为短暂价格变化就破坏已有订单；</li>
+<li>在实际约束发生冲突时进行必要的调整。</li>
+</ul>
+<p><strong>保护 Existing Best Order 与减少对 Best
+的战略依赖，是两个完全可以同时成立的设计目标。</strong></p>
+<h1 id="part-ix.-trading-frequency-对-take-logic-的影响">Part IX.
+Trading Frequency 对 Take Logic 的影响</h1>
+<h2 id="当前-take-trigger-的根本问题">23. 当前 Take Trigger
+的根本问题</h2>
+<p>会议时间：43:30–45:14</p>
+<p>目前的逻辑大致为：</p>
+<ul>
+<li>如果 Execution Progress 低于 Minimum Band；</li>
+<li>开始 Catch-up；</li>
+<li>按指定 Catch-up Target 尝试集中 Take。</li>
+</ul>
+<p>具体 Catch-up Target 是 Minimum、Reference
+还是两者之间的位置，需要进一步核对代码。</p>
+<p>会议提出的问题并不是 Completely Remove Take，而是：</p>
+<p><strong>不应该仅因为短暂低于 Minimum
+Band，就不加区分地立即进行较大量的 Take。</strong></p>
+<p>特别是在短期 Passive Fill Probability 很高的股票中，过早 Take
+可能失去通过 Posting 成交的机会。</p>
+<div class="figure">
+<b>同样的 Behind
+状态，不同的市场执行机会</b><svg viewBox="0 0 350 200" role="img" aria-label="执行进度示意图"><path d="M35 140C115 115 200 67 338 20" fill="none" stroke="#8293A6" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M35 166C115 141 200 93 338 46" fill="none" stroke="#C58F47" stroke-width="2" stroke-dasharray="5 4"/><path d="M35 159L90 140L145 137L165 127" fill="none" stroke="#6B7F91" stroke-width="2.5"/><path d="M165 127V108L205 92L260 69L338 34" fill="none" stroke="#CE675D" stroke-width="2.5"/><path d="M165 127L200 123L235 92L260 69L338 34" fill="none" stroke="#218866" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="165" cy="127" r="4" fill="#CE675D"/><g font-size="10" fill="#344256"><text x="165" y="150" text-anchor="middle">Behind</text><text x="330" y="12" text-anchor="end">Reference</text><text x="330" y="58" text-anchor="end">Minimum
+Band</text><text x="35" y="190">时间</text><text x="17" y="88" transform="rotate(-90 17 88)">执行进度</text></g></svg><small>红线：Immediately
+Take；绿线：Allow Passive Catch-up。绿色为假设存在足够Passive
+Fill机会时的执行路径，而非实际绩效保证。</small>
+</div>
+<h2 id="posting-不足可能成为-take-增加的上游原因">24. Posting
+不足可能成为 Take 增加的上游原因</h2>
+<p>我认为需要特别调查以下因果关系。</p>
+<div class="diagram">
+<div class="stage">
+Fine Tick / Frequent Price Changes
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="pair">
+<div class="stage">
+固定五档限制<br>Pegging / Cancel增加
+</div>
+<div class="stage">
+单档Depth较薄<br>Display Cap限制
+</div>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage warm">
+有效 Posting Quantity 不足
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage">
+Passive Fill Opportunity 下降
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage">
+Execution Progress 低于 Minimum
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage redstage">
+Take Frequency / Take Quantity 增加<br>可能提高 Spread Cost 与 Market
+Impact
+</div>
+</div>
+<p>如果这个因果链条成立，那么过多 Take 并不完全是 Take Logic
+本身的问题。</p>
+<p>它也可能是 Posting Logic 长期未能提供足够执行机会的结果。</p>
+<p>因此，如果只调整 Take Parameter，而不改善
+Posting，可能只是暂时隐藏问题，最后导致执行进度不足。</p>
+<h2 id="推荐将-take-logic-拆分成三个决策层">25. 推荐将 Take Logic
+拆分成三个决策层</h2>
+<h3 id="layer-1trigger-是否需要-take">Layer 1：Trigger — 是否需要
+Take</h3>
+<p>考虑：</p>
+<ul>
+<li>Behind 的绝对程度；</li>
+<li>Behind 持续时间；</li>
+<li>与 Reference 的距离；</li>
+<li>Remaining Time；</li>
+<li>被动订单已经等待多久；</li>
+<li>Expected Passive Fill；</li>
+<li>Limit Price / MaxVol；</li>
+<li>Completion Risk。</li>
+</ul>
+<h3 id="layer-2quantity-应该-take-多少">Layer 2：Quantity — 应该 Take
+多少</h3>
+<p>即使需要 Take，也不代表需要一次性恢复全部缺口。</p>
+<p>可以设置：</p>
+<ul>
+<li>Per-cycle Take Quantity Limit；</li>
+<li>Participation Rate Limit；</li>
+<li>根据 Market Depth 决定的 Max Take；</li>
+<li>逐步 Catch-up Quantity；</li>
+<li>最终阶段的 Mandatory Completion。</li>
+</ul>
+<h3 id="layer-3timing-什么时候-take">Layer 3：Timing — 什么时候
+Take</h3>
+<p>考虑：</p>
+<ul>
+<li>当前 Spread；</li>
+<li>Short-term Price Trend；</li>
+<li>预计接下来的 Liquidity；</li>
+<li>Distance to End Time；</li>
+<li>Market Volatility。</li>
+</ul>
+<p>一个用于说明机制的简化定义是：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">take</mtext></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>D</mi><mtext mathvariant="normal">required</mtext></msub><mo>−</mo><mi>η</mi><msub><mi>P</mi><mtext mathvariant="normal">expected</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\text{take}}=\max(0,D_{\text{required}}-\eta P_{\text{expected}})</annotation></semantics></math></p>
+<p>其中：</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mtext mathvariant="normal">required</mtext></msub><annotation encoding="application/x-tex">D_{\text{required}}</annotation></semantics></math>：当前需要补足的执行缺口；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mtext mathvariant="normal">expected</mtext></msub><annotation encoding="application/x-tex">P_{\text{expected}}</annotation></semantics></math>：合理等待窗口内预计能够获得的
+Passive Fill；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>：对Passive
+Fill预测可信度的折扣系数。</li>
+</ul>
+<p>这一公式只是未来设计的概念说明，不是已经确定的生产算法。</p>
+<p>特别需要注意：如果你们最终把 Minimum Band 定义为真正的
+<strong>Mandatory Execution Floor</strong>，那么可等待的 Slack
+应该在另一条软性阈值中表达，而不应该频繁违反真正的 Minimum。</p>
+<p>这也和之前关于 VWAP Minimum Band 的重新定义直接相关。</p>
+<h1 id="part-x.-小野さん的分析数据问题矛盾及调查方向">Part X.
+小野さん的分析数据：问题、矛盾及调查方向</h1>
+<p>会议时间：50:47–66:09</p>
+<p>这部分非常重要。我建议你暂时不要直接根据小野さん提供的数字修改生产环境参数，而是先让
+Coding Agent 对他的原始数据及计算过程进行独立复核。</p>
+<p>需要强调的是：<strong>会议并没有证明小野さん的分析是错误的，只是发现他的统计结果与其他市场数据、执行机制以及数量级估算之间存在需要解释的差异。</strong></p>
+<h2 id="矛盾一display-cap-理论上不应该经常被触发">26. 矛盾一：Display
+Cap 理论上不应该经常被触发</h2>
+<p>会议中做了一个非常有价值的 Back-of-the-envelope Calculation。</p>
+<p>假设：</p>
+<ul>
+<li>TOPIX 100 的一分钟市场成交量约为平均 Best Depth 的8倍；</li>
+<li>我们的平均 Parent Order Size 约为3% ADV；</li>
+<li>订单在全天执行；</li>
+<li>实际 VWAP Participation Rate 近似为3%。</li>
+</ul>
+<p>定义：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><msub><mi>V</mi><mtext mathvariant="normal">market, 1min</mtext></msub><msub><mi>D</mi><mtext mathvariant="normal">best</mtext></msub></mfrac></mrow><annotation encoding="application/x-tex">R=\frac{V_{\text{market, 1min}}}{D_{\text{best}}}</annotation></semantics></math></p>
+<p>其中：</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mtext mathvariant="normal">market, 1min</mtext></msub><annotation encoding="application/x-tex">V_{\text{market, 1min}}</annotation></semantics></math>：一分钟市场成交量；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mtext mathvariant="normal">best</mtext></msub><annotation encoding="application/x-tex">D_{\text{best}}</annotation></semantics></math>：平均
+Best Depth。</li>
+</ul>
+<p>如果
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">R=8</annotation></semantics></math>，那么一分钟内我们理论上需要完成的数量为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">1min</mtext></msub><mo>=</mo><mn>3</mn><mi>%</mi><mo>×</mo><mn>8</mn><msub><mi>D</mi><mtext mathvariant="normal">best</mtext></msub></mrow><annotation encoding="application/x-tex">Q_{\text{1min}}=3\%\times8D_{\text{best}}</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">1min</mtext></msub><mo>=</mo><mn>24</mn><mi>%</mi><msub><mi>D</mi><mtext mathvariant="normal">best</mtext></msub></mrow><annotation encoding="application/x-tex">Q_{\text{1min}}=24\%D_{\text{best}}</annotation></semantics></math></p>
+<p>也就是说，即使一分钟的执行数量全部集中到一个价格档位，也只是平均 Best
+Depth 的24%。</p>
+<p>如果将其换算成30秒：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">30s</mtext></msub><mo>=</mo><mn>12</mn><mi>%</mi><msub><mi>D</mi><mtext mathvariant="normal">best</mtext></msub></mrow><annotation encoding="application/x-tex">Q_{\text{30s}}=12\%D_{\text{best}}</annotation></semantics></math></p>
+<p>如果其中一半通过 MIX / Dark 成交：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">TSE,30s</mtext></msub><mo>=</mo><mn>6</mn><mi>%</mi><msub><mi>D</mi><mtext mathvariant="normal">best</mtext></msub></mrow><annotation encoding="application/x-tex">Q_{\text{TSE,30s}}=6\%D_{\text{best}}</annotation></semantics></math></p>
+<p>进一步假设 Best Allocation 为80%：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">best,30s</mtext></msub><mo>=</mo><mn>4.8</mn><mi>%</mi><msub><mi>D</mi><mtext mathvariant="normal">best</mtext></msub></mrow><annotation encoding="application/x-tex">Q_{\text{best,30s}}=4.8\%D_{\text{best}}</annotation></semantics></math></p>
+<div class="figure">
+<b>理论执行量与Display Cap比较</b><small>基础情景：3% Participation
+Rate，Market Volume / Best Depth = 8</small>
+<div class="bars"
+data-bars="[[&quot;30秒全部执行需求&quot;,12],[&quot;30秒TSE执行需求&quot;,6],[&quot;Best执行需求&quot;,4.8],[&quot;最低Display Cap&quot;,80]]"
+data-max="100" data-unit="%">
+
+</div>
+<small>纵向比较均以平均Best
+Depth为分母。但执行流量与Outstanding存量并不是同一个概念。</small>
+</div>
+<p>如果上述假设成立，那么即使使用最低80%的 Display
+Cap，也拥有相当大的余量。</p>
+<p>因此产生了会议中的关键疑问：</p>
+<blockquote>
+<p>如果正常 VWAP 订单所需要的数量远远低于 Display
+Cap，为什么分析结果会让人认为 Display Cap 对 Posting
+有如此大的影响？</p>
+</blockquote>
+<p>这个疑问是合理的，但上面的估算还不足以证明 Display Cap
+不会成为瓶颈。</p>
+<h2 id="矛盾二execution-flow-不等于-outstanding-stock">27.
+矛盾二：Execution Flow 不等于 Outstanding Stock</h2>
+<p>这是我认为会议最后的数量级估算中，最需要补充的一点。</p>
+<p>上面的计算实际估算的是：</p>
+<p><strong>每30秒需要执行多少数量。</strong></p>
+<p>但是 Display Cap 限制的通常是：</p>
+<p><strong>一个特定时刻允许同时展示多少 Outstanding
+Quantity。</strong></p>
+<p>一个是 Flow，另一个是 Stock。</p>
+<p>两者不能直接等同。</p>
+<p>例如：</p>
+<ul>
+<li>每30秒理论执行需求为6 Lots；</li>
+<li>由于 Posting 没有成交，订单持续累积；</li>
+<li>五分钟之后，有可能存在60 Lots的 Pending / Outstanding Posting
+Demand；</li>
+<li>如果此时 Best Display Cap 为50 Lots，就可能触发限制。</li>
+</ul>
+<div class="figure">
+<b>Posting Demand累积示意</b>
+<div class="linechart" data-values="[0,6,12,18,24,30,36,42,48,54,60]"
+data-min="0" data-max="60" data-start="0s" data-end="300s"
+data-hlines="[50]" data-linear="true">
+
+</div>
+<small>蓝线：未受限的累计Posting需求；绿色虚线：Display
+Cap。示例假设每30秒新增6
+Lots且期间完全没有Fill，实际生产逻辑还会受Global
+Budget等条件限制。</small>
+</div>
+<p>此外，之前讨论过的 VWAP Posting Band
+本身可能允许算法提前展示未来的执行量。</p>
+<p>假设 Posting Budget 不只是未来30秒的执行量，而是：</p>
+<ul>
+<li>Reference 到 Upper Band 之间的差额；</li>
+<li>Ahead Budget；</li>
+<li>Catch-up 后剩余 Budget；</li>
+<li>因为 Limit Away 产生的积累量；</li>
+<li>尚未成交的 Existing Orders。</li>
+</ul>
+<p>那么实际 Outstanding Quantity 完全可能达到30秒 Target Quantity
+的好几倍。</p>
+<p>因此，首先要查清楚：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Outstanding Posting Demand</mtext><mo>≠</mo><mtext mathvariant="normal">30-second Target Execution Quantity</mtext></mrow><annotation encoding="application/x-tex">\text{Outstanding Posting Demand}\neq\text{30-second Target Execution Quantity}</annotation></semantics></math></p>
+<p>这一点也可能解释为什么会议中关于 Display Cap
+的直觉与小野さん的统计数据不一致。</p>
+<h2 id="display-cap-数量级验证工具">28. Display Cap 数量级验证工具</h2>
+<p>下面这个简化计算器可以用于检查不同股票和执行条件下，Display Cap
+是否理论上足够。</p>
+<div id="capcalc" class="figure">
+<b>Display Cap Sensitivity Analysis</b>
+<div id="capcontrols" class="controls">
+
+</div>
+<div id="capresult" class="result">
+
+</div>
+<div id="capbar">
+
+</div>
+<small>该模型假设Display Cap与Best
+Depth使用相同基准，不包含实时Fill、订单累积路径和时变流动性。Outstanding倍数用于情景分析，而非实际生产模型。</small>
+</div>
+<h2 id="矛盾三平均值掩盖了极端股票">29.
+矛盾三：平均值掩盖了极端股票</h2>
+<p>会议中还提到：</p>
+<ul>
+<li>Market Volume / Depth 的平均值约为8倍；</li>
+<li>某些上位10%的股票，可能达到100倍左右。</li>
+</ul>
+<p>这意味着只用平均值来判断 Display Cap 是否合理，很可能遗漏真正受到 Cap
+影响的股票。</p>
+<p>假设每分钟市场成交量与 Best Depth 的比值分别为8、30、50、100。</p>
+<p>采用以下假设：</p>
+<ul>
+<li>Participation Rate = 3%；</li>
+<li>TSE Allocation = 50%；</li>
+<li>Best Allocation = 80%；</li>
+<li>Calculation Interval = 30秒。</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Volume / Depth</th>
+<th style="text-align: right;">单周期Best需求</th>
+<th style="text-align: right;">5倍累积Outstanding</th>
+<th>与80% Cap比较</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">8x</td>
+<td style="text-align: right;">4.8%</td>
+<td style="text-align: right;">24%</td>
+<td>未达到</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">30x</td>
+<td style="text-align: right;">18%</td>
+<td style="text-align: right;">90%</td>
+<td>超出</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50x</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">150%</td>
+<td>超出</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100x</td>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">300%</td>
+<td>明显超出</td>
+</tr>
+</tbody>
+</table>
+<div class="figure">
+<strong>单周期Best需求 / 5周期等效Outstanding / Display Cap</strong>
+<div class="groupchart"
+data-groups="[[&quot;8x&quot;,4.8,24,80],[&quot;30x&quot;,18,90,80],[&quot;50x&quot;,30,150,80],[&quot;100x&quot;,60,300,80]]">
+
+</div>
+<small>蓝：单周期Best需求；绿：5周期等效Outstanding；橙：Display
+Cap（%）。</small>
+</div>
+<p>所以我认为会议中两种看似不同的观点其实可能同时成立：</p>
+<ul>
+<li>对于大部分普通股票，Display Cap 的确不是问题；</li>
+<li>对于少数高 Turnover / Thin Depth 股票，Display Cap
+可能是重要限制。</li>
+</ul>
+<p>应该通过 Distribution Analysis 来确认，而不是只看全体平均值。</p>
+<p>需要计算：</p>
+<ul>
+<li>Mean；</li>
+<li>Median；</li>
+<li>P75；</li>
+<li>P90；</li>
+<li>P95；</li>
+<li>P99；</li>
+<li>按照 Parent Order Notional 加权的分布。</li>
+</ul>
+<h2 id="矛盾四adv-不等于实际-intraday-participation-rate">30.
+矛盾四：ADV% 不等于实际 Intraday Participation Rate</h2>
+<p>会议中使用平均3% ADV 的订单来估算市场参加率。</p>
+<p>对于全天执行且当日市场成交量符合预期的订单，这个估算具有一定合理性。</p>
+<p>但是以下情况会打破这一假设：</p>
+<ul>
+<li>短时间执行订单；</li>
+<li>订单在上午或下午才进入；</li>
+<li>Parent Order Amend；</li>
+<li>Market Volume 低于正常 ADV；</li>
+<li>Historical Volume Curve 与实际 Volume Curve 存在差异；</li>
+<li>Limit Away 后恢复执行；</li>
+<li>当日股票出现异常流动性变化。</li>
+</ul>
+<p>例如，在市场成交量均匀的简化假设下：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Parent Order Size</th>
+<th style="text-align: right;">执行窗口内市场成交量占ADV比例</th>
+<th style="text-align: right;">理论Participation Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3% ADV</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3% ADV</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">6%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3% ADV</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">12%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3% ADV</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">30%</td>
+</tr>
+</tbody>
+</table>
+<p>因此，用 Parent Order Size / ADV 来替代真实 Intraday Participation
+Rate，可能显著低估某些订单的 Posting Demand。</p>
+<p>建议小野さん的分析按照以下维度重新分类：</p>
+<ul>
+<li>Full Day VWAP；</li>
+<li>Short Duration VWAP；</li>
+<li>Parent Order ADV%；</li>
+<li>Expected Participation Rate；</li>
+<li>Actual Participation Rate；</li>
+<li>Order Amendment；</li>
+<li>Limit Away / MaxVol；</li>
+<li>Time of Day。</li>
+</ul>
+<h2
+id="矛盾五display-cap-的历史深度与市场分析中的实时深度可能不是同一口径">31.
+矛盾五：Display Cap
+的历史深度与市场分析中的实时深度可能不是同一口径</h2>
+<p>会议中提到 Display Cap 可能基于过去五日平均 Order Book Depth。</p>
+<p>但是市场分析中的 Volume / Depth 可能来自实际 Market Data。</p>
+<p>如果两者使用不同的 Depth 定义，就不能直接比较。</p>
+<p>例如：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">market</mtext></msub><mo>=</mo><mfrac><msub><mi>V</mi><mtext mathvariant="normal">actual</mtext></msub><msub><mi>D</mi><mtext mathvariant="normal">actual</mtext></msub></mfrac></mrow><annotation encoding="application/x-tex">R_{\text{market}}=\frac{V_{\text{actual}}}{D_{\text{actual}}}</annotation></semantics></math></p>
+<p>而真正的 Display Cap 为：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">display</mtext></msub><mo>=</mo><mi>c</mi><mo>×</mo><msub><mi>D</mi><mtext mathvariant="normal">historical</mtext></msub></mrow><annotation encoding="application/x-tex">C_{\text{display}}=c\times D_{\text{historical}}</annotation></semantics></math></p>
+<p>如果当前 Depth 远大于历史 Depth，原有 Cap
+相对于当前盘口可能过于严格。</p>
+<p>如果当前 Depth 远小于历史 Depth，Cap
+相对于实时盘口可能又过于宽松。</p>
+<p>必须确认小野さん和另一份市场微观结构分析中是否统一使用了：</p>
+<ul>
+<li>股数还是 Notional；</li>
+<li>Historical Average Depth 还是 Snapshot Depth；</li>
+<li>Time-Weighted Average 还是 Event-Weighted Average；</li>
+<li>Bid Depth 还是 Ask Depth；</li>
+<li>单侧 Depth 还是双侧平均；</li>
+<li>Best Depth 还是前五档 Total Depth；</li>
+<li>是否包含自身订单数量。</li>
+</ul>
+<p>这里任何一个口径不一致，都可能造成数量级上的差异。</p>
+<h2 id="矛盾六cap-hit-不等于-posting-opportunity-loss">32. 矛盾六：Cap
+Hit 不等于 Posting Opportunity Loss</h2>
+<p>这是数据分析中非常容易出现的问题。</p>
+<p>假设算法因为 Display Cap 而无法在 Best 继续增加订单。</p>
+<p>这个事件可以被统计为 Cap Hit，但不一定代表真正损失了 Posting
+Opportunity。</p>
+<p>可能存在以下情况：</p>
+<table>
+<thead>
+<tr class="header">
+<th>情况</th>
+<th>Cap Hit</th>
+<th>是否可能造成实际损失</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>原本没有新增Budget</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr class="even">
+<td>Best达到Cap，其他档位仍可Posting</td>
+<td>是</td>
+<td>不一定</td>
+</tr>
+<tr class="odd">
+<td>TSE无法Posting，但MIX成交</td>
+<td>是</td>
+<td>不一定</td>
+</tr>
+<tr class="even">
+<td>订单受到Limit Price限制</td>
+<td>是</td>
+<td>不一定是Cap造成</td>
+</tr>
+<tr class="odd">
+<td>所有合理Posting档位容量不足</td>
+<td>是</td>
+<td>可能</td>
+</tr>
+<tr class="even">
+<td>Cap导致被动订单不足并随后Take</td>
+<td>是</td>
+<td>值得重点调查</td>
+</tr>
+</tbody>
+</table>
+<p>应该区分至少四个指标。</p>
+<p><strong>1. Cap Binding Frequency</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mtext mathvariant="normal">真正被Cap限制的计算次数</mtext><mtext mathvariant="normal">存在Posting需求的计算次数</mtext></mfrac><annotation encoding="application/x-tex">\frac{\text{真正被Cap限制的计算次数}}{\text{存在Posting需求的计算次数}}</annotation></semantics></math></p>
+<p><strong>2. Cap Constrained Quantity</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mtext mathvariant="normal">constrained</mtext></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>Q</mi><mtext mathvariant="normal">target</mtext></msub><mo>−</mo><msub><mi>Q</mi><mtext mathvariant="normal">allowed</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Q_{\text{constrained}}=\max(0,Q_{\text{target}}-Q_{\text{allowed}})</annotation></semantics></math></p>
+<p><strong>3. Unallocated Posting Budget</strong></p>
+<p>经过其他价格档位的重新配置后，仍然无法分配的数量。</p>
+<p><strong>4. Economic Opportunity Loss</strong></p>
+<p>由于 Posting 受限而减少的 Passive Fill，以及可能产生的额外 Take
+Cost。</p>
+<p>第四个指标需要 Counterfactual Analysis 或 Order Book Replay，不能仅凭
+Cap Hit 推算。</p>
+<h2 id="矛盾七小野さん的数据可能存在-low-touch-high-touch-分类问题">33.
+矛盾七：小野さん的数据可能存在 Low Touch / High Touch 分类问题</h2>
+<p>会议时间：54:45–57:57、62:43–65:57</p>
+<p>会议中提到，高触业务的订单可能没有统一的 Strategy
+标识，小野さん可能使用某种特殊识别方法将订单分类。</p>
+<p>因此，首先要确认他的分析到底包含了哪些订单。</p>
+<p>重点调查：</p>
+<ul>
+<li>Algo Strategy Name；</li>
+<li>Order Source；</li>
+<li>High Touch / Low Touch Flag；</li>
+<li>Client Identifier；</li>
+<li>Sales Trader Identifier；</li>
+<li>Execution Instruction；</li>
+<li>Parent / Child Order Relationship；</li>
+<li>Manual Intervention；</li>
+<li>Basket Order；</li>
+<li>Order Split / Merge；</li>
+<li>VWAP Order 与非 VWAP Order。</li>
+</ul>
+<p>高触订单与低触订单可能在以下特性上存在系统性差异。</p>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>High Touch</th>
+<th>Low Touch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>人工干预</td>
+<td>可能更多</td>
+<td>相对较少</td>
+</tr>
+<tr class="even">
+<td>订单拆分</td>
+<td>可能由交易员执行</td>
+<td>主要由系统执行</td>
+</tr>
+<tr class="odd">
+<td>Client Flow</td>
+<td>特定客户群</td>
+<td>不同客户群</td>
+</tr>
+<tr class="even">
+<td>Duration</td>
+<td>可能由交易员调整</td>
+<td>通常根据订单参数</td>
+</tr>
+<tr class="odd">
+<td>Execution Style</td>
+<td>可能动态改变</td>
+<td>更依赖固定算法</td>
+</tr>
+<tr class="even">
+<td>Order Size</td>
+<td>分布可能不同</td>
+<td>分布可能不同</td>
+</tr>
+<tr class="odd">
+<td>Benchmark定义</td>
+<td>需要特别确认</td>
+<td>相对容易标准化</td>
+</tr>
+</tbody>
+</table>
+<p>所以，高触和低触不能直接视为两个可进行简单 A/B Comparison
+的实验组。</p>
+<h2 id="矛盾八high-touch-take-更多但-vwap-performance-并没有更差">34.
+矛盾八：High Touch Take 更多，但 VWAP Performance 并没有更差</h2>
+<p>这是会议最后重点讨论的另一个反常现象。</p>
+<p>会议中的直觉是：</p>
+<p>如果 High Touch 使用了更多 Take，那么它应该承担更多 Spread Cost，因此
+VWAP Performance 可能更差。</p>
+<p>但讨论中的分析结果似乎表明：</p>
+<ul>
+<li>High Touch 在部分指标上与 Low Touch 相近；</li>
+<li>对 VWAP Benchmark 的 Performance 甚至可能更好；</li>
+<li>某个其他指标差异非常小，会中提及约0.1量级，但单位及具体指标无法从转录确认。</li>
+</ul>
+<p>这里至少存在五种解释。</p>
+<h3 id="explanation-ahigh-touch-的订单更加适合主动执行">Explanation
+A：High Touch 的订单更加适合主动执行</h3>
+<p>例如交易方向与短期市场趋势一致，较早 Take
+反而能够避免后续价格变差。</p>
+<h3 id="explanation-blow-touch-posting-效率较差">Explanation B：Low
+Touch Posting 效率较差</h3>
+<p>Low Touch 虽然更加 Passive，但可能存在：</p>
+<ul>
+<li>Posting Budget 未充分使用；</li>
+<li>频繁 Cancellation；</li>
+<li>Queue Position 损失；</li>
+<li>被动成交质量不佳；</li>
+<li>最终仍需大量 Catch-up。</li>
+</ul>
+<p>Passive Ratio 高并不一定代表 Execution Cost 低。</p>
+<h3 id="explanation-csample-selection-bias">Explanation C：Sample
+Selection Bias</h3>
+<p>High Touch 与 Low Touch
+的股票、客户、订单规模、执行时间以及市场状况并不相同。</p>
+<h3 id="explanation-dmanual-intervention">Explanation D：Manual
+Intervention</h3>
+<p>High Touch
+的交易员可能在特定时间调整订单，或选择更合适的执行时机。</p>
+<p>这部分改善并不能直接归因于 Algo Parameter。</p>
+<h3 id="explanation-ebenchmark-或-notional-统计口径不一致">Explanation
+E：Benchmark 或 Notional 统计口径不一致</h3>
+<p>例如：</p>
+<ul>
+<li>Parent Order Benchmark 与 Child Order Benchmark 混用；</li>
+<li>客户原始订单与交易员拆分后的订单混用；</li>
+<li>Manual Fill 被计入或排除；</li>
+<li>一笔订单在多个 Algo Strategy 中重复统计；</li>
+<li>Notional-Weighted Performance 与 Order-Weighted Performance
+不一致。</li>
+</ul>
+<h2 id="为什么-take-多不一定意味着-vwap-performance-差">35. 为什么 Take
+多不一定意味着 VWAP Performance 差</h2>
+<p>从经济机制上讲：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Execution Cost</mtext><mo>≈</mo><mtext mathvariant="normal">Spread Cost</mtext><mo>+</mo><mtext mathvariant="normal">Market Impact</mtext><mo>+</mo><mtext mathvariant="normal">Timing Cost</mtext></mrow><annotation encoding="application/x-tex">\text{Execution Cost}\approx\text{Spread Cost}+\text{Market Impact}+\text{Timing Cost}</annotation></semantics></math></p>
+<p>这是一个概念性分解，各项的严格定义还需要对应实际 TCA 模型。</p>
+<p>Take 可能增加 Spread Cost，但也可能减少 Timing Cost。</p>
+<p>例如，当市场持续上涨时：</p>
+<ul>
+<li>Buyer 早点 Take，虽然支付了 Spread；</li>
+<li>但可能避免之后使用更高的价格买入。</li>
+</ul>
+<p>相反：</p>
+<ul>
+<li>Buyer 长时间 Posting；</li>
+<li>虽然希望获取 Spread；</li>
+<li>但迟迟未能成交；</li>
+<li>最终在更高价格 Catch-up。</li>
+</ul>
+<p>这样总体 VWAP Performance 反而可能更差。</p>
+<p>所以，High Touch 的结果并不必然自相矛盾。</p>
+<p>真正值得调查的是：</p>
+<p><strong>在控制订单特征、市场环境和人工干预等条件之后，High Touch 的
+Take / Posting 参数是否仍然能够产生更好的执行结果。</strong></p>
+<h1 id="part-xi.-建议重新设计-market-microstructure-cluster">Part XI.
+建议重新设计 Market Microstructure Cluster</h1>
+<h2 id="不建议单纯使用-market-cap-cluster">36. 不建议单纯使用 Market Cap
+Cluster</h2>
+<p>会议提到应该考虑 Cluster-based Parameter，而不是仅按照 TOPIX
+100、Mid400 或 Small Cap 设置特定参数。</p>
+<p>我赞成这个方向。</p>
+<p>因为随着 Tick Size Reduction：</p>
+<ul>
+<li>原有 Market Cap 与交易特征之间的关系可能发生变化；</li>
+<li>同一个 Market Cap Group 中的股票可能具有截然不同的 Tick Size；</li>
+<li>价格水平会影响 Tick Size 的经济幅度；</li>
+<li>Liquidity 结构、Trading Frequency 和 Depth 也可能不同。</li>
+</ul>
+<p>建议使用以下特征建立 Market Microstructure Cluster：</p>
+<table>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>定义</th>
+<th>设计用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tick Size in bps</td>
+<td>Tick Size / Price × 10,000</td>
+<td>Posting价格距离</td>
+</tr>
+<tr class="even">
+<td>Spread in bps</td>
+<td>Spread / Mid × 10,000</td>
+<td>Take成本</td>
+</tr>
+<tr class="odd">
+<td>Spread in Ticks</td>
+<td>Spread / Tick Size</td>
+<td>Posting档位配置</td>
+</tr>
+<tr class="even">
+<td>Best Depth</td>
+<td>平均单档盘口数量或金额</td>
+<td>Display Cap</td>
+</tr>
+<tr class="odd">
+<td>Volume / Depth Ratio</td>
+<td>市场成交量相对盘口深度</td>
+<td>Posting Capacity</td>
+</tr>
+<tr class="even">
+<td>Trade Frequency</td>
+<td>单位时间成交笔数</td>
+<td>执行机会</td>
+</tr>
+<tr class="odd">
+<td>Quote Change Frequency</td>
+<td>Best Price变化次数</td>
+<td>Pegging</td>
+</tr>
+<tr class="even">
+<td>Short-term Tick Range</td>
+<td>4、30、60秒价格范围</td>
+<td>Retention Range</td>
+</tr>
+<tr class="odd">
+<td>Reversal Probability</td>
+<td>价格返回之前位置的概率</td>
+<td>Deep Posting</td>
+</tr>
+<tr class="even">
+<td>Passive Fill Rate</td>
+<td>被动订单成交概率</td>
+<td>Take Timing</td>
+</tr>
+<tr class="odd">
+<td>Markout</td>
+<td>Fill后的方向调整价格变化</td>
+<td>Adverse Selection</td>
+</tr>
+</tbody>
+</table>
+<h2 id="四种可能的市场结构类型">37. 四种可能的市场结构类型</h2>
+<div class="figure">
+<div class="matrix">
+<div class="stage warm">
+<b>Type B</b><br>高频 / 薄板<br>扩大保留范围<br>降低追价频率
+</div>
+<div class="stage green">
+<b>Type A</b><br>高频 / 厚板<br>等待Passive Fill<br>动态Posting
+</div>
+<div class="stage">
+<b>Type D</b><br>低频 / 薄板<br>关注Completion Risk<br>控制展示数量
+</div>
+<div class="stage blue">
+<b>Type C</b><br>低频 / 厚板<br>保留Best Queue<br>减少订单修改
+</div>
+</div>
+<small>横轴：Order Book Depth；纵轴：Price Change
+Frequency。概念性的Cluster框架，尚未使用实际股票数据进行聚类。</small>
+</div>
+<p>对 TOPIX 100 而言，会议的分析似乎提示其中部分股票可能更接近 Type
+B，即：</p>
+<p><strong>高交易频率、高报价更新频率、单档盘口较薄。</strong></p>
+<p>这类型股票应重点研究：</p>
+<ul>
+<li>扩大 Existing Order Retention Range；</li>
+<li>降低 Best Allocation 的机械性；</li>
+<li>避免过度 Pegging；</li>
+<li>Display Cap 按真实需求动态配置；</li>
+<li>改善 Passive Fill 后再评估 Take Trigger。</li>
+</ul>
+<p>但不能直接把所有 TOPIX 100 股票都归入这一类。</p>
+<h1 id="part-xii.-coding-agent-调查任务">Part XII. Coding Agent
+调查任务</h1>
+<p>下面是建议你在公司内部使用 Coding Agent 调查的内容。可以让 Agent
+同时查 Wiki、Jira、Code Base、Historical Parameter
+Configuration，以及小野さん制作的数据处理代码。</p>
+<h2 id="investigation-checklist">38. Investigation Checklist</h2>
+<div id="checklist" class="figure">
+<div class="topline">
+<b>技术调查清单</b><span id="checkprogress">0 / 32 完成</span>
+</div>
+<progress id="progressbar" max="32" value="0">
+</progress>
+<h3>
+P0 — 小野さん的数据验证
+</h3>
+<label><input type="checkbox">定位小野さん原始分析文件、SQL、Notebook及上游数据源</label>
+<label><input type="checkbox">确认Low Touch / High Touch分类逻辑</label>
+<label><input type="checkbox">确认Parent Order、Child
+Order及Notional聚合方式</label> <label><input type="checkbox">确认Take /
+Posting / Passive / Aggressive分类定义</label>
+<label><input type="checkbox">检查是否存在Filter
+Bias、重复统计及缺失记录</label>
+<label><input type="checkbox">独立计算一份Low Touch VWAP统计结果</label>
+<h3>
+P0 — Display Cap实际约束
+</h3>
+<label><input type="checkbox">找到Display
+Cap计算公式及完整调用链</label>
+<label><input type="checkbox">确认80%–500%及历史300%的参数来源</label>
+<label><input type="checkbox">确认随机数作用对象、生命周期和午间更新</label>
+<label><input type="checkbox">确认历史Depth基准及各价格档位的计算</label>
+<label><input type="checkbox">计算真正的Cap Binding Frequency</label>
+<label><input type="checkbox">计算被Cap阻挡的Quantity和剩余未配置Budget</label>
+<label><input type="checkbox">检查Cap触发后转移至MIX的实际数量</label>
+<h3>
+P1 — Posting与Pegging
+</h3>
+<label><input type="checkbox">确认Best Allocation 50%–80%的实现</label>
+<label><input type="checkbox">确认非Best档位25:75的随机分配是否存在</label>
+<label><input type="checkbox">检查Random Ratio变化是否导致Existing
+Order减量</label>
+<label><input type="checkbox">检查五档范围之外的订单何时被取消</label>
+<label><input type="checkbox">确认Pegging Timer与Calculation
+Timer的区别</label>
+<label><input type="checkbox">确认市场移动时的订单和Queue管理</label>
+<label><input type="checkbox">检查未成交Take
+Order如何计入Outstanding</label>
+<h3>
+P1 — TSE Market Data
+</h3>
+<label><input type="checkbox">确认Cluster 2与3的分类是否颠倒</label>
+<label><input type="checkbox">确认Tick Size及Tick Size
+Reduction历史映射</label>
+<label><input type="checkbox">计算4秒、30秒、60秒的Best Change
+Frequency</label> <label><input type="checkbox">分别计算Net Move、Gross
+Move、High-Low Range</label> <label><input type="checkbox">计算Volume /
+Best Depth的完整分布</label>
+<label><input type="checkbox">计算各档位Depth相对于Best
+Depth的比例</label> <label><input type="checkbox">计算各距离Passive Fill
+Probability及Markout</label>
+<h3>
+P2 — Take与TCA
+</h3>
+<p><label><input type="checkbox">确认Minimum
+Band触发Take的准确条件</label>
+<label><input type="checkbox">确认Catch-up Target及每次Take
+Quantity</label> <label><input type="checkbox">按相同订单条件比较HT /
+LT性能</label>
+<label><input type="checkbox">调查Posting不足与后续Take的关系</label>
+<label><input type="checkbox">计算Take前后的Execution Progress及Spread
+Cost</label>
+<label><input type="checkbox">研究仅改变Take参数的独立实验</label>
+<button id="copycheck">复制调查清单</button></p>
+</div>
+<h2 id="coding-agent-prompt-1-小野さん的数据及矛盾调查">39. Coding Agent
+Prompt 1 — 小野さん的数据及矛盾调查</h2>
+<p>建议作为最优先的独立调查任务，不需要修改代码。</p>
+<pre class="markdown"><code># Task: Independently Validate Onote&#39;s VWAP Analysis
+
+## Role
+Act as a senior quantitative execution researcher and
+electronic trading software engineer.
+
+## Objective
+Independently validate the existing VWAP analysis prepared
+by Ono-san / Onote, focusing on Display Cap, Posting,
+Take, and High Touch versus Low Touch performance.
+
+Do not assume the existing analysis is either correct
+or incorrect.
+
+## Sources
+Investigate all available internal sources:
+- Jira
+- Confluence / Wiki
+- Production code
+- Historical parameter configurations
+- SQL queries and notebooks
+- Market data
+- Parent and child order execution records
+- Existing TCA datasets
+
+## Investigation 1: Data Lineage
+
+Identify:
+- Original datasets and upstream data sources.
+- All filtering and aggregation logic.
+- Parent and child order identifiers.
+- Order source and strategy classification.
+- High Touch / Low Touch classification.
+- Treatment of manual interventions.
+- Treatment of split or merged orders.
+- Treatment of amended and cancelled orders.
+- Notional and quantity aggregation methods.
+
+Check for duplicate records, excluded orders, missing
+data and inconsistent joins.
+
+## Investigation 2: Display Cap
+
+Identify the exact production Display Cap formula.
+
+Check:
+- Historical depth calculation.
+- Lookback period.
+- Bid / Ask aggregation method.
+- Price-level-specific calculations.
+- Random multiplier range.
+- Random multiplier scope and lifetime.
+- Intraday recalculation.
+- Historical parameter changes.
+
+Distinguish:
+1. Cap reached.
+2. Cap binding against positive posting demand.
+3. Quantity rejected by the cap.
+4. Quantity reallocated to another price level.
+5. Quantity reallocated to MIX.
+6. Truly unallocated posting budget.
+
+Calculate each metric independently.
+
+## Investigation 3: Theoretical Consistency
+
+Compare:
+- Parent order ADV%.
+- Actual participation rate.
+- Calculation interval.
+- Market volume / best depth ratio.
+- TSE posting allocation.
+- Best price allocation.
+- Actual outstanding posting quantity.
+
+The average market volume / best depth ratio may be
+around 8x, while upper-tail stocks may reach around 100x.
+These are hypotheses from the meeting, not verified facts.
+
+Determine whether the observed Display Cap binding
+frequency can be explained by actual outstanding order
+demand.
+
+Do not equate target execution flow with outstanding
+order stock.
+
+## Investigation 4: Performance Comparison
+
+Reproduce High Touch and Low Touch VWAP performance.
+
+Control for:
+- Symbol and trading date.
+- Buy / sell side.
+- Order size and ADV%.
+- Order duration.
+- Market volatility.
+- Participation rate.
+- Spread.
+- Tick size.
+- Manual intervention.
+- Limit price and MaxVol.
+- Client flow and strategy.
+
+Determine whether the observed performance difference
+remains after controlling for the above factors.
+
+## Deliverables
+
+1. Executive summary.
+2. Data lineage and metric definitions.
+3. Original analysis reproduction.
+4. Independent validation results.
+5. Identified contradictions and possible explanations.
+6. Evidence with code paths, line numbers and data sources.
+7. Recommended corrective actions.
+8. Unresolved questions.
+
+Classify every conclusion as:
+- Confirmed
+- Probable
+- Unverified
+- Contradicted
+
+Do not modify production code.</code></pre>
+<h2 id="coding-agent-prompt-2-tse-tick-size-与-trading-frequency">40.
+Coding Agent Prompt 2 — TSE Tick Size 与 Trading Frequency</h2>
+<pre class="markdown"><code># Task: TSE Market Microstructure Analysis for VWAP
+
+## Objective
+
+Determine whether the current VWAP posting range,
+pegging logic, best allocation and display cap remain
+appropriate under the current TSE market microstructure.
+
+Analyze historical tick size changes and market behavior.
+
+## Universe
+
+Analyze:
+- TOPIX 100
+- TOPIX Mid400
+- Small Cap
+- Existing liquidity clusters
+
+Verify whether cluster labels 2 and 3 are correct.
+
+Do not assume market capitalization is a sufficient
+proxy for liquidity characteristics.
+
+## Required Metrics
+
+Calculate the following metrics using 1s, 4s, 10s,
+30s, 60s and 180s windows.
+
+1. Market trade count.
+2. Market traded volume and notional.
+3. Best bid change count.
+4. Best ask change count.
+5. Mid-price change count.
+6. Absolute net price movement.
+7. Gross absolute tick movement.
+8. High-low price range.
+9. Maximum directional excursion.
+10. Price reversal probability.
+11. Best depth.
+12. Depth at each visible price level.
+13. Market volume / best depth ratio.
+14. Spread in ticks and bps.
+15. Tick size in bps.
+
+Where tick size changes across price bands,
+use the applicable historical tick schedule.
+
+## Posting Opportunity Analysis
+
+Evaluate hypothetical posting distances:
+- Best
+- 1 to 5 ticks away
+- 6 to 10 ticks away
+- 11 to 15 ticks away, where data supports it
+
+Estimate:
+- Probability of price revisit.
+- Time to price revisit.
+- Passive fill opportunity.
+- Queue depletion.
+- Expected fill quantity.
+- Post-fill markout.
+- Opportunity cost.
+
+Do not classify a price touch as a guaranteed fill.
+
+Explicitly document limitations when queue-position
+or full-depth market data is unavailable.
+
+## Parameter Research
+
+Evaluate separately:
+- New order posting range.
+- Existing order retention range.
+- Best allocation.
+- Pegging frequency.
+- Display cap.
+
+Compare fixed tick-based ranges, bps-based ranges,
+and volatility-based ranges.
+
+## Tick Size Analysis
+
+Where suitable data is available, perform:
+- Pre-change versus post-change comparison.
+- Matched-symbol comparison.
+- Comparison by time of day.
+- Distribution and upper-tail analysis.
+
+Do not assume one-minute price ranges scale linearly
+to 30-second price ranges.
+
+## Deliverables
+
+1. Market microstructure report.
+2. Distribution charts and tables.
+3. Comparison by cluster.
+4. List of stocks with exceptional behavior.
+5. Parameter recommendations with supporting evidence.
+6. Limitations and unresolved questions.
+7. Reproducible analysis scripts.</code></pre>
+<h2 id="coding-agent-prompt-3-posting-code-investigation">41. Coding
+Agent Prompt 3 — Posting Code Investigation</h2>
+<pre class="markdown"><code># Task: VWAP Posting Logic Code Investigation
+
+## Objective
+
+Document the exact current VWAP posting behavior
+before proposing any implementation changes.
+
+## Scope
+
+Trace the complete execution cycle from market data
+and budget calculation to order placement,
+amendment, cancellation, fill and state update.
+
+## Required Investigation
+
+### A. Calculation Cycle
+
+- Calculation timer and market data event handlers.
+- Catch-up quantity calculation.
+- Theoretical versus actual take fills.
+- Outstanding and pending-order accounting.
+- Remaining budget calculation.
+- TSE and MIX budget allocation.
+
+### B. Best Quantity Management
+
+- Best allocation ratio.
+- Random target generation.
+- Treatment of existing best orders.
+- Quantity reductions due to random target changes.
+- Quantity reduction versus cancel-and-replace.
+- Queue-priority implications.
+
+### C. Non-Best Allocation
+
+- Number of eligible price levels.
+- Spread-based selection.
+- Random selection logic.
+- Quantity distribution.
+- Available capacity at each level.
+- Treatment of existing outstanding orders.
+- Reallocation after display cap is reached.
+
+### D. Pegging and Retention
+
+- Pegging update conditions.
+- Pegging update frequency.
+- Price change and quantity change behavior.
+- Maximum posting distance.
+- Cancellation of orders outside visible market depth.
+- Existing-order retention constraints.
+
+### E. Randomization
+
+- Random seed and scope.
+- Three-minute retention period, if implemented.
+- Timer-based versus event-based updates.
+- Whether random number changes trigger amendments.
+- Relationship with Display Cap randomization.
+
+### F. Display Cap
+
+- Exact formula.
+- Market data input.
+- Historical depth lookup.
+- Per-price-level multiplier.
+- Parameter history.
+- Cap-binding behavior.
+- Budget transfer to MIX.
+
+## Test Cases
+
+Reconstruct the behavior under:
+1. Unchanged budget and changed random ratio.
+2. Existing best quantity within preferred range.
+3. Existing quantity exceeding preferred range.
+4. Increasing and decreasing posting budget.
+5. Best price moving by 1, 5 and 10 ticks.
+6. Price moving away and then returning.
+7. Selected price level reaching display cap.
+8. Unselected price level having spare capacity.
+9. Partial catch-up fill before the next calculation.
+10. Limit price or MaxVol amendments.
+
+## Deliverables
+
+For every finding provide:
+- Code path and line number.
+- Method or class name.
+- Parameter name.
+- Actual behavior.
+- Expected behavior.
+- Potential issue.
+- Suggested test case.
+- Reproduction steps.
+
+Clearly distinguish implementation facts from
+design proposals.
+
+No production code changes are requested.</code></pre>
+<h2 id="coding-agent-prompt-4-posting-不足是否导致-take-增加">42. Coding
+Agent Prompt 4 — Posting 不足是否导致 Take 增加</h2>
+<pre class="markdown"><code># Task: Investigate Posting Shortfall and Subsequent Take
+
+## Research Question
+
+Determine whether excessive take activity in VWAP
+is partially caused by insufficient passive posting
+opportunities or inefficient posting management.
+
+## Event Reconstruction
+
+For each calculation cycle, reconstruct:
+
+- Reference, Minimum and Maximum band.
+- Actual execution progress.
+- Desired posting budget.
+- Existing outstanding quantity.
+- Available posting capacity.
+- Display-cap-constrained quantity.
+- Random-allocation-constrained quantity.
+- Cancellation quantity.
+- Pegging amendments.
+- TSE and MIX allocations.
+- Passive fill quantity.
+- Subsequent take quantity.
+
+## Hypotheses
+
+H1:
+Display Cap constraints reduce effective posting.
+
+H2:
+Random allocation and unnecessary cancellation
+reduce passive fill opportunities.
+
+H3:
+Reduced passive execution increases the probability
+of falling below the minimum band.
+
+H4:
+Posting constraints are associated with increased
+subsequent take quantity and frequency.
+
+## Analysis
+
+Compare take activity within:
+- 30 seconds
+- 60 seconds
+- 3 minutes
+- 5 minutes
+
+after posting constraints occur.
+
+Control for:
+- Order progress and existing behind condition.
+- Volatility.
+- Spread.
+- Tick size.
+- Market trend.
+- Order size.
+- Participation rate.
+- Remaining execution time.
+- Limit constraints.
+- Liquidity cluster.
+
+Distinguish correlation from causality.
+
+Where feasible, use matched observations or
+order-book replay to estimate counterfactual outcomes.
+
+## Deliverables
+
+1. Evidence for or against each hypothesis.
+2. Posting shortfall versus take analysis.
+3. Results by symbol and liquidity cluster.
+4. Estimated economic impact.
+5. Candidate logic changes.
+6. Recommended validation and rollout plan.</code></pre>
+<h1 id="part-xiii.-implementation-roadmap">Part XIII. Implementation
+Roadmap</h1>
+<h2 id="不建议同时修改所有参数">43. 不建议同时修改所有参数</h2>
+<p>会议最后也明确提到了，如果一次性把所有改变都
+Release，就无法判断最终的 Performance 变化来自哪一个修改。</p>
+<p>我非常赞同。</p>
+<p>建议采用以下分阶段方案。</p>
+<p><strong>0 — Data Validation &amp; Instrumentation</strong><br />
+优先完成</p>
+<ul>
+<li>小野さん数据验证</li>
+<li>Display Cap Logging</li>
+<li>HT / LT分类</li>
+<li>Posting Shortfall Measurement</li>
+</ul>
+<p><strong>1 — Low-risk Parameter Adjustment</strong><br />
+1月候选方案</p>
+<ul>
+<li>经验证后调整个别Display Cap参数</li>
+<li>单独验证与High Touch的参数对齐</li>
+<li>尽量保持其他逻辑不变</li>
+</ul>
+<p><strong>2 — Existing Order Management</strong><br />
+Posting重构项目</p>
+<ul>
+<li>避免不必要的Best减量</li>
+<li>保留Existing Orders</li>
+<li>Incremental Budget Allocation</li>
+<li>Cap后的其他档位重新分配</li>
+</ul>
+<p><strong>3 — Market-specific Posting Policy</strong><br />
+3–4月新项目候选范围</p>
+<ul>
+<li>Dynamic Posting Range</li>
+<li>Retention Range</li>
+<li>Cluster-specific Best Allocation</li>
+<li>Pegging Redesign</li>
+<li>Display Cap Redesign</li>
+</ul>
+<p><strong>4 — Take Logic Redesign</strong></p>
+<ul>
+<li>Trigger / Quantity / Timing分离</li>
+<li>Expected Passive Fill</li>
+<li>Completion Risk</li>
+<li>Mandatory Take</li>
+</ul>
+<p>具体日期和实施顺序是结合会议讨论提出的建议。会议提到1月调整以及3–4月的
+Posting 项目，但尚不能认为上述所有功能均已确定纳入对应 Release。</p>
+<h2 id="建议新增-monitoring-metrics">44. 建议新增 Monitoring
+Metrics</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Metric</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Posting</td>
+<td>Requested Posting Quantity</td>
+</tr>
+<tr class="even">
+<td>Posting</td>
+<td>Actual Posted Quantity</td>
+</tr>
+<tr class="odd">
+<td>Posting</td>
+<td>Posting Budget Utilization</td>
+</tr>
+<tr class="even">
+<td>Posting</td>
+<td>Unallocated Posting Quantity</td>
+</tr>
+<tr class="odd">
+<td>Display Cap</td>
+<td>Cap Binding Frequency</td>
+</tr>
+<tr class="even">
+<td>Display Cap</td>
+<td>Cap Constrained Quantity</td>
+</tr>
+<tr class="odd">
+<td>Order Management</td>
+<td>Cancel-to-Fill Ratio</td>
+</tr>
+<tr class="even">
+<td>Order Management</td>
+<td>Amend-to-Fill Ratio</td>
+</tr>
+<tr class="odd">
+<td>Order Management</td>
+<td>Best Quantity Reduction</td>
+</tr>
+<tr class="even">
+<td>Pegging</td>
+<td>Repricing Frequency</td>
+</tr>
+<tr class="odd">
+<td>Pegging</td>
+<td>Average Order Lifetime</td>
+</tr>
+<tr class="even">
+<td>Execution</td>
+<td>Passive Fill Ratio</td>
+</tr>
+<tr class="odd">
+<td>Execution</td>
+<td>Aggressive Fill Ratio</td>
+</tr>
+<tr class="even">
+<td>Execution</td>
+<td>Take Frequency</td>
+</tr>
+<tr class="odd">
+<td>Execution</td>
+<td>Take Quantity</td>
+</tr>
+<tr class="even">
+<td>Schedule</td>
+<td>Time Below Minimum Band</td>
+</tr>
+<tr class="odd">
+<td>Schedule</td>
+<td>Average Behind Severity</td>
+</tr>
+<tr class="even">
+<td>Performance</td>
+<td>VWAP Slippage</td>
+</tr>
+<tr class="odd">
+<td>Performance</td>
+<td>Spread Cost</td>
+</tr>
+<tr class="even">
+<td>Performance</td>
+<td>Post-Fill Markout</td>
+</tr>
+<tr class="odd">
+<td>Venue</td>
+<td>TSE / MIX Allocation</td>
+</tr>
+<tr class="even">
+<td>Venue</td>
+<td>TSE / MIX Actual Fill</td>
+</tr>
+</tbody>
+</table>
+<p>尤其需要新增一个指标：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Posting Budget Utilization</mtext><mo>=</mo><mfrac><msub><mi>Q</mi><mtext mathvariant="normal">actual posting</mtext></msub><msub><mi>Q</mi><mtext mathvariant="normal">desired posting</mtext></msub></mfrac></mrow><annotation encoding="application/x-tex">\text{Posting Budget Utilization}=\frac{Q_{\text{actual posting}}}{Q_{\text{desired posting}}}</annotation></semantics></math></p>
+<p>如果 VWAP 经常有足够的理论 Posting Budget，但是 Actual Posted
+Quantity 较低，那么就应该首先调查 Budget Allocation 与 Order
+Placement，而不是直接调整 Take Logic。</p>
+<h1 id="part-xiv.-我的最终技术判断">Part XIV. 我的最终技术判断</h1>
+<h2 id="我认为当前最主要的五个问题">45. 我认为当前最主要的五个问题</h2>
+<p><strong>01 — 现有 Posting Logic
+过度依赖重新计算Target，而不是保留Existing State。</strong></p>
+<p>随机比例的变化不应自动导致现有合理订单的减少。应改为基于存量订单的增量管理。</p>
+<p><strong>02 — 固定五档限制缺乏统一的经济意义。</strong></p>
+<p>Tick Size Reduction
+后，相同的Tick数量代表不同的bps范围，需要重新评估Posting
+Range和Retention Range。</p>
+<p><strong>03 — Best
+Allocation、Pegging与高频价格波动之间存在潜在冲突。</strong></p>
+<p>一味将数量集中在Best，同时频繁追随Best，未必能够最大化Passive
+Fill。</p>
+<p><strong>04 — Display
+Cap是否真的是性能瓶颈，目前没有足够的证据。</strong></p>
+<p>必须验证真实的Outstanding Demand、Cap Binding
+Quantity，以及是否造成实际的Posting Shortfall。</p>
+<p><strong>05 — Take问题可能是Posting问题的下游结果。</strong></p>
+<p>如果Posting不足造成持续Behind，那么Take
+Logic的修改应该与Posting效率改善分开分析。</p>
+<h2 id="与之前-vwap-整体重构的关系">46. 与之前 VWAP 整体重构的关系</h2>
+<p>结合之前我们讨论过的 VWAP Posting、Reset / No-Reset、MaxVol、Minimum
+Band 和 Global Budget，我觉得这次讨论进一步说明了统一架构的必要性。</p>
+<p>最终可以按照以下层次组织。</p>
+<div class="diagram">
+<div class="stage blue">
+<ol type="1">
+<li>Schedule &amp; Progress Management<br>Reference / Minimum / Maximum
+/ Reset / MaxVol
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage blue">
+<ol start="2" type="1">
+<li>Global Execution Budget<br>Executed / Outstanding / Pending /
+Potential Fill
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage">
+<ol start="3" type="1">
+<li>Market Microstructure Policy<br>Tick Size / Depth / Frequency /
+Spread / Cluster
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="pair">
+<div class="stage green">
+4A. Passive Policy<br>Posting Range<br>Best Allocation / Display Cap
+</div>
+<div class="stage warm">
+4B. Aggressive Policy<br>Take Trigger<br>Take Timing / Quantity
+</div>
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage">
+<ol start="5" type="1">
+<li>Venue Allocation &amp; Order Management<br>TSE / MIX / Pegging /
+Retention / Cancel / Amend
+</div>
+<div class="arrow">
+↓
+</div>
+<div class="stage">
+<ol start="6" type="1">
+<li>Execution Feedback &amp; Monitoring<br>Actual Fill / Remaining
+Budget / TCA
+</div>
+</div></li>
+</ol></li>
+</ol></li>
+</ol></li>
+</ol></li>
+</ol>
+<p>这样的话：</p>
+<ul>
+<li>Schedule 层不需要知道每个 Posting 档位的随机比例；</li>
+<li>Posting 层不需要重新定义真实的 Minimum Band；</li>
+<li>Display Cap 不需要承担控制整体 VWAP 进度的职责；</li>
+<li>Pegging 不会因为 Budget Randomization 而产生不必要的订单修改；</li>
+<li>Take Logic 可以根据实际进度和未来被动成交机会独立决策。</li>
+</ul>
+<p>不同逻辑之间的职责更加明确，也更容易进行 Regression Test 和
+Performance Attribution。</p>
+<h1 id="final-conclusion">Final Conclusion</h1>
+<p>我认为，本次会议最重要的发现并不是五档应该扩大到十档，也不是 Display
+Cap 应该从80%提高到300%。</p>
+<p>真正的问题是，<strong>过去根据旧市场结构设计的若干静态参数，可能已经无法很好地适应现在
+TSE 的市场微观结构。</strong></p>
+<p>特别是 TOPIX 100 中部分细
+Tick、高频交易、单档深度较薄的股票，可能需要完全不同的 Posting 和 Take
+Policy。</p>
+<p>至于小野さん的分析，我建议你明天优先调查四件事情：</p>
+<ol type="1">
+<li><strong>Low Touch 的订单分类和 Notional
+统计到底是否正确。</strong></li>
+<li><strong>Display Cap 是否真正限制了 Outstanding Posting
+Quantity，而不只是统计上出现 Cap Hit。</strong></li>
+<li><strong>Market Volume / Depth 的数量级能否与实际 Posting Budget
+对应，包括累积 Outstanding 和 Upper Band。</strong></li>
+<li><strong>High Touch Take 更多但 VWAP Performance
+更好的结果，在控制订单特征后是否仍然成立。</strong></li>
+</ol>
+<p>这四个问题确认之后，再决定1月是否需要修改 Display Cap，以及3–4月
+Posting Redesign 应该采用什么方向。</p>
+<p>本 Memo 基于会议转录及结合你之前的 VWAP
+设计所做的技术分析。具体生产参数、Tick统计、人员身份、数据定义及代码行为尚未经过内部
+Code Base
+和原始数据验证；文中的计算示例和推荐架构属于补充分析，并非已经确认的会议决议。</p>
+</main>
+<a class="smalllink" href="#top">↑ 返回顶部</a>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function bars(el,data,max,unit=""){el.innerHTML=data.map(([name,n])=>'<div class="barrow"><span>'+name+'</span><div class="track"><div class="fill" style="width:'+Math.max(0,Math.min(100,n/max*100))+'%"></div></div><b>'+n+unit+'</b></div>').join("");}
+document.querySelectorAll(".bars").forEach(el=>{const data=JSON.parse(el.dataset.bars);bars(el,data,Number(el.dataset.max)||Math.max(100,...data.map(x=>x[1])),el.dataset.unit||"")});
+if($("tickrange")) $("tickrange").innerHTML=Array.from({length:14},(_,i)=>'<div class="tickcell"><i class="'+(i===0?'best':i<5?'visible':i<=10?'retain':'')+'"></i>'+(i===0?'Best':'−'+i)+'</div>').join("");
+function tickCalc(){const p=Math.max(1,+$("price").value||1000),t=+$("tick").value,m=+$("move").value,n=p*m/10000/t;$("moveval").textContent=m;$("tickresult").textContent="波动对应的 Ticks："+n.toFixed(1)+"　|　每 Tick 的经济幅度："+(t/p*10000).toFixed(1)+" bps";bars($("tickbars"),[5,10,15].map(x=>[x+" Tick Range",+(x*t/p*10000).toFixed(1)]),Math.max(m,15*t/p*10000)," bps")}
+["price","tick","move"].forEach(id=>$(id).addEventListener("input",tickCalc));tickCalc();
+const specs=[["r","1分钟市场成交量 / Best Depth",1,150,1,8,"x"],["p","Participation Rate",0.5,30,0.5,3,"%"],["lit","TSE Allocation",10,100,5,50,"%"],["best","Best Allocation",10,100,5,80,"%"],["sec","Calculation Interval",10,60,5,30,"秒"],["mult","Outstanding / 单周期需求倍数",1,20,1,1,"x"],["cap","Display Cap / Best Depth",50,500,10,80,"%"]];
+$("capcontrols").innerHTML=specs.map(([id,label,min,max,step,value,unit])=>'<label>'+label+'：<output id="'+id+'out">'+value+unit+'</output><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" id="c'+id+'"></label>').join("");
+function capCalc(){const v={};specs.forEach(([id,label,min,max,step,value,unit])=>{v[id]=+$("c"+id).value;$(id+"out").textContent=v[id]+unit});const flow=v.r*v.p*v.sec/60*v.lit/100*v.best/100,stock=flow*v.mult,util=100*stock/v.cap;$("capresult").innerHTML="Best单周期执行需求："+flow.toFixed(1)+"%<br>理论Best Outstanding需求："+stock.toFixed(1)+"%<br>Display Cap Utilization："+util.toFixed(1)+"%<br>"+(stock>v.cap?"理论上受到Display Cap限制；超出上限的数量相当于Best Depth的"+(stock-v.cap).toFixed(1)+"%。":"理论上未达到Display Cap");bars($("capbar"),[["Best Outstanding",+stock.toFixed(1)],["Display Cap",v.cap]],Math.max(v.cap,stock),"%")}
+specs.forEach(([id])=>$("c"+id).addEventListener("input",capCalc));capCalc();
+document.querySelectorAll(".linechart").forEach(el=>{const vals=JSON.parse(el.dataset.values),lo=+el.dataset.min,hi=+el.dataset.max,x=i=>40+i*280/(vals.length-1),y=n=>112-(n-lo)*92/(hi-lo);let path="M"+x(0)+" "+y(vals[0]);for(let i=1;i<vals.length;i++)path+=(el.dataset.linear?"L"+x(i)+" "+y(vals[i]):"H"+x(i)+"V"+y(vals[i]));const grid=[lo,(lo+hi)/2,hi].map(n=>'<line x1="40" x2="320" y1="'+y(n)+'" y2="'+y(n)+'" stroke="#dce2e8"/><text x="30" y="'+(y(n)+4)+'" text-anchor="end">'+n+'</text>').join("");const hl=JSON.parse(el.dataset.hlines||"[]").map(n=>'<line x1="40" x2="320" y1="'+y(n)+'" y2="'+y(n)+'" stroke="#218866" stroke-dasharray="5 3" stroke-width="1.5"/>').join("");el.innerHTML='<svg viewBox="0 0 340 140" role="img" aria-label="价格或数量路径"><g font-size="10" fill="#44566c">'+grid+'<text x="40" y="136">'+el.dataset.start+'</text><text x="320" y="136" text-anchor="end">'+el.dataset.end+'</text></g>'+hl+'<path d="'+path+'" stroke="'+(el.dataset.color||"#3988c8")+'" fill="none" stroke-width="2.5" stroke-linejoin="round"/></svg>'});
+document.querySelectorAll(".groupchart").forEach(el=>{const data=JSON.parse(el.dataset.groups),max=Math.max(...data.flatMap(x=>x.slice(1)));el.innerHTML=data.map(([label,...vals])=>'<div class="group">'+vals.map((n,i)=>'<span data-val="'+n+'%" style="height:'+n/max*100+'%;background:'+["#3988c8","#218866","#D5A45D"][i]+'"></span>').join("")+'<em>'+label+'</em></div>').join("")});
+const boxes=[...document.querySelectorAll('#checklist input[type=checkbox]')];function checklist(){let count=boxes.filter(x=>x.checked).length;$("checkprogress").textContent=count+" / "+boxes.length+" 完成";$("progressbar").max=boxes.length;$("progressbar").value=count}boxes.forEach(x=>x.addEventListener("change",checklist));checklist();
+async function copy(s,b){try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(s);else{const e=document.createElement("textarea");e.value=s;document.body.appendChild(e);e.select();if(!document.execCommand("copy"))throw Error("copy");e.remove()}const label=b.textContent;b.textContent="已复制";setTimeout(()=>b.textContent=label,1200)}catch(e){b.textContent="请手动选择并复制"}}
+$("copycheck").addEventListener("click",()=>copy([...document.querySelectorAll("#checklist h3,#checklist label")].map(x=>x.tagName==="H3"?x.textContent:"- ["+(x.querySelector("input").checked?"x":" ")+"] "+x.textContent).join("\n"),$("copycheck")));
+document.querySelectorAll("pre").forEach(pre=>{const wrap=document.createElement("div");wrap.className="copyholder";const b=document.createElement("button");b.textContent="复制 Prompt";b.addEventListener("click",()=>copy(pre.innerText,b));wrap.append(b);pre.before(wrap)});
+})();
+
+</script>
+</body>
+</html>
