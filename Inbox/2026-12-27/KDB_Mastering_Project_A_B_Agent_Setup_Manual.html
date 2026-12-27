@@ -1,0 +1,351 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KDB Mastering · Project A/B 手册</title>
+<style>
+:root{--ink:#172d35;--muted:#53676c;--paper:#fafbf9;--line:#dbe4e2;--green:#176751;--light:#e8f2ef;--dark:#142b30}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif}a{color:#126a63}a:hover{text-decoration:underline}.shell{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1440px;margin:auto}aside{position:sticky;top:0;height:100vh;overflow:auto;background:#eff4f1;padding:28px 18px;border-right:1px solid var(--line)}aside .brand{font-size:21px;font-weight:800;line-height:1.3;margin:0 6px 22px}aside nav a{display:block;text-decoration:none;padding:8px 9px;font-size:13px;line-height:1.45;color:#39534e;border-radius:5px}aside nav a:hover{background:#d9ebe4}main{min-width:0;padding:38px clamp(20px,4vw,64px) 60px;max-width:1120px}header{padding:30px 0 28px;border-bottom:2px solid var(--green)}.eyebrow{font-size:12px;letter-spacing:2px;font-weight:800;color:var(--green)}h1{font-size:clamp(30px,5vw,48px);line-height:1.17;margin:12px 0 15px;letter-spacing:-1px}h2{font-size:26px;line-height:1.35;margin:0 0 18px}h3{font-size:19px;line-height:1.35;margin:25px 0 10px}section{padding:35px 0;border-bottom:1px solid var(--line);min-width:0}p{margin:10px 0 17px}.lead{font-size:18px;font-weight:650;border-left:4px solid var(--green);background:var(--light);padding:15px 18px;margin:12px 0 22px}.architecture{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:8px;margin:22px 0}.architecture>div:not(.arrow){background:white;border:1px solid var(--line);border-radius:12px;padding:18px;min-height:160px}.architecture h3{margin:8px 0}.arrow{text-align:center;color:var(--green);font-size:35px;line-height:1.2}.arrow small{display:block;font-size:12px;color:var(--muted)}table{border-collapse:collapse;width:100%;background:white;margin:16px 0;font-size:14px;table-layout:auto}th,td{border:1px solid var(--line);padding:11px;vertical-align:top;overflow-wrap:anywhere}th{background:#e6efec;color:#234d43;text-align:left}td:first-child{font-weight:600}.tag,.todo{font-size:12px;border-radius:4px;padding:2px 6px;background:#e0f0e7;color:#205d44;font-weight:700}.todo{background:#f9eacc;color:#855b1e}.note{padding:13px 16px;background:#f2f0e5;border-left:3px solid #b99e45;font-size:14px}.muted{color:var(--muted);font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.62 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0;tab-size:2}.tree{padding:16px 19px;background:#edf2f1;color:#24433e;border:1px solid var(--line);border-radius:8px}.prompt{border:1px solid #2d4a4c;border-radius:9px;overflow:hidden;margin:20px 0 26px;background:var(--dark);color:#e1efeb}.prompthead{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#234044;padding:12px 16px;font-size:14px;line-height:1.4;color:#f4faf7}.prompt pre{padding:16px 18px;user-select:text}.copy{background:#d3eee4;color:#143b30;border:0;border-radius:5px;font-weight:700;white-space:nowrap;padding:8px 10px;cursor:pointer}.copy:hover{background:white}.pipeline{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#e6efec;padding:14px;border-radius:8px}.pipeline span{background:white;border:1px solid var(--line);padding:9px;border-radius:5px;font-size:13px;text-align:center}.pipeline b{color:var(--green)}.checklist{display:grid;gap:7px}.checklist label{display:flex;align-items:flex-start;gap:10px;background:white;border:1px solid var(--line);padding:12px;border-radius:7px}.checklist input{accent-color:var(--green);margin-top:7px}.utility{display:flex;gap:14px;flex-wrap:wrap}.utility button{background:white;border:1px solid var(--line);padding:7px 12px;border-radius:6px;color:var(--ink);cursor:pointer}.copy-status{position:fixed;bottom:18px;right:18px;z-index:3;background:#172d35;color:white;padding:10px 15px;border-radius:7px;display:none}code{font-size:.87em;background:#e8efec;border-radius:3px;padding:2px 4px}footer{padding:20px 0;color:var(--muted);font-size:13px}
+@media(max-width:760px){.shell{display:block}aside{position:static;height:auto;padding:16px}aside .brand{margin-bottom:8px}nav{display:grid;grid-template-columns:1fr 1fr}main{padding:18px 13px 40px}.architecture{grid-template-columns:1fr}.arrow{transform:none}.arrow small{display:inline;margin-left:8px}.architecture>div:not(.arrow){min-height:0}table{display:block;overflow-x:auto}td,th{min-width:115px}h2{font-size:22px}.prompt pre{font-size:12px}.prompthead{padding:10px}.pipeline{justify-content:center}}
+@media print{aside,.utility,.copy,.copy-status{display:none}.shell{display:block}main{padding:0;max-width:none}body{background:white;font-size:11pt}section{break-before:page;padding-top:10px}.prompt{background:white;color:black;border:1px solid #777;break-inside:auto}.prompthead{color:black;background:#eee}.prompt pre{font-size:9pt}.architecture,.tree,table{break-inside:avoid}a{color:black}}
+</style></head><body><div class="shell"><aside><div class="brand">KDB Mastering<br><small class="muted">操作手册 · v1.0</small></div><nav><a href="#overview">01 · 总体设计与当前进度</a><a href="#boundaries">02 · 为什么必须把 A / B 分开</a><a href="#layout-a">03 · Project A：在已有工作上增量建设</a><a href="#customizations">04 · Agent、Prompt、Skill、Instructions 的区别</a><a href="#setup-a">05 · Project A 第一轮 Setup：直接复制给 Agent</a><a href="#knowledge">06 · 知识如何变成 B 能信任的资产</a><a href="#release">07 · A → B：知识包发布契约</a><a href="#layout-b">08 · Project B：复杂研究与多数据源架构</a><a href="#setup-b">09 · Project B 第一轮 Setup：直接复制给 Agent</a><a href="#roles">10 · Agent 配置与日常协作</a><a href="#task">11 · 任务状态、验收和第一个 Pilot</a><a href="#roadmap">12 · 下一步执行顺序</a></nav></aside><main><header><div class="eyebrow">PROJECT OPERATING MANUAL  /  2026-12-27</div><h1>KDB Mastering<br>从系统学习到研究 Agent</h1><p>Project A / B 独立架构 · 知识发布契约 · VS Code Copilot Setup · 可直接复制的 Agent prompts</p><div class="utility"><button onclick="window.print()">打印 / 保存 PDF</button><a href="#setup-a">直接开始 Project A</a><a href="#setup-b">直接开始 Project B</a></div></header><section id="overview"><h2>01 · 总体设计与当前进度</h2>
+<div class="lead">Project A 是 KDB 的学习与知识工程；Project B 是独立的量化研究与复杂 ad hoc 分析工程。两者共享经过验证的数据知识，而不共享实时 Agent 上下文、任务状态或整个代码目录。</div>
+<div class="architecture"><div><span class="eyebrow">PROJECT A</span><h3>KDB Mastering</h3><p>课程 → 理解 → 源码追踪 → 验证 → 知识发布</p></div><div class="arrow">→<small>版本化<br>知识包</small></div><div><span class="eyebrow">PROJECT B</span><h3>Quant Research / Ad hoc</h3><p>问题 → 数据 → 方法 → 实现 → 验证 → 报告</p></div></div>
+<table><thead><tr><th>已有资产</th><th>现状（根据 Bao 的说明）</th><th>下一步</th></tr></thead><tbody>
+<tr><td>约 26 小时开发者课程</td><td><span class="tag">已有</span> Transcript 已完成；已有章节学习计划、部分/大部分 tutorial，正在阅读</td><td>保留目录与学习进度；不重新生成全部课程，按缺口修订</td></tr>
+<tr><td>内部 GitHub 的 KDB/q 源码</td><td><span class="tag">已有</span> Agent 已下载</td><td>标注 repo/branch/commit；建立模块导航、数据 lineage 与调用关系</td></tr>
+<tr><td>历史 ad hoc q 文件</td><td><span class="tag">已有</span> 用户此前已加入 A</td><td>提取实际 query、字段映射、分析方法、已知陷阱；不要直接当正式 API</td></tr>
+<tr><td>可供 Agent 使用的知识层</td><td><span class="todo">待盘点</span></td><td>从已有内容抽取并验证；不预判准确率</td></tr>
+<tr><td>Project B</td><td><span class="todo">待建立/确认</span></td><td>独立 workspace；先用一项真实的低风险研究做 pilot</td></tr>
+</tbody></table>
+<p class="note">本手册是针对你所描述的现状设计的 setup 指南，不是对公司仓库的实际审计。目录名、KDB API、字段、数据权限与执行环境需由公司内 Agent 在本地确认。本文中的文件树是建议目标，不是要求重命名已有目录。</p>
+</section><section id="boundaries"><h2>02 · 为什么必须把 A / B 分开</h2>
+<table><thead><tr><th>维度</th><th>A：理解系统</th><th>B：解决研究问题</th></tr></thead><tbody>
+<tr><td>成功标准</td><td>能解释字段/系统、定位实现、指出知识边界、有验证证据</td><td>结果正确、研究可复现、业务口径一致、可独立审查</td></tr>
+<tr><td>输入</td><td>课程、源代码、历史 q 查询、内部文档</td><td>A 发布的知识包、任务要求、授权数据、项目代码</td></tr>
+<tr><td>产出</td><td>课程、字典、lineage、查询 recipes、业务规则、测试证据</td><td>分析代码、规范化数据、图表、报告、执行日志</td></tr>
+<tr><td>权限</td><td>源码默认只读，验证需获批的数据环境</td><td>只允许研究所需数据访问；不得写生产库</td></tr>
+<tr><td>长期记忆</td><td>学习进度、知识缺口、来源版本、验证记录</td><td>研究决策、任务状态、测试结果、数据版本</td></tr>
+</tbody></table>
+<h3>共用的是设计原则，不是一个万能 Agent</h3>
+<ul><li>可以复用 starter template、通用测试原则、报告格式；复制到各自 repo 后独立演进。</li><li>不要同时打开 A 和 B 作为默认多根 workspace；避免错误搜索、污染上下文及权限混用。</li><li>不将全部 26 小时 transcript 和 production code 放入 B。B 按需载入最小知识，比如订单查询只需要对应数据契约与 recipe。</li><li>如果将来有 Project C（MSCI、VWAP 或其他研究），同样独立；只在确实稳定、重复使用时抽取 shared toolkit。</li></ul>
+</section><section id="layout-a"><h2>03 · Project A：在已有工作上增量建设</h2>
+<pre class="tree">kdb-mastering/                 # 已有 repo / workspace（保留真实路径）
+├── AGENTS.md                  # 项目入口、边界、导航
+├── README.md
+├── .github/
+│   ├── copilot-instructions.md # 可选：只补充 harness 特有规则
+│   ├── agents/
+│   │   ├── kdb-tutor.agent.md
+│   │   ├── system-explorer.agent.md
+│   │   └── knowledge-reviewer.agent.md
+│   ├── skills/
+│   │   ├── code-tracing/SKILL.md
+│   │   ├── data-contract/SKILL.md
+│   │   └── query-recipe/SKILL.md
+│   └── prompts/                # 可选，视 harness 支持情况
+├── &lt;现有 transcripts/&gt;        # 原始记录，只读
+├── &lt;现有 tutorials/&gt;          # 保留现有章节及学习状态
+├── &lt;现有 production source/&gt;  # 下载的代码，只读、固定版本
+├── &lt;现有 ad hoc q/&gt;           # 只读，研究线索
+├── knowledge/
+│   ├── INDEX.md
+│   ├── architecture/
+│   ├── data-catalog/
+│   ├── lineage/
+│   ├── business-rules/
+│   ├── query-recipes/
+│   ├── pitfalls/
+│   └── evidence/
+├── validation/                # 静态核对、授权样本、测试结果
+├── state/                     # 学习进度、问题、决策
+└── releases/                  # 给 B 的可审计知识包</pre>
+<h3>知识来源优先顺序</h3>
+<table><tr><th>来源</th><th>用途</th><th>限制</th></tr>
+<tr><td>固定版本生产代码、配置、schema</td><td>实现行为、数据定义、调用关系</td><td>静态代码不能证明线上部署、运行结果或所有环境的配置</td></tr>
+<tr><td>实际运行结果 / 获授权样本</td><td>验证假设、数据质量与运行时行为</td><td>注明环境、时间、样本范围；不把样本泛化为全部情况</td></tr>
+<tr><td>课程 transcript / tutorial</td><td>设计意图、学习顺序、业务背景</td><td>可过时或存在转录错误；冲突时单独记录</td></tr>
+<tr><td>历史 ad hoc 查询</td><td>研究经验、可复用查询、业务假设</td><td>临时过滤、hardcode、client-specific 口径不得自动成为标准</td></tr></table>
+<h3>不要重做 tutorial，强化学习反馈环</h3>
+<ol><li>保留每章现有 lecture / summary / examples / exercises / questions / source mapping；缺哪个才补哪个。</li><li>每当你学习时发现不清楚的点，Tutor 解释；System Explorer 从原始源码核对；记录为知识卡。</li><li>将已验证知识与个人学习笔记区分：后者可包含问题与假设，前者必须有证据与状态。</li><li>优先建立高复用的领域知识：订单、执行、市场行情、时间/交易日、证券标识、VWAP/TCA 等；这些只是候选，不能假定系统实际提供。</li></ol>
+</section><section id="customizations"><h2>04 · Agent、Prompt、Skill、Instructions 的区别</h2>
+<table><thead><tr><th>文件/机制</th><th>解决的问题</th><th>何时加载/使用</th><th>KDB 例子</th></tr></thead><tbody>
+<tr><td><code>AGENTS.md</code></td><td>整个项目的固定规则与导航</td><td>依所选 harness 的发现规则载入</td><td>禁止修改 production snapshot；证据需标注版本</td></tr>
+<tr><td><code>*.agent.md</code></td><td>谁来做：角色、职责、权限、输出</td><td>选择该 Agent 或受支持的委派机制</td><td>System Explorer，只做源码调查</td></tr>
+<tr><td><code>SKILL.md</code></td><td>怎么做：可重复、专门化流程和资源</td><td>按 description 匹配/显式要求，依 harness</td><td>code-tracing：从入口追到 schema、函数与边界</td></tr>
+<tr><td><code>*.prompt.md</code></td><td>这次做什么：可复用的任务入口</td><td>用户主动调用；仅在支持的 harness 下</td><td>对指定表执行 data contract 调查</td></tr>
+<tr><td>知识文件</td><td>事实是什么：经验证的系统语义</td><td>任务需要时检索</td><td>具体订单关联键、数据时间语义</td></tr>
+<tr><td>工具 / 测试</td><td>能执行什么、怎样可重复验证</td><td>调用授权工具或运行明确测试</td><td>只读查询、schema 测试、fixture</td></tr>
+</tbody></table>
+<p><strong>关键：</strong> Agent 不需要把每个 Skill 的全部内容复制到角色文件。Agent 描述职责并在相关任务中使用匹配的 skill；Skill 通过描述被发现，再载入细节。一个 Skill 可以适用于多个 Agent。角色文件不能代替工具权限限制。</p>
+<p>以 VS Code GitHub Copilot 为目标，但公司的版本、权限与当前 harness 可能不同。先在 <strong>Chat: Open Customizations / Agent Customizations</strong> 中检查项目指令、agents、skills 的发现与使用方式。新版文档提示旧 Local harness 将退役；prompt 文件的可用性要实际确认，不支持时用可选择的 Skill 或直接复制任务 prompt，不伪造配置能力。选择 Claude 模型与选择 Claude harness 不是一回事。</p>
+<div class="prompt"><div class="prompthead"><strong>例：Project A 的 .github/agents/system-explorer.agent.md</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">---
+name: System Explorer
+description: Trace internal KDB/q implementation and establish source-backed system facts.
+---
+You investigate the existing KDB system, not build new production features.
+Read AGENTS.md and knowledge/INDEX.md first. Use the code-tracing skill for source investigation and data-contract skill for schema questions when available.
+Treat production snapshots and raw historical scripts as read-only.
+Trace actual paths, symbols, call sites, configurations, commit and line references. Separate verified implementation from lecture claims and hypotheses.
+Return: question, conclusion, evidence, assumptions, contradictions, runtime verification status, and next steps.
+Do not execute a live query or edit production without separate approval. If a skill is unavailable, read its SKILL.md directly when relevant.</pre></div><div class="prompt"><div class="prompthead"><strong>例：.github/skills/code-tracing/SKILL.md</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">---
+name: code-tracing
+description: Trace a KDB/q function, API, table, or business rule to its actual source implementation; use when mapping lineage or resolving claims from lectures or ad hoc scripts.
+---
+1. Read the relevant knowledge index and source manifest; identify repo and commit.
+2. Locate definitions and callers using local search, then follow upstream/downstream data and config.
+3. Check joins, filters, aggregations, units, null handling, timestamps, and session rules when relevant.
+4. Compare code with lecture notes and historical q examples; record conflicts rather than silently choosing.
+5. Produce a concise evidence card: claim, repo/commit/path/symbol/lines, explanation, scope, known unknowns, validation status.
+6. Do not invent fields, assume live deployment, or run production queries without approval.
+7. Link supporting evidence without copying customer data or secrets.</pre></div><div class="prompt"><div class="prompthead"><strong>例：一次实际调用（直接粘贴到 Chat）</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">Use System Explorer and the code-tracing skill to investigate [具体表/函数/问题].
+Trace the actual implementation, not just similar example scripts.
+Read only; return a source-backed evidence card and identify anything requiring an approved runtime check. Do not change code.</pre></div></section><section id="setup-a"><h2>05 · Project A 第一轮 Setup：直接复制给 Agent</h2>
+<p>在 A 的独立 VS Code workspace 根目录打开 Chat。先检查 Git 工作区，保存尚未提交的改动。下面是一整段 prompt，要求 Agent 先盘点再提出增量改造；不会重做已有的 tutorial 或下载。</p>
+<div class="prompt"><div class="prompthead"><strong>A-0 · Bootstrap / Audit（第一条，完整复制）</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">You are the setup lead for Project A: KDB Mastering / System Knowledge Engineering.
+
+CONTEXT
+This is an existing project, not a greenfield repository. I have already transcribed around 26 hours of developer lectures, generated a chapter-by-chapter learning plan and tutorials (some are still in progress), downloaded internal production KDB/q source code, and added historical ad hoc q analysis files. I am currently studying the tutorials. Reuse these assets; do not regenerate or redownload them by default.
+
+GOAL
+Help me understand the KDB system and build a reliable, evidence-backed knowledge base that a separate Project B can use for complex quantitative research. A is for human learning and system understanding, not automated client analysis or arbitrary production changes.
+
+PHASE 0 — READ-ONLY INVENTORY
+- Inspect actual workspace layout, git status, existing AGENTS.md, Copilot instructions, agent prompts, skills, learning plan/progress, tutorials, transcripts, downloaded repos/commits and ad hoc files.
+- Inspect installed VS Code/Copilot customization capabilities if available; otherwise tell me how to verify them. Do not assume automatic agent-to-agent delegation, prompt-file support, tool names or a specific version.
+- Produce an inventory and a gap analysis: existing asset, location, authority, status, proposed action (KEEP / EXTEND / CREATE / REVIEW), risk, priority.
+- Preserve uncommitted work. Do not move, rename, delete, overwrite, redesign or fetch existing assets. Do not access a live database. Treat source and historical scripts as read-only.
+
+PHASE 1 — PROPOSE TARGET DESIGN AND WAIT FOR APPROVAL
+- Propose lightweight AGENTS.md and an index that maps the actual existing folders. If instructions already exist, propose a diff rather than replacing them.
+- Establish source hierarchy: pinned production source/config/schema = implementation evidence; authorized runtime observations = scope-limited verification; transcripts/tutorials = design intent; ad hoc code = research hints, not canonical rules.
+- Propose custom agents: KDB Tutor, System Explorer, Knowledge Reviewer. Roles must be narrowly bounded; keep read-only permissions for investigation where tooling supports it. Use explicit handoff documents if delegation is unavailable.
+- Propose focused reusable skills: code-tracing, data-contract, query-recipe. Each must have a clear trigger, evidence format, deterministic checks if applicable, and a safe failure path. Add tutorial support only where existing material has gaps.
+- Propose knowledge/INDEX.md, architecture, data catalog, lineage, business rules, query recipes, pitfalls, evidence, validation, learning-progress, open questions and release manifest. Reuse existing equivalent files. Do not create empty placeholder frameworks unless justified.
+- Keep source facts, inference, unresolved questions and verified runtime observations clearly distinguished.
+- Propose minimal first pilot based on an existing tutorial and one representative query. Explicitly list what is needed for read-only execution approval.
+- Return plan, file-by-file changes, acceptance criteria, and questions. STOP; wait for my explicit approval before writing or running any query.
+
+PHASE 2 — ONLY AFTER APPROVAL
+- Implement approved diffs and markdown indexes. Keep instructions small; link detailed docs on demand.
+- Create or adapt role files and skills using the supported installed harness syntax. Do not invent tool identifiers or unsupported frontmatter; if capability is unknown, keep simple Markdown and give manual activation instructions.
+- Add source provenance (repository, commit, file, line/symbol, scope, date) and track validation status for every important knowledge claim.
+- Keep transcripts, source, ad hoc raw files read-only. Do not expose internal code, credentials or client data outside approved company systems.
+- Run static checks; no live queries unless I explicitly authorize environment and limits.
+- Verify each customization appears in the active harness or provide a reproducible manual activation check. Report what was actually checked and what could not be confirmed.
+- Generate SETUP_REPORT.md containing change summary, actual paths, unresolved risks, next tasks, and commands or clicks for me to reproduce.
+
+DEFINITION OF DONE
+Existing learning assets and git work preserved; actual paths mapped; one pilot ready with provenance and clear validation boundaries; instructions/roles/skills discoverable or documented manual fallback; no new system complexity without a reason.</pre></div><div class="prompt"><div class="prompthead"><strong>A-1 · 继续学习与沉淀知识（每章使用）</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">Act as KDB Tutor. Continue my existing learning plan at [chapter/topic].
+Read the current tutorial first; do not rewrite it unless there is an identified factual error or gap. Explain concepts using the actual system, not generic q theory alone. Identify exact code locations and use System Explorer / code-tracing skill if implementation questions arise; if delegation is unavailable, prepare a trace request I can run separately.
+Give me: (1) intuition and system diagram in words, (2) real source references, (3) a small worked example with synthetic data, (4) 3 comprehension questions, (5) unresolved issues, (6) proposed updates to learning progress and knowledge cards.
+Distinguish lecture claims, static implementation, approved runtime verification and unknowns. No live query without approval.</pre></div><div class="prompt"><div class="prompthead"><strong>A-2 · 历史 ad hoc 查询提取</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">Inspect the existing historical ad hoc q files relevant to [topic]. Keep originals read-only.
+Find useful data retrieval patterns, dependency functions, fields, filters, joins, output contracts, assumptions and client/project-specific shortcuts. Trace each key claim to the current downloaded production snapshot where possible.
+Classify each pattern as candidate reusable, scope-specific, obsolete/contradicted, or unresolved. Do not canonize a hardcoded filter or silently change semantics.
+Draft a parameterized read-only query recipe with explicit inputs, output schema, limits, source references, synthetic test cases, known failure modes and validation status. Do not run live queries; ask approval for a tightly bounded check if needed.</pre></div></section><section id="knowledge"><h2>06 · 知识如何变成 B 能信任的资产</h2>
+<h3>以知识卡为最小可验证单元</h3>
+<div class="prompt"><div class="prompthead"><strong>知识卡模板 · knowledge/data-catalog/&amp;lt;topic&amp;gt;.md</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0"># ID: [stable-id] | [human-readable name]
+Status: DRAFT | STATIC_VERIFIED | RUNTIME_VERIFIED | DEPRECATED
+Owner / reviewed date:
+Source repo / commit / path / symbol / line range:
+Applicable environment / version / date range:
+Claim:
+Business meaning:
+Input parameters and schema:
+Output schema (field, type, unit, nullable, key):
+Time semantics (timezone, as-of, session, timestamp meaning):
+Join keys / cardinality / deduplication:
+Filters / defaults / special cases:
+Known limitations / failure conditions:
+Evidence and conflicting sources:
+Validation method / fixture / expected vs observed:
+Related recipes and dependencies:
+What Project B may assume (and must not assume):</pre></div>
+<p>状态不能混用：DRAFT 是候选；STATIC_VERIFIED 只证明指定源码版本；RUNTIME_VERIFIED 只证明指定环境、时间与测试范围；DEPRECATED 必须有替代项或警告。业务定义冲突不能靠 Agent 自行猜测。</p>
+<h3>验证优先级</h3>
+<table><tr><th>层</th><th>例子</th><th>通过条件</th></tr>
+<tr><td>静态</td><td>字段类型、q 函数、调用链、配置</td><td>可定位 commit 和符号；说明环境依赖</td></tr>
+<tr><td>合成样本</td><td>无订单、边界时刻、重复 execution、null、跨日</td><td>预期结果明确；可以重复跑</td></tr>
+<tr><td>授权实际样本</td><td>有限日期和证券范围、与独立来源核对</td><td>事先批准读权限/成本；记录样本及误差</td></tr>
+<tr><td>业务审查</td><td>交易方向、TCA 基准、时间窗、交易日</td><td>业务 Owner 确认口径或明确未确认</td></tr></table>
+<h3>一开始不需要 RAG</h3><p>先用 Markdown、Git、精确搜索、索引和证据引用；检索不足再看是否增加全文索引或向量库。不要因为有 26 小时 transcript 就把所有文字放入每次上下文。</p>
+</section><section id="release"><h2>07 · A → B：知识包发布契约</h2>
+<p>在公司内部许可范围内，建议 A 发布独立的只读、版本化 knowledge bundle。B 显式 pin 到一个版本。可以是内部批准的 Git artifact、独立知识 repo 的固定 commit 或经过审核的复制目录；不要求使用任何外部服务。单独共享知识不代表共享生产查询权限。</p>
+<pre class="tree">kdb-knowledge-v0.1/             # 示例版本，非实际发布
+├── MANIFEST.yaml
+├── INDEX.md
+├── data-contracts/
+├── business-rules/
+├── query-recipes/
+├── lineage/
+├── pitfalls/
+├── validation-summary.md
+└── CHANGELOG.md</pre><div class="prompt"><div class="prompthead"><strong>MANIFEST.yaml 示例（占位字段必须核实）</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">bundle_version: &quot;0.1.0&quot;
+source_project: &quot;kdb-mastering&quot;
+knowledge_commit: &quot;&lt;actual internal git commit&gt;&quot;
+source_snapshots:
+  - repository: &quot;&lt;approved internal identifier&gt;&quot;
+    commit: &quot;&lt;actual commit&gt;&quot;
+created_at: &quot;&lt;ISO date&gt;&quot;
+scope: &quot;&lt;verified datasets and business semantics&gt;&quot;
+status: &quot;draft&quot;
+included_card_ids: []
+excluded: [&quot;credentials&quot;, &quot;raw client data&quot;, &quot;unapproved source copies&quot;]
+validation:
+  static: &quot;&lt;report reference&gt;&quot;
+  runtime: &quot;&lt;report reference or NOT_RUN&gt;&quot;
+limitations: []
+compatibility: &quot;&lt;known runtime/schema versions&gt;&quot;</pre></div><div class="prompt"><div class="prompthead"><strong>A-3 · Release Knowledge Bundle（在 A 执行）</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">Prepare a candidate knowledge release for independent Project B. Read the knowledge index, verified cards and validation reports.
+Select only information necessary for [target analysis pilot]. Include data contracts, lineage, business rules, read-only query recipes, known pitfalls, provenance and release manifest. If a card has only static verification, label its runtime status explicitly. Separate unverified items and exclude them from guaranteed contracts.
+Do not include credentials, client identifiers/raw data, or internal code unless specifically approved for this destination. Do not modify source snapshots or publish externally.
+Provide proposed bundle contents, version/diff, source commits, checksums where practical, compatibility and validation status. Stop for approval before any transfer or publication.</pre></div>
+<p>B 遇到知识不够时，创建 Knowledge Request，回到 A 验证后发新版本。不要在 B 内自行“修正”A 的 canonical 知识。B 可以保留研究专属的假设，但必须标记为 project-local。</p>
+</section><section id="layout-b"><h2>08 · Project B：复杂研究与多数据源架构</h2>
+<div class="lead">B 不应只是一个 KDB Agent。它应是一个研究项目，KDB、Bloomberg、公司内部 API 都是 Data Provider；业务分析层依赖统一契约，而不是每个 notebook 各自拼查询。</div>
+<pre class="tree">quant-research/                 # 与 A 不同的 repo / workspace
+├── AGENTS.md
+├── .github/
+│   ├── agents/
+│   │   ├── research-lead.agent.md
+│   │   ├── data-investigator.agent.md
+│   │   ├── quant-builder.agent.md
+│   │   └── research-reviewer.agent.md
+│   ├── skills/
+│   │   ├── data-source-selection/SKILL.md
+│   │   ├── research-design/SKILL.md
+│   │   └── research-validation/SKILL.md
+│   └── prompts/                # 如 harness 支持
+├── knowledge_refs/
+│   ├── kdb/MANIFEST.yaml       # pin A 的批准版本与索引
+│   ├── bloomberg/              # 轻量字段、限额、样例
+│   └── internal-api/           # 按 endpoint 记录契约
+├── config/                     # 非秘密配置、source policy
+├── src/
+│   ├── providers/              # 按实际需要建立
+│   │   ├── kdb/
+│   │   ├── bloomberg/
+│   │   └── internal_api/
+│   ├── contracts/              # canonical schema / validation
+│   ├── analytics/              # 纯分析逻辑
+│   └── reports/
+├── tests/                      # synthetic fixtures, reference tests
+├── tasks/&lt;task-id&gt;/             # task, plan, progress, decisions, report
+├── outputs/                    # 本地受控，通常 gitignore
+└── README.md</pre>
+<h3>统一研究数据流</h3>
+<div class="pipeline"><span>KDB / Bloomberg / API</span><b>→</b><span>Provider adapter</span><b>→</b><span>Data contracts / QA</span><b>→</b><span>Research method</span><b>→</b><span>Validation / report</span></div>
+<table><tr><th>Provider</th><th>优先使用场景（示例，需验证）</th><th>注意</th></tr>
+<tr><td>KDB</td><td>内部订单、约定的执行与行情明细、intraday TCA</td><td>复用 A 已确认的 recipe、字段、交易日规则；权限与查询预算独立审批</td></tr>
+<tr><td>Bloomberg</td><td>日频行情、参考数据、指数/基本面（按授权）</td><td>记录字段、调整口径、币种、date/as-of、entitlement；不得视为 KDB 的自动替代</td></tr>
+<tr><td>Internal API</td><td>公司内部特定数据、配置、参考服务</td><td>记录 endpoint 版本、鉴权、限流、分页、错误/缺失语义；不写入未知接口</td></tr></table>
+<h3>最小 Provider 接口（概念，不假定实际 API）</h3>
+<pre class="tree">fetch(request) -&gt; DatasetResult
+request: dataset, universe, date_range, fields, as_of, source, limits
+result: data, source, request_id, retrieved_at, schema_version,
+        coverage, warnings, provenance</pre>
+<ul><li>真实字段在 provider 中保持原始映射；canonical contract 在边界校验。不得把不同时间戳含义或价格调整口径看作等价。</li><li>选择来源时要解释适用性、权限、覆盖、成本、时间粒度；没有合适来源就报缺失，不静默 fallback。</li><li>研究逻辑与取数分离；同一策略/指标可以在 synthetic fixture 上验证，避免每次开发都打数据库。</li><li>缓存仅在公司权限和保留政策允许时使用；标记 as-of、来源、版本和访问限制，不将原始客户数据提交到 Git。</li><li>不必立刻为三个来源实现完整 connector；先根据第一个任务实现一个最小路径，随后按需求追加。</li></ul>
+</section><section id="setup-b"><h2>09 · Project B 第一轮 Setup：直接复制给 Agent</h2>
+<p>在独立 B repo 中运行。若 A 还未发布正式知识包，也可先完成 B 的静态架构和 synthetic 测试，不能假装已经知道 KDB 的 schema。</p>
+<div class="prompt"><div class="prompthead"><strong>B-0 · Bootstrap（完整复制）</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">You are the setup lead for Project B: independent quantitative research and complex ad hoc analytics.
+
+CONTEXT AND BOUNDARIES
+Project A (KDB Mastering) already contains lecture transcripts, tutorials, downloaded internal production KDB source, and historical ad hoc q files. A is responsible for system understanding and canonical knowledge. B is a separate workspace/repository, with its own instructions, agents, skills, memory, task state, branches, tests and data permissions. B consumes a version-pinned approved A knowledge bundle; do not import A&#x27;s entire repo or runtime state.
+KDB is an important source, but B may also use Bloomberg and other approved internal APIs. Treat these as data providers with explicit contracts and provenance, not interchangeable substitutes.
+I use corporate VS Code/GitHub Copilot. Inspect actual supported customization/harness features rather than inventing them.
+
+PHASE 0 — READ-ONLY DISCOVERY
+- Inventory the B workspace, existing source, examples, requirements, existing instructions and approved data-access tools. If B is empty, state that.
+- Check whether an approved A release is available; record exact version, limitations, and missing knowledge. Never access A outside approved paths. Do not download corporate source, call live services or request secrets.
+- Identify existing authorized KDB/Bloomberg/internal API examples, their scope and provenance, but do not assume field names or access. Do not copy client data.
+- Propose a minimal pilot using [my research topic; if unspecified, propose options], with clear input/output and independent acceptance tests.
+
+PHASE 1 — PLAN AND STOP FOR APPROVAL
+- Propose a lean project harness: AGENTS.md for fixed boundaries and navigation plus Research Lead, Data Investigator, Quant Builder and Research Reviewer custom agents (or sequential roles when delegation is unsupported). Use narrowly scoped permissions. Do not build a generic multi-agent framework.
+- Propose skills for data-source-selection, research-design, and research-validation. Reuse existing skills where appropriate. Explain trigger, procedure, evidence outputs and failure path.
+- Propose providers layer for actual needs (KDB, Bloomberg, internal API), canonical data contracts, pure analytics, report generation, deterministic tests, and task state. Avoid full adapter implementations until needed.
+- Require explicit source selection by field and time window. Document as-of, timezone, session, price adjustment, currency, units, identifiers, duplicates, missing data and provenance where relevant.
+- Require no silent provider fallback, no invented data, no look-ahead bias, no unapproved live access or production write, no credentials or client data in git.
+- Define task artifacts: TASK.md, PLAN.md, DECISIONS.md, PROGRESS.md, FINAL_REPORT.md and tests. Define result labels: observed, derived, estimated, simulated, unavailable.
+- Include file-by-file proposed changes, risk register, test plan and smallest useful milestone. STOP and wait for my approval.
+
+PHASE 2 — AFTER APPROVAL
+- Implement only approved scope. Use actual supported configuration syntax and validate discovery; if not supported, provide plain Markdown/manual handoffs.
+- Integrate a pinned knowledge reference, not all of A. If knowledge is missing, write a Knowledge Request to A, mark blocked fields explicitly.
+- Implement one minimal provider path or synthetic mock first. All data contracts must be tested using deterministic synthetic examples. Keep provider-specific logic outside analytics.
+- Do not execute any live query/API without my explicit approval of endpoint/environment, scope, read-only operation and budget/limits. If approved, record request, as-of, coverage, errors and provenance, with sensitive values redacted.
+- Ask a separate review context/role to check assumptions, correctness, data lineage, biases, edge cases and reproducibility. Do not mark a self-review as independent.
+- Return setup report with actual files, checks, commands, open risks and next milestone.
+
+DEFINITION OF DONE
+Independent B workspace; no permission or context leak from A; pinned and auditable knowledge reference or explicit blocker; minimal tested research workflow; no fabricated schema or results; all unverified claims clearly labeled.</pre></div><div class="prompt"><div class="prompthead"><strong>B-1 · 每次真实 ad hoc 分析任务</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">Act as Research Lead for the following research task:
+[Business question]
+[Target universe, dates, output, decision to support]
+[Any known KDB/Bloomberg/internal API sources and constraints]
+
+1. Restate the question and distinguish hypotheses, business definitions, acceptance criteria and exclusions.
+2. Use Data Investigator / data-source-selection skill to identify required fields and approved sources; read A&#x27;s pinned verified knowledge only as needed. Create a Knowledge Request if semantics are missing.
+3. Produce a methodology and data plan with grain, joins, comparison baseline, timezone/session, as-of, coverage and expected failure modes. No coding or live data call until plan approval if nontrivial.
+4. After approval, implement the smallest reproducible pipeline using provider adapters and pure analytics. Use deterministic synthetic tests first; request explicit approval for any bounded live data access. No production changes.
+5. Record inputs, source/versions, filters, data-quality checks, tests and results. Label observed, derived, estimated, simulated or unavailable values. Do not silently drop missing cases.
+6. Perform a separate review and include a reproducible verification step. Address findings or document remaining limitations.
+7. Deliver FINAL_REPORT.md and any requested charts/tables/code with conclusions, caveats, actual coverage and reproduction steps. Update task state. Do not fabricate results if blocked.</pre></div></section><section id="roles"><h2>10 · Agent 配置与日常协作</h2>
+<table><tr><th>项目</th><th>角色</th><th>权限/产物</th></tr>
+<tr><td>A</td><td>KDB Tutor</td><td>解释课程、提出练习、维护学习状态；知识事实需要引证</td></tr>
+<tr><td>A</td><td>System Explorer</td><td>源码静态调查、明确依赖链；默认只读</td></tr>
+<tr><td>A</td><td>Knowledge Reviewer</td><td>检查证据与状态，标注冲突；不自行批准上线</td></tr>
+<tr><td>B</td><td>Research Lead</td><td>任务设计、范围、计划、决策与最终综合</td></tr>
+<tr><td>B</td><td>Data Investigator</td><td>数据源、契约、取数计划；默认只读并需真实验证授权</td></tr>
+<tr><td>B</td><td>Quant Builder</td><td>获批后实现分析与测试；不修改生产系统</td></tr>
+<tr><td>B</td><td>Research Reviewer</td><td>独立检查方法、数据、统计、边界条件、复现性</td></tr></table>
+<p>不要为每次简单问题启动全部角色。复杂任务按 Lead → Investigator → approved plan → Builder → Reviewer → Lead；独立审查用新的上下文或独立 Agent。如公司版本支持且获准，可委派；不支持时，使用不同 Chat session 以及落盘交接文件即可。</p>
+<div class="prompt"><div class="prompthead"><strong>B-2 · 独立 Review（在新的 Chat / Reviewer 角色中运行）</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">You are an independent research reviewer. Read only the task specification, approved methodology, pinned knowledge/data contracts, implementation diff and actual validation artifacts. Do not rely on the builder&#x27;s conclusions.
+Check: target metric definitions, source selection, data grain and join cardinality, timestamp/as-of and look-ahead bias, exclusions/survivorship, side/units/currency where relevant, missing/duplicate rows, baseline comparability, reproducibility, scope and authorization.
+Report findings by BLOCKER / MAJOR / MINOR, with evidence and reproducible checks. Distinguish tests actually run from recommendations; do not claim independent review if you were the builder in the same context. No live data calls without approval. Return PASS / CONDITIONAL / FAIL and remaining limitations.</pre></div><div class="prompt"><div class="prompthead"><strong>Skill 样例：B research-validation/SKILL.md</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0">---
+name: research-validation
+description: Validate a quantitative research result, data contract, backtest, TCA study or analysis pipeline before delivery.
+---
+Read the task spec, methodology, source versions, contract and approved acceptance criteria.
+Test at least relevant boundary cases: empty inputs, missing values, duplicate keys, time boundaries, units, and joins. Check point-in-time consistency and compare against a simple independently computed reference.
+Reconcile input/output row counts and explain excluded observations. Verify test assertions rather than only command exit status.
+Record checks, expected and actual results, failures, untested assumptions, evidence and reproduction steps.
+Never change the test expectation merely to pass. Distinguish synthetic from approved live validation; do not run live requests without approval.</pre></div></section><section id="task"><h2>11 · 任务状态、验收和第一个 Pilot</h2>
+<h3>每个任务的最小文件</h3>
+<table><tr><th>文件</th><th>记录</th></tr>
+<tr><td>TASK.md</td><td>目标、输入、约束、验收测试、范围</td></tr><tr><td>PLAN.md</td><td>数据源和版本、方法、实施步骤、审批点</td></tr>
+<tr><td>DECISIONS.md</td><td>业务口径、取舍、理由、变更时间</td></tr><tr><td>PROGRESS.md</td><td>当前状态、已完成、下一步、阻塞和验证命令</td></tr>
+<tr><td>FINAL_REPORT.md</td><td>最终结论、证据、覆盖、缺失、复现、review 结果</td></tr></table>
+<p>状态建议：<code>RECEIVED → DISCOVERY → PLAN_READY → APPROVED → IMPLEMENTING → VERIFYING → REVIEW → DONE</code>；任何时候可以 <code>BLOCKED</code>，审批、权限、数据语义不明确时停止。</p>
+<h3>Pilot：从历史分析中选一个小但真实的问题</h3>
+<p>例如：针对一小组已批准的证券和日期，比较普通 VWAP benchmark 与实际执行结果。若实际数据尚未批准，则先用合成数据。以下为研究设计示例，并不声明真实系统的字段或业务口径。</p>
+<ol><li>A 选择已有 tutorial 和 ad hoc q 示例，静态追踪注文、执行、市场行情的关系；核对 parent/child/execution 粒度、时段、交易日、价格和成交量。</li><li>A 生成最小知识包：订单与行情契约、VWAP/TCA 口径、读取 recipe、验证状态与已知限制。</li><li>B 只使用获批的包；明确 broker/client/order 范围、benchmark 时段、买卖方向和 bps 符号约定。未知项停止并发 Knowledge Request。</li><li>构造小型 fixture：如果成交价 100（量 20）和 102（量 80），加权平均 101.6；空集合应按定义报 unavailable，不随意置 0。测试重复、缺失、跨日、零量和连接膨胀。</li><li>获批后有限查询，记录 coverage/缺失样本；独立核对聚合结果与已有可信参考；输出报告而不是只给一个数字。</li></ol>
+<div class="prompt"><div class="prompthead"><strong>Knowledge Request · 从 B 反馈给 A</strong><button type="button" class="copy">Copy prompt</button></div><pre tabindex="0"># Knowledge request [ID]
+Requester / task:
+Pinned A knowledge version:
+Question / required business meaning:
+Why it affects analysis:
+Existing references and conflict:
+Potential impact if wrong:
+Requested evidence and acceptance test:
+Required permissions / scope (if runtime check needed):
+Status: OPEN
+Do not fill unknowns by guessing. Resolve in A, review, and propose versioned release before B relies on it.</pre></div>
+<h3>Definition of Done</h3><p>不是 Agent 说“完成了”，而是：目标满足 + 验收测试通过 + 业务口径确认或显式限制 + 可复现 + 独立审查 + 权限与数据规范合规。测试失败或未运行不能写成通过。</p>
+<h3>如何判断 knowledge/skills 是否提高了 Agent 表现</h3>
+<p>使用同一组约 5–10 个真实代表性任务（数量建议，按可用时间调整）：仅原始代码；加 A 的知识包与 skills；再加语义契约和 deterministic tests。固定模型、任务、环境和权限；保留隐藏验收测试，记录业务准确率、完成率、人工干预次数、运行时间和成本。此实验的配置组与 Project A/B 是两个不同概念。先度量再增加复杂框架。</p>
+</section><section id="roadmap"><h2>12 · 下一步执行顺序</h2>
+<div class="checklist">
+<label><input type="checkbox"> A：保护已有工作与 git 状态；复制 A-0，先做只读 inventory</label>
+<label><input type="checkbox"> A：审查计划，只补缺少的 agent / skill / index</label>
+<label><input type="checkbox"> A：继续已有 tutorial 学习，使用 A-1；对疑问进行源码追踪</label>
+<label><input type="checkbox"> A：用 A-2 提取一个真正有用的历史 query recipe</label>
+<label><input type="checkbox"> A：对最小数据契约做静态验证和批准的样本验证</label>
+<label><input type="checkbox"> A：用 A-3 生成并批准首个最小知识包</label>
+<label><input type="checkbox"> B：建立独立 workspace，运行 B-0，审查后设置项目</label>
+<label><input type="checkbox"> B：选择一个真实 pilot，复制 B-1 开始</label>
+<label><input type="checkbox"> B：先 synthetic tests，获批后做有限真实查询</label>
+<label><input type="checkbox"> B：用 B-2 独立审查，完成/记录限制与回传知识缺口</label>
+</div>
+<p class="note">建议今天只做 A-0 和审查，不要求立即建立所有文件。你已经投入大量时间做 tutorial 和下载源码，所以此时最有价值的不是重新搭建学习项目，而是把正在学的东西逐步转化为可验证的知识资产。</p>
+<h3>参考：VS Code 官方定制文档</h3>
+<ul><li><a href="https://code.visualstudio.com/docs/agents/concepts/customization">Agent customization：各类定制的职责</a></li><li><a href="https://code.visualstudio.com/docs/agent-customization/custom-instructions">Custom instructions：项目指令与 harness</a></li><li><a href="https://code.visualstudio.com/learn/customizations/3-skills">Agent skills：发现、加载与资源</a></li><li><a href="https://code.visualstudio.com/docs/agent-customization/prompt-files">Prompt files：任务入口与兼容性</a></li><li><a href="https://code.visualstudio.com/docs/agents/guides/customize-copilot-guide">Customize Copilot：角色与工具配置</a></li></ul>
+<p class="muted">官方文档核对于 2026-12-27。公司部署的版本及策略可能滞后；本手册不声称已验证其本地可用性。可复制的 setup prompts 均采用英文，便于直接用于公司 Coding Agent；说明部分为中文。</p>
+</section><footer>Prepared for Ruihan Bao · Local/offline HTML · Checklist state is local to the browser when storage is available; copy buttons fall back to text selection if clipboard access is blocked.</footer></main></div><div class="copy-status" role="status" aria-live="polite" id="status"></div><script>
+function show(msg){const s=document.getElementById('status');s.textContent=msg;s.style.display='block';clearTimeout(window.msgTimer);window.msgTimer=setTimeout(()=>s.style.display='none',2400)}
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const pre=btn.closest('.prompt').querySelector('pre');try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(pre.textContent);show('已复制 prompt');return}catch(e){}const r=document.createRange();r.selectNodeContents(pre);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);try{if(document.execCommand('copy')){show('已复制 prompt');sel.removeAllRanges();return}}catch(e){}show('已选中文字，请手动复制')}));
+document.querySelectorAll('.checklist input').forEach((x,i)=>{try{x.checked=localStorage.getItem('kdb-manual-v1-'+i)==='true'}catch(e){}x.addEventListener('change',()=>{try{localStorage.setItem('kdb-manual-v1-'+i,String(x.checked))}catch(e){}})});
+</script></body></html>
