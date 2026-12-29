@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VWAP Catch-up Optimization — Research Plan & Coding Agent Setup</title>
+<style>
+:root{--ink:#142b3e;--muted:#526a7b;--bg:#f2f5f7;--paper:#fff;--navy:#17374f;--blue:#176c8c;--teal:#087c75;--border:#d7e2e9;--amber:#9a5d19}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:15.5px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(115deg,#142e46,#20586c);color:#fff;padding:50px max(5%,calc((100% - 1080px)/2)) 38px}header h1{margin:8px 0 10px;font-size:clamp(29px,4vw,43px);line-height:1.2;letter-spacing:-.025em}header p{margin:0;color:#dcebf2;max-width:850px}.eyebrow{font-size:12px;letter-spacing:.16em;color:#a9d7df;font-weight:700}
+main{max-width:1120px;margin:auto;padding:26px 22px 52px}nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}nav a{background:white;color:var(--navy);border:1px solid var(--border);border-radius:6px;padding:5px 10px;text-decoration:none;font-size:13px}
+section{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:25px 28px;margin:0 0 20px;scroll-margin-top:12px}h2{font-size:23px;line-height:1.3;margin:0 0 16px;color:var(--navy);letter-spacing:-.02em}h3{font-size:17px;color:var(--navy);margin:22px 0 7px}h4{margin:15px 0 4px}p{margin:7px 0 13px}ul,ol{margin:7px 0 14px;padding-left:24px}li{margin:4px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.tile{border:1px solid var(--border);padding:15px;border-radius:8px;background:#f7fafb}.tile strong{display:block;font-size:17px;color:var(--teal);margin-bottom:5px}.callout{background:#eaf5f5;border-left:4px solid var(--teal);padding:12px 17px;margin:15px 0;border-radius:0 6px 6px 0}.warn{background:#fdf5e9;border-left-color:#c48842}.muted,.small{color:var(--muted)}.small{font-size:13px}.table{overflow-x:auto;margin:9px 0 17px}table{width:100%;border-collapse:collapse;min-width:620px;text-align:left;font-size:14px}th{background:#e7eff4;color:var(--navy);font-weight:650}td,th{padding:10px 11px;vertical-align:top;border-bottom:1px solid var(--border)}tr:last-child td{border-bottom:0}code{background:#eef2f6;padding:1px 4px;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.91em}pre{background:#102a3a;color:#e5edf1;border-radius:8px;padding:21px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;tab-size:2}pre code{background:transparent;color:inherit;padding:0;font-size:inherit}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}.step{background:#edf5f7;border-top:4px solid var(--blue);border-radius:6px;padding:11px;font-size:13px}.step strong{display:block;color:var(--navy);font-size:15px}.diagram{margin:16px 0;border:1px solid var(--border);border-radius:8px;padding:14px;background:#fafcfd}.diagram svg{display:block;width:100%;max-width:800px;margin:auto;height:auto}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0}.legend span{display:flex;align-items:center;gap:6px}.swatch{width:20px;height:3px;display:inline-block}.prompt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}button{border:0;color:white;background:var(--blue);padding:9px 16px;border-radius:6px;font:inherit;font-weight:650;cursor:pointer}button:focus-visible{outline:3px solid #81d0db;outline-offset:2px}.chartlist{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart{background:#f8fafb;border:1px solid var(--border);border-radius:8px;padding:14px}.chart h3{margin:0 0 6px}.chart .axes{font-size:13px;color:var(--muted);margin-bottom:6px}footer{color:var(--muted);text-align:center;font-size:12px;padding:16px}a{color:#146b89}@media(max-width:700px){header{padding:30px 20px}main{padding:16px 10px}section{padding:18px 14px}.grid,.chartlist{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}h2{font-size:21px}}@media print{body{background:white;font-size:11pt}header{background:#17374f!important;color:white;print-color-adjust:exact}main{max-width:none;padding:12px}section{box-shadow:none;border:0;break-inside:auto;padding:14px 0}nav,button{display:none}table{min-width:0}pre{background:#f4f4f4;color:#111;white-space:pre-wrap;overflow-wrap:anywhere}.tile,.chart,.diagram{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">ALGO DEV · RESEARCH BLUEPRINT · 2026-12-29</div><h1>VWAP Catch-up Optimization</h1><p>研究计划书 &amp; Coding Agent Setup — 从历史 tick 数据到可解释的参数决策与 Stakeholder Presentation</p></header>
+<main>
+<nav aria-label="目录"><a href="#summary">研究目标</a><a href="#definitions">参数定义</a><a href="#data">数据</a><a href="#method">实验</a><a href="#metrics">评价</a><a href="#charts">Presentation</a><a href="#execution">执行计划</a><a href="#prompt">Agent Prompt</a><a href="#acceptance">验收</a></nav>
+
+<section id="summary"><h2>01 · 我们究竟要证明什么？</h2>
+<p>本项目专注于 VWAP Algo 的 Catch-up 逻辑。既有讨论涉及触发位置、追回目标与价格保护；需要用历史数据确认，是否可以用更自然、更可解释的参数组合，在控制进度风险和完成风险的同时，减少不必要的 aggressive execution 及尾部成本。</p>
+<div class="grid"><div class="tile"><strong>Trigger</strong>什么时候值得开始 Catch-up？太早可能反复跨价，太晚可能造成补量集中。</div><div class="tile"><strong>Target</strong>开始 Catch-up 后应追回多少？刚到 Min，还是留一段缓冲，甚至回到 Reference？</div><div class="tile"><strong>Price Cap</strong>为了追回进度，愿意支付多少价格成本？对不同 spread、tick size 的股票是否合理？</div></div>
+<div class="callout"><b>建议的核心决策问题：</b> 哪一种配置能够以可接受的 Catch-up 成本，实现合理的 Reference tracking 和完成率？不追求每一个样本都赢，也不预设某个候选一定优于 Baseline。</div>
+<p>研究采用 <b>Production Baseline → 分因素分析 → 少量组合 → 独立验证 → 决策图表</b>。首先重用既有 Tick Data Project 的数据检索和缓存能力，优先用可直接解释的统计及最小事件回放，而非立刻构造全功能交易模拟器或训练复杂模型。</p>
+<p class="small">范围：优先普通 VWAP、正常连续竞价、无特殊约束的案例。MaxVol、Sharpening、Limit、Reset/Reschedule、拍卖作为独立适用性验证；不把其他逻辑的变更混入主实验。所有参数均应由现有代码和生产版本确认后再执行。</p>
+</section>
+
+<section id="definitions"><h2>02 · 先把参数及 Baseline 定义清楚</h2>
+<div class="table"><table><thead><tr><th>参数</th><th>当前工作假设（待代码确认）</th><th>候选</th><th>预期 trade-off</th></tr></thead><tbody>
+<tr><td>Trigger</td><td>Actual 低于 Min / Mean Band；参考最近讨论为 Reference −3% 的母单数量</td><td>Reference −1、−2、−3、−5 pp</td><td>窄 band 可能频繁 Take；宽 band 延迟 Take，可能产生更大 burst</td></tr>
+<tr><td>Target</td><td>最近讨论提到 Min 与 Reference 的 midpoint；历史讨论有 Min 及特殊 MaxVol 目标，不能混为一谈</td><td>Min / Midpoint / Reference（另做 25%、75% sensitivity）</td><td>目标高可能减少重复触发但增加即时流动性成本</td></tr>
+<tr><td>Price Cap</td><td>普通 Buy：以 Bid 为锚点 +30 bps；Sell 对称，按真实代码校验</td><td>Same-side 30 bps；opposite-side +0 bps、+3 bps、+1 tick（Sell 向下）；可选 opposite-side +30 bps 仅作为压力对照</td><td>限制穿价与成本，但可能增加拒绝、未成交、等待或后续补量</td></tr>
+</tbody></table></div>
+<div class="callout warn"><b>必须核实：</b> 这里的 3% 指母单数量的 3 个百分点，不是市占率 3%、也不是相对 Reference 的 3%。如果生产定义不同，应先修改 Baseline 和实验映射。尤其要分辨历史版本中的 Min-target、midpoint-target，以及 MaxVol 特殊 Target；核实 units、rounding、effective bands、trigger buffer、state transition、price-cap anchor 及更新时机。</div>
+<h3>统一符号（仅用于研究，不要求改变生产代码）</h3>
+<div class="table"><table><thead><tr><th>记号</th><th>含义</th><th>计算／说明</th></tr></thead><tbody>
+<tr><td>Q</td><td>母单数量</td><td>当前有效母单数量；主实验不包含 Amend</td></tr><tr><td>R(t)</td><td>Reference cumulative progress</td><td>股数，按 production schedule；如以百分比存储，统一转换</td></tr><tr><td>E(t)</td><td>实际累计成交</td><td>同一时点、同一 parent order 的已成交数量；pending / outstanding 单独管理</td></tr><tr><td>M(t)</td><td>Trigger / Min Band</td><td>max(0, R(t) − δ × Q)，δ 取 0.01 / 0.02 / 0.03 / 0.05</td></tr><tr><td>C(t)</td><td>Catch-up Target</td><td>M(t) + α × [R(t) − M(t)]；α = 0 / 0.5 / 1</td></tr><tr><td>Need</td><td>理论追回数量</td><td>max(0, C(t) − E(t))；实际下单必须扣除有效 outstanding / pending，并受余量及其他风险预算约束</td></tr>
+</tbody></table></div>
+<p>Trigger 与 Target 并不独立：以较宽的 δ 触发后，即使固定 α，目标与触发点之间的绝对距离也会扩大。实验报告同时给出 <b>δ 与 α</b>，并展示实际 hysteresis（触发到目标间距，通常为 αδQ，在边界处可能截断）。</p>
+<div class="diagram"><svg viewBox="0 0 760 290" role="img" aria-label="Reference、Min、Midpoint 与 actual progress 的概念示意">
+<rect x="0" y="0" width="760" height="290" fill="#fafcfd"/>
+<path d="M65 30V235H720" stroke="#78909d" stroke-width="1.4" fill="none"/>
+<text x="63" y="18" font-size="13" fill="#334f60">累计执行进度</text><text x="665" y="264" font-size="13" fill="#334f60">Time →</text>
+<path d="M80 205L540 55" fill="none" stroke="#17374f" stroke-width="3"/>
+<path d="M80 232L540 82" fill="none" stroke="#ad7639" stroke-width="2.5" stroke-dasharray="7 5"/>
+<path d="M80 218.5L540 68.5" fill="none" stroke="#087c75" stroke-width="2.5" stroke-dasharray="4 5"/>
+<path d="M80 210L180 194L260 188L340 176L395 166" fill="none" stroke="#758691" stroke-width="3"/>
+<circle cx="343" cy="175.5" r="5" fill="#c34e3b"/><path d="M395 166L395 115.8" stroke="#087c75" stroke-width="4"/><path d="M390 124L395 115.8L400 124" fill="none" stroke="#087c75" stroke-width="3"/>
+<path d="M395 115.8L450 108L500 100" fill="none" stroke="#087c75" stroke-width="3"/>
+<rect x="241" y="184" width="132" height="25" rx="4" fill="#fff" stroke="#edc5b8"/><text x="251" y="201" font-size="13" fill="#a74330">低于 Min：触发</text>
+<text x="410" y="139" font-size="13" fill="#087c75">Catch-up 到目标</text>
+<text x="554" y="59" font-size="13" fill="#17374f">Reference</text><text x="554" y="73" font-size="13" fill="#087c75">Midpoint</text><text x="554" y="88" font-size="13" fill="#9a5d19">Min / Trigger</text><text x="124" y="184" font-size="13" fill="#526a7b">Actual</text>
+</svg><p class="small">概念示意，非实测数据：从低于 Min 到追回目标的过程，实际生产订单可能分多次、部分成交或因价格限制未成交。图中 midpoint 与 trigger 的距离展示缓冲机制。</p></div>
+<h3>价格保护：从相对同侧报价，改为更容易解释的对手价锚点</h3>
+<p>令 B 为 best bid、A 为 best ask，计算时用决策时真实可见的报价。Buy 的保护价是最高可执行价；Sell 是最低可执行价。</p>
+<div class="table"><table><thead><tr><th>候选</th><th>Buy 上限</th><th>Sell 下限</th><th>直观含义</th></tr></thead><tbody>
+<tr><td>Legacy same-side 30 bps</td><td>B × (1 + 0.003)</td><td>A × (1 − 0.003)</td><td>将 spread 本身纳入保护范围；spread 宽时可能无法跨价</td></tr>
+<tr><td>Opposite-side 0 bps</td><td>A</td><td>B</td><td>最多到当前 best opposite quote</td></tr>
+<tr><td>Opposite-side 3 bps</td><td>A × (1 + 0.0003)</td><td>B × (1 − 0.0003)</td><td>允许在对手价之后再付最多约 3 bps</td></tr>
+<tr><td>Opposite-side 1 tick</td><td>A 上方一个合法 price level</td><td>B 下方一个合法 price level</td><td>允许再穿一个合法 tick</td></tr>
+</tbody></table></div>
+<p>统一遵守交易所的合法价格格点（Buy 上限向下取合法 tick、Sell 下限向上取合法 tick，按实际接口规则核实），客户 Limit Price、全局预算等硬约束优先。Opposite-side cap 只限制相对对手价的额外穿价，<b>不等于限制总 spread cost</b>；宽 spread 时仍需独立总成本/Spread Cap 风险保护。实际 tick 允许的穿价范围及可成交深度按样本统计，不能从 bps 自动推断填单结果。</p>
+</section>
+
+<section id="data"><h2>03 · 数据架构：尽量从 tick 一次提取，派生复用</h2>
+<div class="steps"><div class="step"><strong>01 · Discover</strong>既有 Tick Project、KDB、Redis 接口</div><div class="step"><strong>02 · Acquire</strong>小样本 → 分批增量提取</div><div class="step"><strong>03 · Normalize</strong>时间、证券、交易阶段、价格单位</div><div class="step"><strong>04 · Cache</strong>按日/证券缓存；分钟聚合</div><div class="step"><strong>05 · Replay</strong>共用数据，批量运行配置</div></div>
+<p>不建议每个实验或每个参数组合逐次查询 KDB/Redis。先复用成熟的 Tick Data Project 并建立标准化本地缓存；只追加缺失数据，分钟特征从同一批 tick 派生。使用现有公司批准的数据路径、文件系统及依赖，不凭空设计数据库 schema。</p>
+<div class="table"><table><thead><tr><th>优先级／来源</th><th>所需字段（概念名，待 discovery 映射）</th><th>目的与边界</th></tr></thead><tbody>
+<tr><td><b>P0 · Market trade ticks</b><br>既有 Tick Data Project</td><td>trade_date, exchange/security ID, event timestamp, sequence（若有）, price, size, trade/session/type flags</td><td>市场成交量、VWAP、交易频率、短时价格走势。确认有效成交、更正与重复记录；区分 auction/continuous</td></tr>
+<tr><td><b>P0 · Quote ticks</b><br>既有 Tick Data Project 或 KDB</td><td>event time, BBO bid/ask, bid/ask size, sequence, book state, quote validity</td><td>spread、可见交易机会、cap eligibility、markout。仅 trade ticks 无法重构可靠历史 BBO；必须识别 tick 数据实际包含哪些表</td></tr>
+<tr><td><b>P0 · Algo parent / child order 和 fill</b><br>历史内部 KDB / log / 合规数据源</td><td>parent ID, side, Q, start/end, limit, benchmark, schedule, parameters/version, executed qty, child send/ack/cancel/fill qty-price-time, Take/Posting/Dark flags（可用时）</td><td>还原真实 Catch-up 起点、进度、成交和生产基准。市场 tick 不包含内部订单状态，缺失时只能做机会分析或受限的合成回放</td></tr>
+<tr><td><b>P0 · Volume curve 与 reference</b><br>Algo 数据／KDB</td><td>as-of curve version, security/date, buckets, scheduled time, planned progress, adjustment</td><td>使用当时可用曲线，避免拿当天最终 volume 分布作为交易时预测。若真实 curve 不可得，使用仅训练窗口历史数据估计并标为 proxy</td></tr>
+<tr><td><b>P1 · 1-minute volume</b><br>Redis DBI / KDB / tick-derived</td><td>minute bucket, security ID, shares traded, trading phase, timestamp convention, finalization/update time</td><td>快速筛样本、频率/流动性统计、进度特征，并与 tick 汇总进行 reconciliation；不必重复全量提取。历史覆盖、TTL、修订和是否无延迟可用由 Agent 验证</td></tr>
+<tr><td><b>P1 · Reference/master</b></td><td>tick-size table/effective date, lot size, venue, trading sessions, adjustment/corporate actions, symbol map</td><td>价位合法性、跨日标识、价格单位、午休、停牌、特殊行情处理</td></tr>
+<tr><td><b>P2 · 深度/订单簿更新</b></td><td>price level, size, update type, sequence, snapshots/deltas</td><td>允许多价位 aggressive fills、穿价与深度比较；若只有 BBO 不假设深层流动性，不模拟真实排队位置</td></tr>
+</tbody></table></div>
+<h3>最小数据获取策略</h3>
+<ol><li>先查既有项目 README、数据访问脚本、配置、schema、最近的获取日志和缺数补取方法；列出可用源/覆盖/限制，尽量复用原有 query adapter。</li><li>用 1–2 个交易日、5–10 只不同流动性证券，进行端到端 smoke test；有母单则选少量有 Catch-up 的案例，保留无 Catch-up 对照。记录 query、耗时、行数、体积及缺口。</li><li>初期可用分钟数据筛选 20–30 个交易日内的分层样本（建议初始约 30–60 只证券，实际按成本与母单量调整）。优先拉订单时窗及必要 lookback/markout buffer，而非全市场全年至本地。</li><li>按 date × security / venue partition 保存列式压缩文件（有现有格式则优先复用；无格式再考虑 Parquet），manifest 记录源、schema、日期、行数、查询 hash、数据版本、缺数状态。日内 BBO as-of 需要窗口起点前的有效快照。</li><li>只追加尚未覆盖的 partition；大批量查询前估算体积、时间和资源，分批、有限并发、重试；异常数据标记而非静默填补。</li></ol>
+<h3>Data QA Gate（不通过不得进入成本回放）</h3>
+<div class="table"><table><thead><tr><th>检查</th><th>应输出的证据</th></tr></thead><tbody>
+<tr><td>覆盖与完整性</td><td>市场/母单/报价/曲线 coverage matrix；日期、时窗、证券、缺数原因；每种策略使用一致的 eligible sample</td></tr>
+<tr><td>时间语义</td><td>统一时区与精度、event vs receive time、同 timestamp tie-break；无 look-ahead 的 as-of join，无法确定顺序时做保守假设</td></tr>
+<tr><td>成交量与价格</td><td>tick 聚合与 Redis/KDB minute-volume 对账（同 venue、session、trade type、时窗和单位）；给出差异原因与阈值；VWAP、价格格点、异常报价检查</td></tr>
+<tr><td>母单进度</td><td>子单 fill 去重、累计成交单调（更正单独处理）、总成交不超 Q；对比实际 Catch-up 事件与记录的参数/曲线</td></tr>
+<tr><td>隔离边界</td><td>生产相关数据只读；缓存和结果仅公司批准环境；不将订单级或 tick 数据送到未经授权的环境，不保存凭证</td></tr>
+</tbody></table></div>
+<div class="callout"><b>数据能力决定研究结论：</b> 如果只有市场 trades，能研究分钟 volume / 频率，但不能可靠比较可成交 spread 与 price caps；有同步 BBO 才能研究 cap eligibility；有订单状态/实际 fills 才能检验真实 baseline 和进行受约束的反事实；有 L2 仍不等于知道其它订单的响应或真实冲击。缺数据时要降级研究目标，不要造数据补答案。</div>
+</section>
+
+<section id="method"><h2>04 · 实验设计：先解释机制，再寻找组合</h2>
+<p>推荐将研究分成四类质量不同的证据：描述性诊断（真实历史）→ 局部机会研究（同一历史时点）→ 最小 replay（带明确假设的反事实）→ 独立 holdout 验证。主实验先固定其他算法逻辑，不强行复刻整套 VWAP。</p>
+<h3>Experiment 0 · Baseline &amp; Historical Diagnosis</h3>
+<p><b>问题：</b> 现有 Catch-up 实际上为什么触发，它的量和成本有多大？</p>
+<ul><li>生产代码和参数核对：Trigger / Target 的定义、价格保护、订单发送 cadence、remaining quantity、outstanding/pending、MaxVol/Sharpening 交互、状态进入/退出、tick rounding。</li><li>按历史母单重构进度轨迹与 Catch-up event episode；定义由进入到退出为一个 episode，连续 tick/child order 不重复算作触发次数；区分 attempt、fill 与成功复位。</li><li>输出 Catch-up 次数/单、量占比、即时成本、典型持续时间、频繁/失败原因；按 spread bps、tick bps、流动性、参与率、时段分层。</li><li>如无法复现历史记录，先定位数据或模型差异，记录误差与覆盖；不能用 synthetic baseline 冒充 production。</li></ul>
+<h3>Experiment 1 · Trigger：应该等到落后多少再补？</h3>
+<p>固定当前实际 Target rule 和 Price Cap，比较 1/2/3/5 pp。先用历史进度检测不同阈值的 crossing/eligible episodes 及 crossing 后若暂不 Take 的短时诊断（例如 10s/30s/60s），但原始轨迹包含历史 Take，不能直接证明“等待可自然恢复”。如果有足够订单/事件数据，进行独立状态 replay，比较每种配置的触发次数、补量峰值、尾部 lag 和 completion。</p>
+<p><b>关键图：</b> 触发次数/单与每次补量 P50/P95（相邻两幅图，共享 x 轴）。让受众看出频繁小补量和低频大补量的真实平衡；H1：更宽可能减少频繁触发，但不保证总体成本更好。</p>
+<h3>Experiment 2 · Target：补到 Min 还是给足缓冲？</h3>
+<p>固定当前 Trigger 和 Price Cap，比较 α = 0、0.5、1，必要时局部加入 0.25/0.75。重点比较单次追回量、再次触发间隔、每单 Take 数量、进度恢复与成本。α=0 可能出现贴边反复触发；α=1 可能过度补量。通过相同初始状态的局部短时窗口展示机制，再用独立状态完成一整段的回放。</p>
+<p><b>关键图：</b> Min / Midpoint / Reference 三组：重复触发率（预先固定窗口如 60 秒）与额外 Take 量占比，以及同一案例的轨迹，不改变其他规则。H2：适当缓冲可能减少短期反复 Take，而非必然降低总成本。</p>
+<h3>Experiment 3 · Price Cap：更紧的价格限制会损失多少成交机会？</h3>
+<p>固定实际 Trigger/Target，对同一批 Catch-up decision snapshots 测试四种 cap。按可执行条件比较：Buy 的 best ask ≤ cap；Sell 的 best bid ≥ cap；若有历史深度再计算 cap 内可见量和 book-walk proxy。然后在相同订单/同一撮合假设下回放，观察未成交、延迟、后续补量与总成本。</p>
+<ul><li>先画 legacy cap 相对 opposite quote 的实际距离（bps 与合法 ticks），特别识别宽 spread 时 cap 连 best opposite 都够不到的比例。</li><li>检查同样 3 bps 在不同价格、tick size、spread 和流动性类别的含义；1 tick 不是固定 bps。</li><li>记录拒绝/无法跨价、可见深度不足、部分成交、延时与尾部 completion；不要仅在成功成交样本上报告平均价格。</li></ul>
+<p><b>关键图：</b> 各 cap 的 quote eligibility 与同一覆盖样本上的执行成本/延迟；按 spread/tick 分组显示。H3：opposite-side cap 更容易解释额外穿价，但独立 spread 保护仍然必要。</p>
+<h3>Experiment 4 · Interaction 与候选选择</h3>
+<p>逐一筛选不能发现互动，比如“更宽 Trigger + 更紧 Price Cap”可能使落后恢复来不及。先做小规模主网格：</p>
+<div class="grid"><div class="tile"><strong>4 × Trigger</strong>1 / 2 / 3 / 5 pp</div><div class="tile"><strong>3 × Target</strong>Min / Midpoint / Reference</div><div class="tile"><strong>4 × Price Cap</strong>Legacy / Opp 0 / Opp 3bps / Opp 1 tick</div></div>
+<p><b>4 × 3 × 4 = 48 个组合。</b> Baseline 如果不是网格成员，额外加入精确生产配置。25%/75% Target 仅在优胜邻域追加；相对对手价 30 bps 做可选 stress test，不必扩充首轮全网格。先在 pilot 验证模型，然后才批量运行，共享同一数据缓存。</p>
+<p>采用 Pareto／决策表选择少量候选：成本改善同时不能出现不可接受的 tracking/完成恶化。阈值由业务负责人在查看结果前同意，不能结果出来才调。对每个候选展示相对 baseline 的 paired delta、样本覆盖、分层稳健性和 uncertainty。</p>
+<h3>Experiment 5 · Holdout、Stress 与适用边界</h3>
+<ul><li>按交易日进行 chronological split：例如较早约 2/3 作为探索期，最后约 1/3 作为 holdout；不同日期的母单独立分割，训练曲线只用当时可用信息。先锁参数与验收标准才运行 holdout，实际日期由可用性决定。</li><li>测试正常/宽 spread、稀疏成交、高波动、不同 tick-size、不同订单 duration 和参与率；对开盘后、午休后、收盘前等 session 单独报告。</li><li>另外跑 MaxVol、Sharpening、Limit、Reset/Reschedule 的兼容测试（仅在确认 schema、生产规则后）；如果结果对这些场景未知，最终推荐明确适用范围。</li><li>在不同撮合延迟、可见深度折扣/消耗假设下做 sensitivity，不将模拟结果表述为实际市场影响或保证。</li></ul>
+<h3>最小可行回放：不要用“未来成交”替代真实订单执行</h3>
+<div class="table"><table><thead><tr><th>层次</th><th>做法</th><th>允许的结论</th></tr></thead><tbody>
+<tr><td>Level A · Observed diagnostics</td><td>在真实历史 episode 上统计 actual costs、cap eligibility、progress gap、未来市场 markout；保留所有 eligible states</td><td>解释机制和候选的局部机会，不能宣称整个候选策略一定节省多少 bps</td></tr>
+<tr><td>Level B · Minimal counterfactual replay</td><td>共享 parent/market path，各配置独立推进状态；优先使用生产逻辑已有 simulator。没有 simulator 时，只对已确认的 Catch-up 逻辑做受限回放；预先定义统一主动成交规则、延迟、容量、部分成交和未成交。背景 posting 若固定为外生过程，明确其不能真实响应候选，禁止重复消耗同一 fill/流动性</td><td>在给定假设下的相对表现；严格区分 modeled fill、observed fill，报告 coverage</td></tr>
+<tr><td>Level C · Integrated replay（可选）</td><td>仅当可复用现有已校准的模拟器时，加入 Posting/Dark 与状态机、child order lifecycle 及风控；对实际 baseline 的成本/进度/量做校准并记录误差</td><td>更有条件地评估完整执行绩效；仍不可证明真实反事实 market impact</td></tr>
+</tbody></table></div>
+<p>Replay 循环必须只使用 t 时点已知信息；执行价格可来自之后到达的模拟成交事件，但不能用未来报价决定 t 时点的 cap。订单量不可超过剩余可用预算；posting 和 Take 禁止重复消费预算。BBO-only 回放不能假设无限 best quote size；若无法建模深度，给出 eligibility 与保守容量界限而不是伪精确的成交成本。对 market impact 的主张需真实执行/额外识别方法支持。</p>
+</section>
+
+<section id="metrics"><h2>05 · 评价体系：把复杂数学留在研究端</h2>
+<div class="table"><table><thead><tr><th>维度</th><th>主要指标</th><th>Stakeholder 如何理解</th></tr></thead><tbody>
+<tr><td>Cost</td><td>VWAP slippage、arrival slippage（bps，方向归一）；即时 spread crossing cost；P95 adverse cost；有效样本的 markout</td><td>为追赶进度花了多少？平均和最坏情况是否改善？</td></tr>
+<tr><td>Tracking</td><td>Mean/P95 behind-reference gap (pp)、lag area (pp·min)、time behind Min/共同固定阈值、recovery time</td><td>落后多少、多久？不同 Trigger 不应靠改变判定标准人为改善 tracking</td></tr>
+<tr><td>Behavior</td><td>Catch-up episodes/order、retrigger rate、qty/episode、Catch-up fill share、peak Take intensity、attempt/fill/block fraction</td><td>补量是否过频或过大？有没有增加不必要的主动成交？</td></tr>
+<tr><td>Completion</td><td>Completion rate、未成交 qty / Q、超时/limit/未跨价原因和最后时段风险</td><td>能否完成应该完成的订单？不能靠少成交让已成交样本的成本变漂亮</td></tr>
+<tr><td>Robustness</td><td>分层 paired deltas、样本数、置信区间、最差 subgroup、假设敏感性</td><td>效果是否只出现在少数股票/日期？</td></tr>
+</tbody></table></div>
+<h3>统一计算口径</h3>
+<ul>
+<li><b>Direction-adjusted slippage（bps）</b> = s × (execution average price − benchmark price) / benchmark price × 10,000，s=+1 Buy、−1 Sell，正值表示成本更高。VWAP 基准为订单有效窗口内定义一致的市场 VWAP；Arrival benchmark 预先定义为接受母单时可见 mid 或现有生产标准。成交价按数量加权；同时报告等母单和成交量加权统计，并明确不完整母单处理。</li>
+<li><b>即时成本：</b>相对于下单前可见 mid 的 signed distance；另分解为到 best opposite 的 spread portion 与超过 best opposite 的 extra walk，只有价格/时间可靠配对时才报告。P95 按预先定义的单位（如 parent cost）统计。</li>
+<li><b>Lag area：</b> 对 max(0, R(t)−E(t)) / Q × 100 随时间积分，单位 pp·min；连续竞价分钟内计算，明确午休和订单结束。候选 Trigger 之外，另报告共同绝对阈值的 time-behind 以便公平比较。</li>
+<li><b>Markout：</b> s × [mid(t+h)−fill_price] / fill_price × 10,000（正表示交易方向有利）或固定生产约定，h 如 1s/5s/30s/1min；若基准价格缺失则排除并报告覆盖率。不把 markout 解释成自己订单的因果 impact。</li>
+<li><b>Missing/partial fills：</b>所有候选以相同 eligible parent universe 比较；同时报告 completion 与成交成本，必要时预先约定统一 residual valuation（例如订单结束时 mid 的代理机会成本，不能声称可成交）。</li>
+</ul>
+<p>采用配对比较而非独立样本均值：同一母单 / 市场路径 / 起点，比较 candidate−baseline。按交易日（有必要再考虑证券聚类）bootstrap、报告不确定区间；样本不足展示分布及样本量，不进行过度显著性声明。Holdout 只用于最终确认，不参与参数反复优化。</p>
+</section>
+
+<section id="charts"><h2>06 · 最终 Presentation：让图表自己讲清楚</h2>
+<p>Audience：Algo Dev / Research / Trading 等相关人员。建议最后 6–8 页；每页一个问题，一张主图，明确坐标单位、baseline、样本、数据日期和 observed / simulated 区别。用实际数据填充标题；在结果未知时不写“显著改善”。</p>
+<div class="chartlist">
+<div class="chart"><h3>01 | Why change?</h3><div class="axes">真实订单轨迹 · x：时间 · y：累计进度 %</div>Reference、Min、Actual、Catch-up 事件。选代表性且预先规定选择规则的案例，另保留失败案例；说明触发、追回和重复 Take 的问题。</div>
+<div class="chart"><h3>02 | How often vs how much?</h3><div class="axes">两幅并排条形图 · x：Trigger (pp)</div>左：episodes / order；右：episode 追回量占比 P50/P95。标 baseline；补充 lag/完成并非只看次数。</div>
+<div class="chart"><h3>03 | Where should Catch-up stop?</h3><div class="axes">三组并排点图/条形图 · Min / Mid / Reference</div>重复触发率、Take 量和成本（独立坐标区），以共同的起点与 alpha 解释 hysteresis；同页给出进度风险提示。</div>
+<div class="chart"><h3>04 | Price Cap is a real trade-off</h3><div class="axes">分组条形图 · x：4 种 cap · y：eligibility %</div>按窄/宽 spread 分面；旁图以 bps 显示 observed opportunity / modeled cost，并标注 missed/partial fill。</div>
+<div class="chart"><h3>05 | Which configuration is better?</h3><div class="axes">散点 · x：lag area (pp·min) · y：cost (bps)</div>每点一个组合，标出 baseline/Pareto 候选；向左下为优，未满足 completion guardrail 的点灰化并不参与推荐。若成本不可识别，改用实际有证据的局部成本或机会指标并改标题。</div>
+<div class="chart"><h3>06 | Does it generalize?</h3><div class="axes">Forest plot / paired delta · x：candidate − baseline (bps)</div>总体及 liquidity/spread/tick 分层，显示 CI/样本 N；并列报告 completion delta 和 tail lag。</div>
+<div class="chart"><h3>07 | Recommendation</h3><div class="axes">一张 3–4 行的决策表</div>Baseline、1–2 个候选；显示 Trigger、Target、Cap、成本、tracking、completion、风险边界。需要时结论为保持现状或进一步取数。</div>
+<div class="chart"><h3>Appendix | Evidence</h3><div class="axes">可选：模型与参数敏感性</div>数据 QA、回放规则、production code evidence、异常案例、格点/覆盖、MaxVol 和 Sharpening 兼容性。主报告不放复杂推导。</div>
+</div>
+<h3>图形视觉规范</h3>
+<ul><li>Baseline 用灰色；候选用统一蓝/青色；不符合 guardrail 或风险用橙色。所有图用相同单位、字体、图例。</li><li>避免同图双 y 轴、复杂热图堆叠、超过 6–8 个无解释分类；对比用等尺度；条形图通常从零开始；cost delta 显示零线。</li><li>每张实证图至少包含数据范围、N、指标口径及 observed/modelled 属性。核心图需导出 PNG（高分辨率）和 SVG（如安全支持），并保存图表对应 CSV 以供 PowerPoint 和复核；HTML report 使用相同图。</li><li>标题应是结果支持的 takeaway，例如“更宽 Trigger 减少了重复触发，但补量尾部扩大”（只有实际结果支持才可使用）。若不支持，应如实写“未见稳定差异”。</li></ul>
+<div class="callout"><b>最终报告的成功标准：</b> 非研究人员能够在数分钟内理解为什么某个配置值得采用、风险是什么、在哪些情况下不适用，而不是看到一堆模型参数却无法决策。</div>
+</section>
+
+<section id="execution"><h2>07 · Coding Agent 执行架构与里程碑</h2>
+<p>建议从<strong>一个主 Agent、分阶段、可复现的脚本</strong>开始。这个问题的数据获取和回放较强耦合，多 Agent 并行容易重复拉取 tick、各自定义指标、产生不可比结果。将独立检查作为不同上下文的 review，而不是默认建立大规模 agent team。</p>
+<div class="table"><table><thead><tr><th>阶段</th><th>活动及输出</th><th>Gate</th></tr></thead><tbody>
+<tr><td>Stage 0 · Discovery</td><td>读取已有 tick project 和生产代码/文档；定出数据源、baseline 规则、repo 结构、风险与缺数；输出 <code>data_inventory.md</code> 与 <code>baseline_spec.md</code></td><td>用户确认 Baseline / scope；估算查询预算</td></tr>
+<tr><td>Stage 1 · Data pilot</td><td>小样本读取、标准化缓存、QA、分钟对账；<code>data_manifest</code>、<code>qa_report.html</code></td><td>数据语义、as-of、coverage 合格才扩大</td></tr>
+<tr><td>Stage 2 · Baseline + E1–E3</td><td>优先 observed analysis，验证 baseline；按能力选择 replay level；输出独立实验结果与图表</td><td>模型可支持所声明结论；无数据造假</td></tr>
+<tr><td>Stage 3 · E4 + E5</td><td>48 组合、候选/风险筛选、锁定配置、holdout、stress</td><td>约定风险门槛、paired robustness、可复现</td></tr>
+<tr><td>Stage 4 · Presentation</td><td>简洁 HTML summary、图/数据、推荐及限制；生成 6–8 页 deck outline</td><td>每个结论都可追溯到实际证据；业务审核</td></tr>
+</tbody></table></div>
+<h3>轻量 Project Structure（遵守已有项目惯例，必要时调整）</h3>
+<pre><code>vwap-catchup-research/
+  README.md                # entry point, exact run instructions
+  AGENTS.md                # key constraints + semantic definitions
+  config/                  # baseline, experiment grids, sample/holdout
+  src/                     # adapters, QA, event metrics, optional replay, plotting
+  tests/                   # invariant / regression / data semantics tests
+  data/                    # local approved cache, manifests; gitignored raw data
+  outputs/
+    discovery/             # source mapping, baseline specification
+    qa/                    # coverage and reconciliation
+    experiments/           # paired metrics, per-parent metrics, summaries
+    figures/               # final PNG/SVG and plotted data CSV
+    report.html
+    presentation_outline.md</code></pre>
+<p>优先使用原项目语言及库（例如既有 q/Python/Arrow 工具）；不要为“AI Agent 架构”增加额外 service、向量数据库、MCP server 或 workflow infrastructure。原项目只读参考或按公司认可方式复用其已有模块；研究代码与生产代码隔离。原始数据和凭证不入 Git。</p>
+<h3>什么时候需要额外 Agent？</h3>
+<div class="table"><table><thead><tr><th>角色</th><th>启动条件</th><th>限制</th></tr></thead><tbody>
+<tr><td>Main Research Agent</td><td>默认唯一；负责 discovery、data、analysis、review fixes、report</td><td>拥有唯一写入实验配置/缓存 manifest 的权责</td></tr>
+<tr><td>Independent Reviewer（可另开 session）</td><td>Baseline 和 replay 已完成，或关键参数决定前</td><td>只读检查 production 语义、look-ahead、side signs、fill assumptions、pairing、charts。独立报告问题，不复制大量数据下载</td></tr>
+<tr><td>Data / Research Specialists（可选）</td><td>仅当确有平行瓶颈、不同专长或代码仓库过大</td><td>事先约定 interfaces/文件 ownership；数据抽取唯一 owner，共用只读缓存、配置与样本；不自动升格为固定 multi-agent 系统</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="prompt"><h2>08 · 可直接 Copy / Paste 的 Agent Setup Prompt</h2>
+<p>在新的公司 Coding Agent Project 中使用。把已有 tick-data 项目的真实路径/仓库名称、可读生产代码与内部知识源填入占位符。建议首先执行 discovery，停止在数据大规模拉取前的 Gate，而非立即完成全部实验。</p>
+<div class="prompt-toolbar"><span class="small">English · Initial setup and execution master prompt</span><button type="button" id="copyBtn">Copy prompt</button></div>
+<pre id="masterPrompt"># Project: VWAP Catch-up Optimization Research
+
+## Role and objective
+Act as a senior equity execution quant researcher, market microstructure analyst,
+and pragmatic coding agent. Build a reproducible research workflow for our VWAP
+Catch-up logic. The business goal is to decide whether changing the trigger,
+recovery target, and price cap can improve execution without unacceptable
+tracking, completion, or operational risk.
+
+The final audience is Algo Development, Research and Trading stakeholders.
+The analysis can be technically sophisticated, but the final presentation must
+be simple, intuitive, evidence-based, and decision-oriented. Do not assume the
+proposed configurations are better.
+
+## Available internal resources (replace placeholders)
+- Existing tick-data retrieval project: [PATH_OR_REPO]
+- VWAP production code and version(s): [PATH_OR_REPO]
+- Existing documentation / Jira / Wiki, if authorized: [LOCATION]
+- Existing historical KDB data / query tools: [ACCESS_METHOD]
+- Redis DBI one-minute volume source: [ACCESS_METHOD]
+- Approved research workspace/cache location: [PATH]
+- Initial research date range / universe: [DISCOVER_AND_PROPOSE]
+
+Read current repository instructions first. Inspect existing modules, examples,
+configuration and runbooks. Reuse established data retrieval, missing-data
+recovery, caching, and query conventions. Do not invent credentials, database
+schemas, table names, interfaces, or statistical results. Never print secrets,
+transfer internal data externally, or write to production systems. Use existing
+approved read-only access. Keep raw data out of Git.
+
+## Phase 0 — discovery and production baseline
+Before downloading large data or implementing a new simulator:
+1. Identify the exact market trade and quote tick sources, their available
+   history, timestamps, sequence fields, venue, quote sizes/depth and flags.
+2. Locate parent/child order events, executed fills, Catch-up attribution,
+   historical model/curve versions, order parameters, tick-size/lot-size and
+   session metadata. Identify where minute volume is obtainable from KDB,
+   Redis DBI and tick aggregation; check historical retention and semantics.
+3. Read the exact VWAP code paths for trigger, target, cap, rounding,
+   state transitions, outstanding/pending handling, order lifecycle,
+   volume/participation risk limits, posting, Sharpening, MaxVol and reschedule.
+   Record file paths, symbols, line ranges, effective version, call chain,
+   conditions, formulas and tests. Distinguish verified facts from assumptions.
+4. Confirm the normal VWAP baseline. The working hypothesis from our discussion
+   is a lower threshold near Reference minus 3 percentage points of parent
+   quantity, a target between Minimum/Mean and Reference (possibly midpoint),
+   and a same-side price cap of 30 bps. These are NOT established facts.
+   Resolve older Min-target and MaxVol-specific rules separately.
+5. Propose a minimal dataset, sample strategy, small pilot, extraction
+   budget, compatible repository structure, baseline and initial acceptance
+   criteria. Identify what conclusions each available data level permits.
+
+Write outputs/discovery/data_inventory.md and baseline_spec.md, with a clear
+open-questions list and a short implementation plan. Stop at the Phase 0 gate
+for human confirmation of baseline, scope, and retrieval budget. If details
+are missing, state what is blocked and propose a reduced-scope alternative.
+
+## Experimental definitions
+Let Q be effective parent size, R(t) the scheduled cumulative quantity,
+E(t) actual executed quantity, M(t) the trigger band, and C(t) the recovery target.
+Normal, unamended orders are the primary research population.
+
+Working parameterization (adjust after verifying production):
+  M(t) = max(0, R(t) - delta * Q)
+  C(t) = M(t) + alpha * (R(t) - M(t))
+  theoretical_need = max(0, C(t) - E(t))
+
+Clip actual order size according to existing outstanding/pending, remaining
+quantity and hard risk budgets. Preserve production's exact trigger/exit,
+cadence and rounding semantics unless the factor being investigated changes
+them. Report hysteresis distance and don't confuse parent-size percentage
+points with participation rate or a relative percentage of R.
+
+Primary candidate values:
+- Trigger delta: 1, 2, 3, 5 percentage points of Q.
+- Target alpha: 0 (Min), 0.5 (Midpoint), 1 (Reference).
+  Optional local sensitivity: 0.25 and 0.75.
+- Price cap (Buy max / Sell min):
+  A. Legacy: best bid*(1+0.003) / best ask*(1-0.003).
+  B. Opposite-side quote: best ask / best bid.
+  C. Opposite side +3 bps or -3 bps respectively.
+  D. One valid price level beyond the opposite-side quote.
+  Optional stress control: opposite-side +/-30 bps, not in the main grid.
+
+Apply valid tick rounding (conservative for upper/lower price bounds),
+client limit prices, and independently enforced spread/risk limits.
+Opposite-side price caps bound extra walk beyond the opposite quote; they
+do not bound total spread cost. Confirm any existing total protection.
+Keep the exact production baseline as a separate config if it is not
+represented in the candidate grid.
+
+## Phase 1 — data pilot and caching
+Start with 1–2 sessions and roughly 5–10 varied securities, with real parent
+orders if accessible. Choose representative Catch-up and non-Catch-up orders.
+Estimate extraction size/time and use approved limits. Build or reuse a
+read-only adapter and incremental cache. Pull only required columns, time
+windows, quote initialization lookback and markout buffer.
+
+Cache partitioned normalized data, preferably using the existing project
+format; use compressed columnar files only if consistent with that workflow.
+Maintain a manifest of source, effective version, schema, query/hash, date,
+security, rows, coverage and missing partitions. Reuse the same cache across
+all experiments. No repeated full extraction per configuration.
+
+Validate:
+- exact security/venue and time semantics; quote initialization;
+- event versus receive timestamps, deterministic sequence/tie handling;
+- as-of joins without look-ahead;
+- sessions, auctions, lunch break, trade flags and corrections;
+- legal price increments, positive amounts and valid BBO;
+- tick-derived minute-volume reconciliation with KDB/Redis on matching
+  definitions; source discrepancies must be diagnosed, not silently filled;
+- parent-child joins, fill deduplication, cumulative execution, parent bounds,
+  and confirmed baseline event/progress reconstruction.
+Store a data QA report, coverage matrix, excluded sample reasons, and manifest.
+No expensive full pull or cost backtest until pilot quality and budget are
+approved. If data is insufficient, propose a reduced evidence level.
+
+Expand to a stratified initial research population, e.g. 20–30 trading days
+and roughly 30–60 securities when feasible. Adjust to actual order coverage
+and budget, not arbitrary targets. Include diverse spread, tick bps, liquidity,
+trading frequency, volatility, participation, durations, sides and time of day.
+Define chronological development / holdout dates before running the main grid.
+Do not use future data to derive historical schedules.
+
+## Phase 2 — experiment suite (one factor at a time)
+E0. Baseline audit and historical diagnosis.
+Reconstruct episodes (entry through exit; no per-tick double count), quantity,
+attempt/fill/block reasons, cost, tracking and actual completion. Compare
+reconstructed baseline to historical logs/results, document discrepancies.
+
+E1. Trigger experiment.
+Compare 1/2/3/5 pp, holding actual baseline target rule and cap fixed.
+Study crossing frequency, burst size, lag, recovery and completion. Historical
+trajectories contain actual Take; do not claim a counterfactual recovery from
+the raw trajectory. Analyze short-window opportunities and separately replay
+each eligible policy where data supports it.
+
+E2. Target experiment.
+Hold trigger and cap fixed. Compare Min/Midpoint/Reference. Measure hysteresis,
+retrigger rate within a predeclared interval (e.g. 60 seconds), qty per episode,
+total Take share, schedule risk and cost. Add 25%/75% only if useful.
+
+E3. Price cap experiment.
+Hold trigger and target fixed. On identical decision snapshots compare
+eligible opposite quote, cap distance in bps and valid ticks, accessible
+liquidity if available, rejection reasons and modelled execution/deferral.
+Group by spread, tick and liquidity. Never treat quote eligibility as fill.
+Do not drop failed or partial attempts from cost/risk comparisons.
+
+Use the exact same eligible population and comparable windows for all
+candidate comparisons; explain any missing coverage.
+
+## Replay contract and permitted conclusions
+Use the following evidence ladder; choose the lowest complexity that
+answers the question. Make the level explicit in each output.
+
+Level A: observed historical diagnostics and local cap opportunity analysis.
+A market trade-only feed cannot reliably reconstruct BBO. BBO plus decisions
+can establish eligibility but not actual fill or a full-policy saving.
+
+Level B: minimal event-driven counterfactual replay, preferably reusing an
+existing validated simulator. Give every configuration its own progress and
+order state over a shared historical market path. Use only information
+available at the decision timestamp. Define fixed latency, fill capacity,
+partial fills, expiry/cancellation and budgets. With BBO-only data do not
+assume unlimited best-quote liquidity or unobserved book levels. Never consume
+the same historical fill or liquidity twice. If background Posting/Dark is
+held exogenous, disclose it and prevent overfills / double-counted execution.
+Do not present modelled fills as observed fills. Report coverage, assumptions,
+baseline calibration errors and sensitivity to latency/liquidity assumptions.
+No credible fill model means report opportunity/eligibility and bounds,
+not made-up full-order savings.
+
+Level C (optional): work with the existing calibrated production-like simulator
+if available; include native order lifecycle / posting and risk constraints.
+Do not build an elaborate new full trading simulator unless specifically
+justified and approved. Historical replay does not establish causal impact.
+
+## Phase 3 — interaction, holdout and robustness
+Once the pilot and E0–E3 pass their gates, evaluate the primary
+4 trigger × 3 target × 4 cap grid = 48 configurations, plus exact baseline
+if necessary. Reuse cache and common configs. Report interactions, especially
+wide trigger combined with tight price cap. If volume or complexity is too
+large, propose staged screening and explain which combinations are omitted.
+
+Select a short list using Pareto trade-offs and guardrails agreed in advance,
+not a single arbitrary score. Define acceptance thresholds with the research
+owner before looking at final results, including minimum acceptable completion,
+tail lag/cost limits, coverage and operational behavior. Lock candidates before
+evaluating the chronological holdout. Stress-test across liquidity, spread,
+tick size, participation, duration, session, volatility and order side.
+
+Keep special MaxVol, Sharpening, limit orders, amend/reschedule, auctions and
+other non-standard cases separate. Test compatibility only after confirming
+their actual production semantics; explicitly flag untested domains.
+
+## Metric definitions and statistics
+Return per-parent and per-episode data plus summaries:
+- Direction-adjusted VWAP and arrival slippage in bps:
+  side_sign*(execution_avg_price-benchmark)/benchmark*10000;
+  +1 Buy, -1 Sell; positive denotes worse cost. Define the reference window,
+  venue, eligible trades, arrival benchmark and partial-fill treatment.
+- Immediate mid-relative cost and spread versus extra beyond-opposite walk,
+  where reliable paired quotes/fills exist; tail cost (e.g. P95 by parent).
+- Mean/P95 lag, lag area in pp-min, common fixed-threshold time behind,
+  and recovery duration. Avoid using only a different per-policy Min as the
+  tracking criterion.
+- Catch-up episode frequency/order, trigger/retrigger, quantity/episode,
+  Take fill share, peak Take intensity, attempt/eligibility/fill/block counts.
+- Completion rate, unfilled quantity, and deferral/partial fill costs.
+  Never infer an improvement solely from a less complete selected fill sample.
+  If used, predeclare a common residual valuation proxy and label it.
+- Markouts with explicitly stated signed convention and horizon (1s/5s/30s/1m
+  as appropriate), coverage and limitations; do not equate markout with
+  causal impact.
+- Use paired candidate-minus-baseline deltas for the same parent/sample.
+  Report equal-parent and qty-weighted views with denominators defined.
+  Bootstrap by trading day when sample supports it, consider symbol clustering,
+  show uncertainty and N; avoid unsupported significance claims.
+
+## Engineering approach
+Use one main agent by default, not a multi-agent system for its own sake.
+Prefer small reusable modules and deterministic config-driven scripts.
+Integrate established q/Python or approved tools from the existing project;
+do not add infrastructure/services that are not needed.
+Use incremental cache, bounded queries, deterministic seeds where applicable,
+and reproducibility manifests. Unit test:
+- trigger and target boundaries, pp conversion, clipping / hysteresis;
+- Buy/Sell symmetry, price units, tick rounding and limit constraints;
+- pending/outstanding and remaining parent-size accounting;
+- partial fills/cancels and episode entry/exit;
+- as-of join, no future volume/quotes, market session boundaries;
+- no duplicate fills or overfills; volume accounting and paired metric signs;
+- exact baseline parity on available representative traces.
+Document actual run commands and environment assumptions.
+
+A fresh independent reviewer session may be used after baseline/replay
+implementation and before recommendation. Give it read-only code/results
+and ask it to find evidence of semantic errors, data leakage, invalid fill
+assumptions, overfitting and misleading charts; require specific evidence.
+Do NOT run duplicate tick retrieval. Use more parallel agents only for a
+clear bottleneck, with defined file ownership, a single dataset/cache owner,
+shared configs, and an explicit integration contract.
+
+## Final outputs and presentation
+Maintain a lightweight structure consistent with the existing repository:
+README.md, concise AGENTS.md, config/, src/, tests/, approved cached data/
+(gitignored), outputs/discovery/, outputs/qa/, outputs/experiments/,
+outputs/figures/, outputs/report.html and presentation_outline.md.
+
+Provide:
+1. Source map, production baseline spec and evidence, assumptions and open
+   questions, reproducible data manifest and QA results.
+2. Per-order/per-episode eligible sample and paired metrics, candidate
+   configurations, aggregate/segment summaries and figure data.
+3. Reproducible figures in PNG and SVG (where approved), annotated units, N,
+   date range, baseline and observed vs modelled label.
+4. A clear standalone HTML research report and a 6–8-slide presentation outline.
+   Main story:
+   - Why change? Real trajectory of Reference, Min, Actual, Catch-up.
+   - Trigger: episode frequency vs burst quantity.
+   - Target: recovery/hysteresis vs repeated trigger.
+   - Price cap: actionable quote eligibility and cost/delay trade-off.
+   - Combined: cost versus lag Pareto plot with completion guardrails.
+   - Robustness: paired deltas by key market segment, N and uncertainty.
+   - Recommendation: baseline vs best 1–2 candidates, risks, limitations,
+     next deployment validation or decision to retain baseline.
+   - Appendix: detailed methods, QA, caveats and compatibility.
+   Prefer a simple chart per message, clearly labelled axes, identical scales,
+   restrained colors, and no dual-axis confusion. Never invent a favorable
+   chart or takeaways before results.
+5. Recommendation framed as evidence and trade-offs; no recommendation is
+   better than unsupported conclusions. Do not make production changes.
+
+## Immediate next action
+Perform Phase 0 discovery only at first. Read the prior tick-data project,
+relevant production code and available internal docs. Report what can be
+reused, exact confirmed baseline, source availability, missing evidence,
+pilot size/cost estimate, proposed experiment and evaluation scope, and
+questions requiring approval. Do not start a bulk download or production
+modification. Continue in gated stages when the research owner approves.</pre>
+<script>
+const b=document.getElementById('copyBtn');b.addEventListener('click',async()=>{const p=document.getElementById('masterPrompt');try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied';}catch(e){const r=document.createRange();r.selectNodeContents(p);const s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected — copy manually';}setTimeout(()=>b.textContent='Copy prompt',2600);});
+</script>
+</section>
+
+<section id="acceptance"><h2>09 · 最终验收清单 &amp; 建议下一步</h2>
+<div class="table"><table><thead><tr><th>验收项</th><th>通过标准</th></tr></thead><tbody>
+<tr><td>数据可复用</td><td>沿用已有数据项目，缓存与缺数恢复可运行，manifest/QA 可审计，无凭证泄露或重复大范围抽取</td></tr>
+<tr><td>Baseline 可验证</td><td>准确代码版本、公式、调用路径、事件状态与样本对账；差异明确，不使用未经确认假设充当现行规则</td></tr>
+<tr><td>实验公平</td><td>同一 eligible sample、同样非测试参数、as-of 正确、独立策略状态、风险预算一致；参数网格和统计协议已锁定</td></tr>
+<tr><td>推荐可信</td><td>成本、tracking、完成、行为、tail 同时报告；区分实际与模型，有 holdout/敏感性和 pre-agreed guardrails，无 cherry-picking</td></tr>
+<tr><td>展示清楚</td><td>主报告 6–8 页逻辑；核心图可一眼理解，可从源数据重新生成并追溯证据；必要时展示无结论/保留 baseline</td></tr>
+</tbody></table></div>
+<div class="callout"><b>现在做什么：</b> 在新 Coding Agent Project 中粘贴上面的 prompt，填写既有 tick-data project 与生产代码的位置。先让 Agent 给出 discovery report 和小规模数据拉取方案。确认 Baseline、数据可用性及实验口径以后，再批准 Phase 1。不要让 Agent 在第一次指示中就拉取整个历史数据库或产出一套未经验证的复杂回测。</div>
+<p class="small">本文件是一份研究设计而非已完成研究。参数、样本区间和图表都是候选/计划；未接入公司数据或代码、未运行真实实验、没有实证结果。对生产基准存在版本差异的地方已明确要求 Agent 核对，最终以代码和历史运行记录为准。</p>
+</section>
+</main><footer>VWAP Catch-up Optimization · Internal research planning · 2026-12-29</footer>
+</body></html>
